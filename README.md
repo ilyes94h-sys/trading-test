@@ -101,7 +101,7 @@ Sans Telegram, les gros achats restent en attente puis expirent. Tu peux quand m
 
 ### 3. Environnement cloud Claude
 Sur [claude.ai/code](https://claude.ai/code), ouvre le sélecteur d'environnement, puis crée un environnement (par exemple « trading ») ou modifie le tien :
-- **Network access** : choisis **Full** (le plus simple). Ou bien **Limited** avec « Allow package managers » coché, et ces domaines autorisés : `paper-api.alpaca.markets`, `data.alpaca.markets`, `api.telegram.org`.
+- **Network access** : choisis **Full** (le plus simple). Ou bien **Limited** avec « Allow package managers » coché, et ces domaines autorisés : `paper-api.alpaca.markets`, `data.alpaca.markets`, `api.telegram.org`, `finnhub.io`, `api.stlouisfed.org`, `www.sec.gov`, `data.sec.gov`.
 - **Network secrets** (recommandé, les clés ne sont alors jamais visibles par l'IA) : **Add secret**, site autorisé `*.alpaca.markets`, puis deux en-têtes personnalisés **sans préfixe** :
   - `APCA-API-KEY-ID` = ta Key ID
   - `APCA-API-SECRET-KEY` = ta Secret Key
