@@ -46,7 +46,7 @@ Réponds ensuite en une ligne : « Fait : N ordre(s) proposé(s). »
 - `quantity` est un entier. `intended_amount` = `quantity` × `limit_price`, calculé par toi : le script recalcule et bloque au-delà de 0,5 % d'écart.
 - `limit_price` à ±3 % du dernier cours du snapshot. Pour acheter, vise un peu au-dessus du dernier cours (+0,2 % à +0,5 %), pour vendre un peu en dessous, sinon l'ordre risque de ne pas être exécuté.
 - Le réveil a lieu vers 21h15 (Paris) : la bourse US ferme 45 minutes plus tard. Un ordre non exécuté à la clôture est annulé.
-- Taille : vise 3 à 8 % du portefeuille par ligne. Au-dessus de 5 %, un achat attend l'accord d'Ilyes ; préfère 4-5 % sauf conviction forte.
+- Taille : vise 3 à 8 % du portefeuille par ligne. Au-dessus de 5 %, ou si les achats du réveil dépassent 15 % au total, un achat attend l'accord d'Ilyes ; préfère 4-5 % sauf conviction forte.
 - Pour vendre, `side` = `sell`, et la quantité ne dépasse pas la quantité détenue.
 
 ## Format de `work/decision.md` (250 mots maximum)

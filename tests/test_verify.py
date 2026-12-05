@@ -55,6 +55,12 @@ class TestVerify(unittest.TestCase):
         self.assertEqual(v.status, NEEDS_APPROVAL)
         self.assertEqual(verify_order(buy(qty=80, price="100.10"), ctx(skip_approval=True)).status, OK)
 
+    def test_wake_cumulative_buys_need_approval(self):
+        self.assertEqual(verify_order(buy(), ctx(wake_buys_value=D("10000"))).status, OK)        # 14 %
+        self.assertEqual(verify_order(buy(), ctx(wake_buys_value=D("11500"))).status, NEEDS_APPROVAL)  # 15,5 %
+        sell = {**buy(qty=10, price="99.80"), "side": "sell"}
+        self.assertEqual(verify_order(sell, ctx(held_qty=D("10"), wake_buys_value=D("50000"))).status, OK)
+
     def test_trade_cap(self):
         v = verify_order(buy(qty=160, price="100"), ctx(cash=D("100000")))  # 16 %
         self.assertEqual(v.status, REJECTED)

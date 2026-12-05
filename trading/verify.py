@@ -32,6 +32,7 @@ class MarketContext:
     tradable: bool = True
     peak_equity: Decimal | None = None
     orders_already_this_wake: int = 0
+    wake_buys_value: Decimal = Decimal("0")  # achats déjà envoyés pendant ce réveil
     skip_approval: bool = False        # True quand tu as déjà approuvé l'ordre
 
 
@@ -146,8 +147,11 @@ def verify_order(intent: dict, ctx: MarketContext) -> Verdict:
         checks.append("liquidité")
         needs = True
 
-    # 4. Gros ordre : ton accord est demandé
-    if needs and not ctx.skip_approval and order_value > ctx.equity * config.APPROVAL_THRESHOLD_PCT:
-        return Verdict(NEEDS_APPROVAL, f"Ordre de {order_value:.2f} $ > {config.APPROVAL_THRESHOLD_PCT:.0%} du portefeuille : accord requis", order_value, checks)
+    # 4. Gros ordre, ou trop d'achats cumulés dans le réveil : ton accord est demandé
+    if needs and not ctx.skip_approval:
+        if order_value > ctx.equity * config.APPROVAL_THRESHOLD_PCT:
+            return Verdict(NEEDS_APPROVAL, f"Ordre de {order_value:.2f} $ > {config.APPROVAL_THRESHOLD_PCT:.0%} du portefeuille : accord requis", order_value, checks)
+        if side == "buy" and ctx.wake_buys_value + order_value > ctx.equity * config.WAKE_BUYS_APPROVAL_PCT:
+            return Verdict(NEEDS_APPROVAL, f"Achats cumulés du réveil > {config.WAKE_BUYS_APPROVAL_PCT:.0%} du portefeuille : accord requis", order_value, checks)
 
     return Verdict(OK, "OK", order_value, checks)

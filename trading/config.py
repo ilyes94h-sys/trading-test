@@ -25,6 +25,7 @@ MAX_PRICE_DEVIATION_PCT = Decimal("0.03") # prix limite vs dernier prix du march
 MAX_TRADE_PCT = Decimal("0.15")           # un ordre ne dépasse jamais 15 % du portefeuille
 MAX_POSITION_PCT = Decimal("0.15")        # une ligne ne dépasse jamais 15 % du portefeuille
 APPROVAL_THRESHOLD_PCT = Decimal("0.05")  # au-dessus de 5 % : ton accord sur Telegram
+WAKE_BUYS_APPROVAL_PCT = Decimal("0.15")  # au-delà de 15 % d'achats cumulés dans un réveil : ton accord
 APPROVAL_FOR_SELLS = False                # les ventes (qui réduisent le risque) passent sans accord
 CASH_RESERVE_PCT = Decimal("0.05")        # garder 5 % de liquidités
 MAX_POSITIONS = 15

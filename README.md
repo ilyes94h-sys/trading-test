@@ -39,6 +39,7 @@ Les tokens sont comptés **comme si tu les payais au prix de l'API** : objectif 
 - Achat : cash disponible (hors réserve de 5 % et ordres en attente), 15 % max par ordre et par ligne, 15 lignes max, liquidité suffisante, prix > 5 $
 - Vente : jamais plus que ce qui est détenu (pas de vente à découvert)
 - Coupe-circuit : achats bloqués si le portefeuille perd plus de 15 % depuis son plus haut
+- Ton accord est demandé pour tout achat de plus de 5 %, et dès que les achats cumulés d'un réveil dépassent 15 %
 - 5 ordres max par réveil, ordres à cours limité uniquement, pas de levier
 
 Toutes ces valeurs sont dans `trading/config.py`. **Toi seul les modifies**, les agents n'y ont pas accès.

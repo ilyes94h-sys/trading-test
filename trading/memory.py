@@ -186,7 +186,8 @@ def risk_rules_text() -> str:
     c = config
     return "\n".join([
         f"- Un ordre ≤ {c.MAX_TRADE_PCT:.0%} du portefeuille, une ligne ≤ {c.MAX_POSITION_PCT:.0%}, max {c.MAX_POSITIONS} lignes.",
-        f"- Au-dessus de {c.APPROVAL_THRESHOLD_PCT:.0%} du portefeuille, un achat attend l'accord d'Ilyes (exécuté au réveil suivant s'il accepte).",
+        f"- Au-dessus de {c.APPROVAL_THRESHOLD_PCT:.0%} du portefeuille, un achat attend l'accord d'Ilyes (exécuté au réveil suivant s'il accepte). "
+        f"Idem dès que les achats cumulés du réveil dépassent {c.WAKE_BUYS_APPROVAL_PCT:.0%}.",
         f"- Réserve de cash {c.CASH_RESERVE_PCT:.0%}. Pas de levier, pas de vente à découvert, ordres à cours limité seulement.",
         f"- Prix limite à ±{c.MAX_PRICE_DEVIATION_PCT:.0%} du dernier prix. Max {c.MAX_ORDERS_PER_WAKE} ordres par réveil.",
         f"- Coupe-circuit : achats bloqués si le portefeuille baisse de plus de {c.KILL_SWITCH_DRAWDOWN_PCT:.0%} depuis son plus haut.",

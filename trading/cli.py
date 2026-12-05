@@ -90,7 +90,7 @@ def _account_state() -> dict:
 
 
 def _context_for(symbol: str, side: str, state: dict, info: dict, conn, n_orders: int,
-                 tradable: bool = True, skip_approval=False) -> MarketContext:
+                 tradable: bool = True, skip_approval=False, wake_buys=Decimal(0)) -> MarketContext:
     pos = {p["symbol"]: p for p in state["positions"]}.get(symbol)
     peak = conn.execute("SELECT MAX(CAST(equity AS REAL)) AS m FROM wakes").fetchone()["m"]
     i = info.get(symbol, {})
@@ -107,6 +107,7 @@ def _context_for(symbol: str, side: str, state: dict, info: dict, conn, n_orders
         tradable=tradable,
         peak_equity=D(peak) if peak else None,
         orders_already_this_wake=n_orders,
+        wake_buys_value=wake_buys,
         skip_approval=skip_approval,
     )
 
@@ -284,7 +285,7 @@ def cmd_execute(_args):
     state = _account_state()
     symbols = [str(i.get("symbol", "")).upper() for i in intents if i.get("symbol")]
     info = market_info(symbols) if symbols else {}
-    results, n = [], 0
+    results, n, wake_buys = [], 0, Decimal(0)
     for intent in intents:
         sym = str(intent.get("symbol", "")).upper().strip()
         side = str(intent.get("side", "")).lower().strip()
@@ -292,7 +293,7 @@ def cmd_execute(_args):
         asset = alpaca.get_asset(sym) if sym else None
         tradable = bool(asset and asset.get("tradable") and asset.get("status") == "active"
                         and asset.get("exchange") not in ("OTC", None))
-        v = verify_order(intent, _context_for(sym, side, state, info, conn, n, tradable=tradable))
+        v = verify_order(intent, _context_for(sym, side, state, info, conn, n, tradable=tradable, wake_buys=wake_buys))
         now = db.now_iso()
         cur = conn.execute(
             "INSERT INTO orders(wake_id, created_at, updated_at, symbol, side, qty, limit_price, intended_amount, "
@@ -305,6 +306,8 @@ def cmd_execute(_args):
         if v.status == OK:
             status = _submit(conn, wake_id, row_id, intent, state)
             n += 1
+            if side == "buy" and status == "submitted":
+                wake_buys += v.order_value
         elif v.status == NEEDS_APPROVAL:
             code = "".join(secrets.choice(string.ascii_uppercase + string.digits) for _ in range(6))
             conn.execute("UPDATE orders SET status='pending_approval', approval_code=? WHERE id=?", (code, row_id))
