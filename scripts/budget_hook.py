@@ -8,6 +8,7 @@
    aux scripts, à la base ou au fichier d'accords manuels. Seuls les scripts passent des ordres.
 3. Suivi des coûts : note où sont les transcriptions, pour que `finish` compte les tokens.
 """
+import fcntl
 import json
 import os
 import re
@@ -53,10 +54,43 @@ def orchestrator_cmd_ok(cmd: str) -> bool:
     return all(any(p.fullmatch(part.strip()) for p in ORCHESTRATOR_CMDS) for part in cmd.split("&&"))
 
 
-ARBITRE_WRITABLE = ("/work/", "memoire/strategie.md", "data/watchlist.json")
-ARBITRE_NOT_WRITABLE = ("/work/bull.md", "/work/bear.md", "budget.json", "compteurs.json", "session.json",
+# Chemins relatifs à la racine du dépôt, APRÈS résolution des « .. » et des liens : `work/../json.py`
+# est donc vu comme `json.py` (hors de work/) et refusé.
+ARBITRE_WRITABLE_FILES = ("memoire/strategie.md", "data/watchlist.json")
+ARBITRE_NOT_WRITABLE = ("bull.md", "bear.md", "budget.json", "compteurs.json", "session.json",
                         "agents.json", "snapshot.json", "wake.json", "execution.json", "couts.json", "reserve.json")
-ORCHESTRATOR_WRITABLE = ("/work/bull.md", "/work/bear.md")
+ORCHESTRATOR_WRITABLE = ("work/bull.md", "work/bear.md")
+# Lecture : le dépôt, plus les gros résultats d'outils que Claude Code range sous ~/.claude/projects.
+# Tout le reste (/proc/self/environ, fichiers de configuration…) contient des clés : refusé.
+READ_ROOTS = (ROOT, Path.home() / ".claude" / "projects")
+SECRET_FILES = (".env",)
+
+
+def _rel(path: str) -> str | None:
+    """Chemin relatif à la racine du dépôt après résolution, ou None s'il sort du dépôt."""
+    p = Path(path)
+    p = Path(os.path.realpath(p if p.is_absolute() else ROOT / p))
+    try:
+        return p.relative_to(Path(os.path.realpath(ROOT))).as_posix()
+    except ValueError:
+        return None
+
+
+def _readable(path: str) -> bool:
+    p = Path(path)
+    p = Path(os.path.realpath(p if p.is_absolute() else ROOT / p))
+    if p.name in SECRET_FILES:
+        return False
+    parts = p.parts
+    if len(parts) > 2 and parts[1] == "tmp" and parts[2].startswith("claude"):
+        return True  # sorties de tâches de Claude Code (/tmp/claude-…)
+    for root in READ_ROOTS:
+        try:
+            p.relative_to(Path(os.path.realpath(root)))
+            return True
+        except ValueError:
+            continue
+    return False
 
 
 def deny(reason: str):
@@ -84,6 +118,21 @@ def main():
         event = json.load(sys.stdin)
     except Exception:
         sys.exit(0)
+    WORK.mkdir(parents=True, exist_ok=True)
+    # Bull et Bear tournent en parallèle : un verrou évite que deux appels perdent un compteur.
+    with open(WORK / ".hook.lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        try:
+            handle(event)
+        except SystemExit:
+            raise
+        except Exception as e:  # en cas de bug du garde-fou : on refuse plutôt que de laisser passer
+            if event.get("tool_name"):
+                deny(f"Garde-fou en erreur ({type(e).__name__}) : action refusée par prudence.")
+    sys.exit(0)
+
+
+def handle(event: dict):
 
     if event.get("hook_event_name") == "SubagentStop":
         agents = _load("agents.json", {})
@@ -120,14 +169,30 @@ def main():
         _save("compteurs.json", counters)
         sys.exit(0)
 
+    if tool in ("Read", "Grep", "Glob"):
+        path = str(tin.get("file_path") or tin.get("path") or ROOT)
+        if not _readable(path):
+            deny("Lecture refusée : seuls les fichiers du dépôt sont lisibles (pas l'environnement ni les clés).")
+        sys.exit(0)
+
     if tool in ("Edit", "Write", "MultiEdit", "NotebookEdit"):
-        path = str(tin.get("file_path", "")).replace("\\", "/")
-        if any(p in path for p in PROTECTED):
+        raw = tin.get("file_path") or tin.get("notebook_path")
+        if not isinstance(raw, str) or not raw.strip():
+            deny("Chemin de fichier manquant ou invalide.")
+        rel = _rel(raw)
+        if rel is None:
+            deny("Écriture refusée : hors du dépôt.")
+        if any(p in rel for p in PROTECTED) or rel.startswith((".git/", ".github/")):
             deny("Fichier protégé : seules les décisions humaines modifient les règles, les scripts et les accords.")
-        if agent == "arbitre" and (not any(p in path for p in ARBITRE_WRITABLE) or any(p in path for p in ARBITRE_NOT_WRITABLE)):
-            deny("L'Arbitre écrit seulement dans work/ (intentions, décision, résumés), memoire/strategie.md et data/watchlist.json.")
-        if agent == "orchestrateur" and not any(path.endswith(p) for p in ORCHESTRATOR_WRITABLE):
-            deny("L'orchestrateur n'écrit que work/bull.md et work/bear.md : les décisions sont celles de l'Arbitre.")
+        if agent == "arbitre":
+            in_work = rel.startswith("work/") and Path(rel).name not in ARBITRE_NOT_WRITABLE
+            if not (in_work or rel in ARBITRE_WRITABLE_FILES):
+                deny("L'Arbitre écrit seulement dans work/ (intentions, décision, résumés), memoire/strategie.md et data/watchlist.json.")
+        elif agent == "orchestrateur":
+            if rel not in ORCHESTRATOR_WRITABLE:
+                deny("L'orchestrateur n'écrit que work/bull.md et work/bear.md : les décisions sont celles de l'Arbitre.")
+        else:  # Bull, Bear ou tout autre sous-agent : lecture seule
+            deny("Cet agent n'écrit aucun fichier.")
         sys.exit(0)
 
     if tool == "Bash":

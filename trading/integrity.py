@@ -16,14 +16,9 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 ENV_VAR = "RISK_FILES_SHA256"
 # Les fichiers qui décident si un ordre part, de combien, et qui surveillent les agents.
-FILES = (
-    "trading/config.py",       # règles de risque et budgets
-    "trading/verify.py",       # vérification de chaque ordre
-    "trading/cli.py",          # enchaînement prepare / execute / accords
-    "trading/alpaca.py",       # seul code qui parle au courtier
-    "trading/telegram.py",     # accords par téléphone
-    "trading/integrity.py",    # cette alarme
-    "scripts/budget_hook.py",  # garde-fou des agents
+# Tout le code Python de trading/ et scripts/ est couvert (un module importé peut tout modifier),
+# y compris un fichier qui y serait ajouté.
+OTHER_FILES = (
     ".claude/settings.json",   # branchement du garde-fou, permissions
     ".claude/agents/arbitre.md",
     ".claude/agents/bull-analyst.md",
@@ -33,9 +28,17 @@ FILES = (
 )
 
 
+def files(root: Path = REPO) -> list[str]:
+    code = sorted(p.relative_to(root).as_posix() for d in ("trading", "scripts") for p in (root / d).glob("*.py"))
+    return code + list(OTHER_FILES)
+
+
+FILES = tuple(files())
+
+
 def current_hash(root: Path = REPO) -> str:
     h = hashlib.sha256()
-    for rel in FILES:
+    for rel in files(root):
         p = root / rel
         data = p.read_bytes().replace(b"\r\n", b"\n") if p.exists() else b"<absent>"
         h.update(rel.encode() + b"\0" + hashlib.sha256(data).hexdigest().encode() + b"\n")

@@ -27,7 +27,7 @@ class MarketContext:
     open_buy_value: Decimal = Decimal("0")   # ordres d'achat déjà en attente
     held_qty: Decimal = Decimal("0")
     held_value: Decimal = Decimal("0")
-    position_count: int = 0
+    position_count: int = 0             # lignes détenues + titres avec un achat en attente
     avg_iex_volume: Decimal | None = None    # volume quotidien moyen (flux IEX)
     tradable: bool = True
     peak_equity: Decimal | None = None
@@ -133,7 +133,7 @@ def verify_order(intent: dict, ctx: MarketContext) -> Verdict:
         line_cap = config.BROAD_ETF_MAX_POSITION_PCT if symbol in config.BROAD_ETFS else config.MAX_POSITION_PCT
         if (ctx.held_value + order_value) > ctx.equity * line_cap:
             return reject(f"La ligne {symbol} dépasserait {line_cap:.0%} du portefeuille", order_value)
-        if ctx.held_qty == 0 and ctx.position_count >= config.MAX_POSITIONS:
+        if ctx.held_value == 0 and ctx.position_count >= config.MAX_POSITIONS:
             return reject(f"Déjà {ctx.position_count} lignes (max {config.MAX_POSITIONS})", order_value)
         checks.append("plafonds")
 

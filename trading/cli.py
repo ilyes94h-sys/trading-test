@@ -19,7 +19,7 @@ from datetime import date, datetime, timezone
 from decimal import Decimal
 
 from . import alpaca, config, costs, data_sources, db, integrity, journal, memory, telegram
-from .verify import NEEDS_APPROVAL, OK, MarketContext, verify_order
+from .verify import NEEDS_APPROVAL, OK, SYMBOL_RE, MarketContext, verify_order
 
 W = config.WORK_DIR
 FINAL_STATUSES = {"filled", "canceled", "expired_market", "rejected", "approval_expired", "refused", "error"}
@@ -102,7 +102,8 @@ def _context_for(symbol: str, side: str, state: dict, info: dict, conn, n_orders
         held_qty=D(pos.get("qty_available", pos.get("qty"))) if pos else Decimal(0),
         # la ligne compte aussi les achats déjà envoyés mais pas encore exécutés sur ce titre
         held_value=(D(pos["market_value"]) if pos else Decimal(0)) + state["open_buy_by_symbol"].get(symbol, Decimal(0)),
-        position_count=len(state["positions"]),
+        # les achats en attente sur un nouveau titre comptent déjà comme une ligne
+        position_count=len({p["symbol"] for p in state["positions"]} | set(state["open_buy_by_symbol"])),
         avg_iex_volume=D(i["volume_moyen_iex_20j"]) if i.get("volume_moyen_iex_20j") else None,
         tradable=tradable,
         peak_equity=D(peak) if peak else None,
@@ -112,44 +113,77 @@ def _context_for(symbol: str, side: str, state: dict, info: dict, conn, n_orders
     )
 
 
+def _coid(order_wake_id: str, row_id: int) -> str:
+    """Identifiant client stable d'une ligne d'ordre : Alpaca refuse un 2e ordre avec le même."""
+    return f"tt-{order_wake_id.replace(':', '').replace('-', '')}-{row_id}"
+
+
+def _count_open_buy(state: dict, intent: dict):
+    if intent["side"] == "buy":
+        value = D(intent["quantity"]) * D(intent["limit_price"])
+        state["open_buy"] += value
+        state["open_buy_by_symbol"][intent["symbol"]] = state["open_buy_by_symbol"].get(intent["symbol"], Decimal(0)) + value
+
+
 def _submit(conn, wake_id: str, row_id: int, intent: dict, state: dict) -> str:
-    coid = f"tt-{wake_id.replace(':', '').replace('-', '')}-{row_id}"
+    """wake_id : réveil où l'ordre a été proposé (pas celui où un accord le libère)."""
+    coid = _coid(wake_id, row_id)
     ok, why = integrity.check()
     if not ok:  # alarme : les fichiers de règles ont changé sans ton accord, rien ne part
         conn.execute("UPDATE orders SET status='rejected', reason=?, updated_at=? WHERE id=?",
                      (("ALARME INTÉGRITÉ : " + why)[:300], db.now_iso(), row_id))
         conn.commit()
         return "rejected"
+    conn.execute("UPDATE orders SET client_order_id=?, updated_at=? WHERE id=?", (coid, db.now_iso(), row_id))
+    conn.commit()
     try:
         res = alpaca.submit_limit_order(intent["symbol"], intent["side"], D(intent["quantity"]),
                                         D(intent["limit_price"]), coid)
     except alpaca.AlpacaError as e:
-        conn.execute("UPDATE orders SET status='error', reason=?, updated_at=? WHERE id=?", (str(e)[:300], db.now_iso(), row_id))
+        # déjà reçu (ex. réveil interrompu puis relancé) : on reprend l'ordre existant au lieu d'en créer un 2e
+        existing = alpaca.get_order_by_client_id(coid) if "client_order_id" in str(e) else None
+        if not existing:
+            conn.execute("UPDATE orders SET status='error', reason=?, updated_at=? WHERE id=?", (str(e)[:300], db.now_iso(), row_id))
+            conn.commit()
+            return "error"
+        res = existing
+    except Exception as e:  # réseau : l'ordre est peut-être parti. Compté comme envoyé, vérifié au prochain réveil.
+        conn.execute("UPDATE orders SET status='submitted', reason=?, updated_at=? WHERE id=?",
+                     (f"Réponse d'Alpaca perdue ({type(e).__name__}) : vérifié au prochain réveil", db.now_iso(), row_id))
         conn.commit()
-        return "error"
-    conn.execute("UPDATE orders SET status='submitted', client_order_id=?, alpaca_order_id=?, updated_at=? WHERE id=?",
-                 (coid, res.get("id"), db.now_iso(), row_id))
+        _count_open_buy(state, intent)
+        return "submitted"
+    conn.execute("UPDATE orders SET status='submitted', alpaca_order_id=?, updated_at=? WHERE id=?",
+                 (res.get("id"), db.now_iso(), row_id))
     conn.commit()
-    if intent["side"] == "buy":
-        value = D(intent["quantity"]) * D(intent["limit_price"])
-        state["open_buy"] += value
-        state["open_buy_by_symbol"][intent["symbol"]] = state["open_buy_by_symbol"].get(intent["symbol"], Decimal(0)) + value
+    _count_open_buy(state, intent)
     return "submitted"
 
 
 def _sync_orders(conn):
-    rows = conn.execute("SELECT id, alpaca_order_id FROM orders WHERE status IN ('submitted','partially_filled') "
-                        "AND alpaca_order_id IS NOT NULL").fetchall()
+    rows = conn.execute("SELECT id, alpaca_order_id, client_order_id FROM orders WHERE status IN ('submitted','partially_filled') "
+                        "AND (alpaca_order_id IS NOT NULL OR client_order_id IS NOT NULL)").fetchall()
     for r in rows:
         try:
-            o = alpaca.get_order(r["alpaca_order_id"])
+            o = alpaca.get_order(r["alpaca_order_id"]) if r["alpaca_order_id"] \
+                else alpaca.get_order_by_client_id(r["client_order_id"])
         except alpaca.AlpacaError as e:
             print(f"Suivi de l'ordre {r['id']} impossible : {e}")
             continue
+        if o is None:  # réponse perdue au réveil précédent, et Alpaca ne l'a jamais reçu
+            conn.execute("UPDATE orders SET status='error', reason=?, updated_at=? WHERE id=?",
+                         ("Jamais reçu par Alpaca (coupure réseau à l'envoi)", db.now_iso(), r["id"]))
+            continue
         st = ALPACA_STATUS.get(o.get("status"), "submitted")
-        conn.execute("UPDATE orders SET status=?, filled_qty=?, filled_avg_price=?, updated_at=? WHERE id=?",
-                     (st, o.get("filled_qty"), o.get("filled_avg_price"), db.now_iso(), r["id"]))
+        conn.execute("UPDATE orders SET status=?, alpaca_order_id=?, filled_qty=?, filled_avg_price=?, updated_at=? WHERE id=?",
+                     (st, o.get("id"), o.get("filled_qty"), o.get("filled_avg_price"), db.now_iso(), r["id"]))
     conn.commit()
+
+
+def _tradable(sym: str) -> bool:
+    asset = alpaca.get_asset(sym) if sym else None
+    return bool(asset and asset.get("tradable") and asset.get("status") == "active"
+                and asset.get("exchange") not in ("OTC", None))
 
 
 def _process_approvals(conn, wake_id: str, state: dict) -> list[str]:
@@ -168,12 +202,13 @@ def _process_approvals(conn, wake_id: str, state: dict) -> list[str]:
         else:
             intent = {"symbol": p["symbol"], "side": p["side"], "quantity": p["qty"], "limit_price": p["limit_price"],
                       "intended_amount": p["intended_amount"], "thesis": p["thesis"]}
-            v = verify_order(intent, _context_for(p["symbol"], p["side"], state, info, conn, 0, skip_approval=True))
+            v = verify_order(intent, _context_for(p["symbol"], p["side"], state, info, conn, 0,
+                                                  tradable=_tradable(p["symbol"]), skip_approval=True))
             if v.status != OK:
                 status, reason = "rejected", f"Approuvé mais refusé à la revérification : {v.reason}"
             else:
                 conn.execute("UPDATE orders SET reason='Approuvé par Ilyes' WHERE id=?", (p["id"],))
-                status = _submit(conn, wake_id, p["id"], intent, state)
+                status = _submit(conn, p["wake_id"], p["id"], intent, state)
                 reason = "Approuvé par Ilyes"
         if status in ("approval_expired", "refused", "rejected"):
             conn.execute("UPDATE orders SET status=?, reason=?, updated_at=? WHERE id=?", (status, reason, db.now_iso(), p["id"]))
@@ -316,19 +351,31 @@ def cmd_execute(_args):
     wake_id = w["wake_id"]
     if w.get("executed"):
         sys.exit("Les intentions de ce réveil ont déjà été exécutées.")
-    intents = (_read_json(W / "intents.json", {}) or {}).get("orders", [])
+    try:
+        raw = _read_json(W / "intents.json", {}) or {}
+    except ValueError as e:
+        raw = {}
+        print(f"work/intents.json illisible ({e}) : aucun ordre.")
+    intents = raw.get("orders", []) if isinstance(raw, dict) else []
+    intents = intents if isinstance(intents, list) else []
+    # Posé avant le premier envoi : si execute plante au milieu, une relance ne renverra pas les mêmes ordres.
+    w["executed"] = True
+    _write_json(W / "wake.json", w)
     conn = db.connect()
     state = _account_state()
-    symbols = [str(i.get("symbol", "")).upper() for i in intents if i.get("symbol")]
+    symbols = [str(i.get("symbol", "")).upper() for i in intents if isinstance(i, dict) and i.get("symbol")]
     info = market_info(symbols) if symbols else {}
     results, n, wake_buys = [], 0, Decimal(0)
     for intent in intents:
+        if not isinstance(intent, dict):
+            results.append({"symbol": "?", "side": "?", "quantity": None, "statut": "rejected",
+                            "motif": "Intention mal formée", "controles_passes": []})
+            print(f"Intention mal formée ignorée : {str(intent)[:80]}")
+            continue
         sym = str(intent.get("symbol", "")).upper().strip()
         side = str(intent.get("side", "")).lower().strip()
         intent = {**intent, "symbol": sym, "side": side}
-        asset = alpaca.get_asset(sym) if sym else None
-        tradable = bool(asset and asset.get("tradable") and asset.get("status") == "active"
-                        and asset.get("exchange") not in ("OTC", None))
+        tradable = _tradable(sym)
         v = verify_order(intent, _context_for(sym, side, state, info, conn, n, tradable=tradable, wake_buys=wake_buys))
         now = db.now_iso()
         cur = conn.execute(
@@ -360,8 +407,6 @@ def cmd_execute(_args):
                         "statut": status, "motif": v.reason, "controles_passes": v.checks})
         print(f"{side} {intent.get('quantity')} {sym} → {status} : {v.reason}")
     _write_json(W / "execution.json", results)
-    w["executed"] = True
-    _write_json(W / "wake.json", w)
     if not intents:
         print("Aucune intention d'ordre : rien à exécuter.")
 
@@ -386,7 +431,9 @@ def cmd_finish(_args):
     conn = db.connect()
     decision = (W / "decision.md").read_text() if (W / "decision.md").exists() else ""
     if not decision.strip():
-        sys.exit("work/decision.md manquant : l'Arbitre doit écrire son résumé du réveil.")
+        decision = "**Décision** : aucune (l'Arbitre n'a pas rendu de résumé, réveil incomplet). Aucun nouvel ordre."
+        (W / "decision.md").write_text(decision)
+        print("ATTENTION : work/decision.md manquant, réveil enregistré comme incomplet.")
     conn.execute("UPDATE wakes SET decision_summary=?, bull_report=?, bear_report=?, finished_at=? WHERE id=?",
                  (decision.strip(),
                   (W / "bull.md").read_text() if (W / "bull.md").exists() else None,
@@ -403,7 +450,8 @@ def cmd_finish(_args):
             saved.append(f"{item['period_type']} {item['period_key']}")
 
     wl = _read_json(config.WATCHLIST_PATH, {"symboles": []})
-    wl["symboles"] = [s.upper() for s in wl.get("symboles", [])][: config.WATCHLIST_MAX]
+    wl["symboles"] = list(dict.fromkeys(s for s in (str(x).upper().strip() for x in wl.get("symboles", []))
+                                        if SYMBOL_RE.match(s)))[: config.WATCHLIST_MAX]
     _write_json(config.WATCHLIST_PATH, wl)
 
     day = wake_id[:10]

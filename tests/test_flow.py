@@ -141,6 +141,89 @@ class TestFlow(unittest.TestCase):
         self.assertEqual(out.count("→ submitted"), 3)   # 14,7 % : la 4e dépasserait 15 % sur la ligne
         self.assertIn("dépasserait 15%", out)
 
+    def test_execute_crash_is_not_replayed(self):
+        self.run_cli("prepare")
+        order = {"symbol": "MSFT", "side": "buy", "quantity": 10, "limit_price": 100, "intended_amount": 1000, "thesis": "a"}
+        (self.tmp / "work" / "intents.json").write_text(json.dumps({"orders": [order, "pas un ordre", order]}))
+        with mock.patch.object(cli, "_submit", self._crashing_submit()):
+            with self.assertRaises(RuntimeError):
+                self.run_cli("execute")
+        self.assertEqual(len(self.broker.orders), 1)
+        with self.assertRaises(SystemExit):           # la relance est refusée : pas de 2e ordre MSFT
+            self.run_cli("execute")
+        self.assertEqual(len(self.broker.orders), 1)
+
+    def _crashing_submit(self):
+        real = cli._submit
+        state = {"n": 0}
+
+        def wrapped(*a, **k):
+            state["n"] += 1
+            if state["n"] == 2:
+                raise RuntimeError("bug imprévu au milieu du réveil")
+            return real(*a, **k)
+        return wrapped
+
+    def test_lost_response_is_checked_next_wake(self):
+        self.run_cli("prepare")
+        (self.tmp / "work" / "intents.json").write_text(json.dumps({"orders": [
+            {"symbol": "MSFT", "side": "buy", "quantity": 10, "limit_price": 100, "intended_amount": 1000, "thesis": "a"},
+            {"symbol": "AAPL", "side": "buy", "quantity": 10, "limit_price": 100, "intended_amount": 1000, "thesis": "b"}]}))
+        real_submit = self.broker.submit
+
+        def timeout_after_send(symbol, side, qty, limit_price, coid):
+            o = real_submit(symbol, side, qty, limit_price, coid)
+            o["client_order_id"] = coid
+            if symbol == "MSFT":
+                raise TimeoutError("lecture expirée")   # Alpaca a reçu l'ordre, mais la réponse est perdue
+            return o
+
+        def raise_before_send(*a):
+            raise ConnectionResetError("coupure")         # rien n'est parti
+        with mock.patch.object(alpaca, "submit_limit_order", timeout_after_send):
+            out = self.run_cli("execute")
+        self.assertIn("MSFT → submitted", out)
+        conn = db.connect()
+        row = conn.execute("SELECT * FROM orders WHERE symbol='MSFT'").fetchone()
+        self.assertIsNone(row["alpaca_order_id"])
+        self.assertTrue(row["client_order_id"].startswith("tt-"))
+        by_coid = lambda c: next(({**o, "status": "filled", "filled_qty": o["qty"]} for o in self.broker.orders
+                                  if o.get("client_order_id") == c), None)
+        (self.tmp / "work" / "decision.md").write_text("x")
+        self.run_cli("finish")
+        with mock.patch.object(alpaca, "get_order_by_client_id", by_coid, create=True):
+            self.run_cli("prepare", wake="2026-12-08T20:15Z")
+        st = dict(conn.execute("SELECT symbol, status FROM orders").fetchall())
+        self.assertEqual(st["MSFT"], "filled")
+        # et un ordre jamais arrivé chez Alpaca est marqué en erreur, pas « envoyé » pour toujours
+        (self.tmp / "work" / "intents.json").write_text(json.dumps({"orders": [
+            {"symbol": "AMZN", "side": "buy", "quantity": 10, "limit_price": 100, "intended_amount": 1000, "thesis": "c"}]}))
+        with mock.patch.object(alpaca, "submit_limit_order", raise_before_send):
+            self.run_cli("execute", wake="2026-12-08T20:15Z")
+        (self.tmp / "work" / "decision.md").write_text("x")
+        self.run_cli("finish", wake="2026-12-08T20:15Z")
+        with mock.patch.object(alpaca, "get_order_by_client_id", lambda c: None, create=True):
+            self.run_cli("prepare", wake="2026-12-09T20:15Z")
+        self.assertEqual(conn.execute("SELECT status FROM orders WHERE symbol='AMZN'").fetchone()[0], "error")
+
+    def test_pending_buys_count_as_lines(self):
+        with mock.patch.object(config, "MAX_POSITIONS", 2):
+            self.run_cli("prepare")
+            o = lambda s: {"symbol": s, "side": "buy", "quantity": 10, "limit_price": 100, "intended_amount": 1000, "thesis": "x"}
+            (self.tmp / "work" / "intents.json").write_text(json.dumps({"orders": [o("MSFT"), o("AAPL"), o("AMZN"), o("MSFT")]}))
+            out = self.run_cli("execute")
+        self.assertIn("AMZN → rejected : Déjà 2 lignes", out)
+        self.assertEqual(out.count("MSFT → submitted"), 2)    # renforcer une ligne déjà en cours reste permis
+
+    def test_finish_without_decision_still_records(self):
+        self.run_cli("prepare")
+        (self.tmp / "data" / "watchlist.json").write_text('{"symboles": ["msft", "MSFT", "rm -rf", "BRK.B"]}')
+        out = self.run_cli("finish")
+        self.assertIn("incomplet", out)
+        conn = db.connect()
+        self.assertIsNotNone(conn.execute("SELECT finished_at FROM wakes").fetchone()[0])
+        self.assertEqual(json.loads((self.tmp / "data" / "watchlist.json").read_text())["symboles"], ["MSFT", "BRK.B"])
+
     def test_unanswered_approval_expires(self):
         self.run_cli("prepare")
         work = self.tmp / "work"
@@ -198,6 +281,32 @@ class TestMemory(unittest.TestCase):
         self.assertEqual([d["period_key"] for d in memory.due_summaries(conn, today=date(2026, 12, 8))], ["2026-11"])
         self.assertIn("2026-W49", memory.build_hierarchical_memory(conn))
 
+    def test_missed_periods_are_caught_up(self):
+        conn = db.connect(":memory:")
+        conn.execute("INSERT INTO wakes(id, started_at, equity, benchmark_price) VALUES (?,?,?,?)",
+                     ("2026-12-01T20:13Z", "x", "100000", "600"))
+        # aucun réveil pendant 3 semaines (panne, budget atteint) : rien n'est perdu, les plus anciennes d'abord
+        due = memory.due_summaries(conn, today=date(2026, 12, 22))
+        self.assertEqual([d["period_key"] for d in due], ["2026-W49", "2026-W50", "2026-W51"])
+        for d in due:
+            memory.save_summary(conn, d, "t", "l")
+        due = memory.due_summaries(conn, today=date(2027, 1, 5))
+        self.assertEqual([d["period_key"] for d in due], ["2026-W52", "2026-W53", "2026-12"])
+        for d in due:
+            memory.save_summary(conn, d, "t", "l")
+        dec = next(d for d in memory.due_summaries(conn, today=date(2027, 1, 5)) if d["period_key"] == "2026-Q4")
+        self.assertEqual([r["period_key"] for r in dec["resumes_inferieurs"]], ["2026-12"])
+        month = memory._due_item(conn, "monthly", "2026-12", date(2026, 12, 1), date(2026, 12, 31))
+        self.assertIn("2026-W49", [r["period_key"] for r in month["resumes_inferieurs"]])  # semaine à cheval
+
+    def test_partial_fill_counts_as_executed(self):
+        conn = db.connect(":memory:")
+        conn.execute("INSERT INTO orders(wake_id, created_at, updated_at, symbol, side, qty, limit_price, status, "
+                     "filled_qty, filled_avg_price) VALUES ('2026-12-07T20:13Z','x','x','MSFT','buy','10','100',"
+                     "'expired_market','4','99.9')")
+        m = memory.compute_metrics(conn, date(2026, 12, 7), date(2026, 12, 7))
+        self.assertEqual((m["ordres_executes"], m["ordres_soumis_non_executes"]), (1, 0))
+
 
 class TestHook(unittest.TestCase):
     def call(self, event, counters_dir):
@@ -226,13 +335,29 @@ class TestHook(unittest.TestCase):
         self.assertEqual(self.call(bash("sed -i s/15/50/ trading/config.py"), d), "deny")
         self.assertEqual(self.call(bash("python -m trading.cli quote NVDA AMD", "arbitre"), d), "allow")
         self.assertEqual(self.call(bash("python -m trading.cli execute", "arbitre"), d), "deny")
-        w = lambda p, a=None: {"tool_name": "Write", "agent_type": a, "tool_input": {"file_path": p}}
-        self.assertEqual(self.call(w("/r/trading/config.py", "arbitre"), d), "deny")
-        self.assertEqual(self.call(w("/r/work/intents.json", "arbitre"), d), "allow")
-        self.assertEqual(self.call(w("/r/work/budget.json", "arbitre"), d), "deny")
-        self.assertEqual(self.call(w("/r/memoire/strategie.md", "arbitre"), d), "allow")
-        self.assertEqual(self.call(w("/r/work/intents.json"), d), "deny")         # l'orchestrateur ne décide pas
-        self.assertEqual(self.call(w("/r/work/bull.md"), d), "allow")
+        w = lambda p, a=None: {"tool_name": "Write", "agent_type": a, "tool_input": {"file_path": str(d) + p}}
+        self.assertEqual(self.call(w("/trading/config.py", "arbitre"), d), "deny")
+        self.assertEqual(self.call(w("/work/intents.json", "arbitre"), d), "allow")
+        self.assertEqual(self.call(w("/work/budget.json", "arbitre"), d), "deny")
+        self.assertEqual(self.call(w("/memoire/strategie.md", "arbitre"), d), "allow")
+        self.assertEqual(self.call(w("/work/intents.json"), d), "deny")         # l'orchestrateur ne décide pas
+        self.assertEqual(self.call(w("/work/bull.md"), d), "allow")
+        # chemins détournés : « work/../ » ne fait pas sortir de work/ en douce
+        for sneaky in ("/work/../json.py", "/work/../.git/hooks/pre-commit", "/work/../.github/workflows/x.yml",
+                       "/work/../data/approbations_manuelles.txt", "/../ailleurs/work/intents.json"):
+            self.assertEqual(self.call(w(sneaky, "arbitre"), d), "deny", sneaky)
+        self.assertEqual(self.call(w("/x/../work/bull.md"), d), "allow")
+        self.assertEqual(self.call(w("/elsewhere/work/bull.md"), d), "deny")
+        self.assertEqual(self.call(w("/work/intents.json", "bull-analyst"), d), "deny")
+        self.assertEqual(self.call({"tool_name": "Write", "agent_type": "arbitre", "tool_input": {"file_path": 5}}, d), "deny")
+        # lecture : le dépôt oui, l'environnement (clés) non
+        r = lambda p, a="bull-analyst", tool="Read", key="file_path": {"tool_name": tool, "agent_type": a, "tool_input": {key: p}}
+        self.assertEqual(self.call(r(str(d / "work" / "contexte.md")), d), "allow")
+        self.assertEqual(self.call(r("work/snapshot.json"), d), "allow")
+        for secret in ("/proc/self/environ", "/etc/passwd", str(d / ".env"), str(d / "work" / ".." / ".." / "x")):
+            self.assertEqual(self.call(r(secret), d), "deny", secret)
+        self.assertEqual(self.call(r("/proc/self", None, "Grep", "path"), d), "deny")
+        self.assertEqual(self.call(r(str(d), None, "Glob", "path"), d), "allow")
         (d / "work" / "budget.json").write_text(json.dumps({"bilans": {"bull-analyst": 1, "arbitre": 1},
                                                              "reddit": {"bear-analyst": 1}}))
         red = lambda a: bash("python -m trading.cli reddit GME", a)
