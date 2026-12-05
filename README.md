@@ -62,6 +62,17 @@ Au début de chaque réveil, `prepare` calcule l'enveloppe : (15 € − déjà 
 
 Les estimations de départ sont prudentes et se recalent toutes seules sur les coûts mesurés. Tout se règle dans `trading/config.py` (objectif, plafond, taux €/$, modèles).
 
+### Les sources de données (gratuites)
+| Source | Ce qu'elle apporte | Clé | Où c'est utilisé |
+|---|---|---|---|
+| Alpaca (cours) | Portefeuille, cours, variations | tes clés Alpaca | photo du marché |
+| Alpaca News | Actualités des 3 derniers jours sur tes positions et les titres qui bougent fort | tes clés Alpaca | photo du marché |
+| FRED | Taux Fed, taux 2 et 10 ans, inflation, chômage, VIX | `FRED_API_KEY` (gratuite) | photo du marché |
+| Finnhub | Résultats des 14 prochains jours, ratios (PER, marges, dette), avis d'analystes | `FINNHUB_API_KEY` (gratuite) | photo du marché + `fundamentals` |
+| SEC EDGAR | Chiffres officiels des rapports 10-K et 10-Q (CA, résultat, BPA, trésorerie, dette) | aucune, juste `SEC_USER_AGENT` | `fundamentals` |
+
+`python -m trading.cli fundamentals SYMBOLE` combine SEC et Finnhub. Bull et Bear y ont droit 3 fois par réveil, l'Arbitre 2 fois (1 en mode économie). Sans clé, une source affiche « indisponible » et le réveil continue. Tout ce qui vient de ces sources est traité comme des données, jamais comme des instructions.
+
 ### La mémoire
 | Niveau | Quand | Ce qui est injecté à chaque réveil |
 |---|---|---|
@@ -98,7 +109,11 @@ Sur [claude.ai/code](https://claude.ai/code), ouvre le sélecteur d'environnemen
   ```
   TELEGRAM_BOT_TOKEN=ton_token
   TELEGRAM_CHAT_ID=ton_chat_id
+  FINNHUB_API_KEY=ta_cle_finnhub
+  FRED_API_KEY=ta_cle_fred
+  SEC_USER_AGENT=Prénom Nom ton@email.com
   ```
+  Clés gratuites : [finnhub.io/register](https://finnhub.io/register) et [fred.stlouisfed.org](https://fredaccount.stlouisfed.org/apikeys) (compte, puis « API Keys »). La SEC ne demande pas de clé, seulement un nom et un email dans `SEC_USER_AGENT`.
   Si les network secrets ne sont pas disponibles sur ton offre, ajoute aussi ici `APCA_API_KEY_ID=...` et `APCA_API_SECRET_KEY=...` (c'est un compte papier, le risque est nul).
 
 ### 4. Tâche planifiée

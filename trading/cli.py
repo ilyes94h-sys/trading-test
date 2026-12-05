@@ -18,7 +18,7 @@ import sys
 from datetime import date, datetime, timezone
 from decimal import Decimal
 
-from . import alpaca, config, costs, db, journal, memory, telegram
+from . import alpaca, config, costs, data_sources, db, journal, memory, telegram
 from .verify import NEEDS_APPROVAL, OK, MarketContext, verify_order
 
 W = config.WORK_DIR
@@ -232,6 +232,14 @@ def cmd_prepare(_args):
         "cours": info,
         "accords_traites": approvals_log,
     }
+    # Sources externes (facultatives : « indisponible » si clé absente ou erreur)
+    movers = memory.mover_symbols(snapshot)
+    snapshot["sources_externes"] = {
+        "_avertissement": data_sources.UNTRUSTED_NOTE,
+        "actualites_3_jours": data_sources.news(sorted(set(held) | set(movers))[:20]),
+        "macro": data_sources.macro(),
+        "resultats_14_jours": data_sources.earnings_calendar(sorted(set(held) | set(watch))),
+    }
     _write_json(W / "snapshot.json", snapshot)
     strategy_path = config.MEMORY_DIR / "strategie.md"
     strategy = strategy_path.read_text() if strategy_path.exists() else ""
@@ -256,6 +264,12 @@ def cmd_prepare(_args):
           f"Recherches par analyste : {budget['recherches_par_analyste']}, lectures : {budget['lectures_par_analyste']}.")
     print(f"Résumés à rédiger : {[d['period_type'] + ' ' + d['period_key'] for d in due] or 'aucun'}")
     print("Fichiers : work/contexte.md, work/snapshot.json, work/resumes_a_faire.json")
+
+
+def cmd_fundamentals(args):
+    """Bilans et ratios d'une société (SEC EDGAR + Finnhub). Budget compté par le garde-fou."""
+    _wake()
+    print(json.dumps(data_sources.fundamentals(args.symbol), indent=1, ensure_ascii=False, default=str))
 
 
 def cmd_quote(args):
@@ -398,6 +412,9 @@ def main(argv=None):
     q = sub.add_parser("quote")
     q.add_argument("symbols", nargs="+")
     q.set_defaults(func=cmd_quote)
+    f = sub.add_parser("fundamentals")
+    f.add_argument("symbol")
+    f.set_defaults(func=cmd_fundamentals)
     sub.add_parser("execute").set_defaults(func=cmd_execute)
     sub.add_parser("finish").set_defaults(func=cmd_finish)
     m = sub.add_parser("metrics")

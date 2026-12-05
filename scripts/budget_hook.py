@@ -23,6 +23,7 @@ FORBIDDEN_IN_BASH = ("alpaca.markets", "APCA", "api.telegram.org", "TELEGRAM_BOT
                      "approbations_manuelles", "trading/config.py", "submit_limit_order", "from trading",
                      "budget.json", "compteurs.json", "session.json", "agents.json")
 QUOTE_RE = re.compile(r"^\s*python3? -m trading\.cli quote( [A-Za-z.]{1,6}){1,3}\s*$")
+FUND_RE = re.compile(r"^\s*python3? -m trading\.cli fundamentals [A-Za-z.]{1,6}\s*$")
 ARBITRE_WRITABLE = ("/work/", "memoire/strategie.md", "data/watchlist.json")
 ARBITRE_NOT_WRITABLE = ("/work/bull.md", "/work/bear.md", "budget.json", "compteurs.json", "session.json",
                         "agents.json", "snapshot.json", "wake.json", "execution.json", "couts.json")
@@ -95,8 +96,19 @@ def main():
 
     if tool == "Bash":
         cmd = str(tin.get("command", ""))
+        if agent in ANALYSTS + ("arbitre",) and FUND_RE.match(cmd):
+            limit = _load("budget.json", {}).get("bilans", {}).get(agent, 0)
+            counters = _load("compteurs.json", {})
+            key = f"{agent}:fundamentals"
+            if counters.get(key, 0) >= limit:
+                deny(f"Budget de bilans atteint ({limit} pour ce réveil).")
+            counters[key] = counters.get(key, 0) + 1
+            _save("compteurs.json", counters)
+            sys.exit(0)
+        if agent in ANALYSTS:
+            deny("Bull et Bear n'utilisent le terminal que pour `python -m trading.cli fundamentals SYMBOLE`.")
         if agent == "arbitre" and not QUOTE_RE.match(cmd):
-            deny("L'Arbitre n'utilise le terminal que pour `python -m trading.cli quote SYMBOLE`.")
+            deny("L'Arbitre n'utilise le terminal que pour `quote` et `fundamentals`.")
         if any(f in cmd for f in FORBIDDEN_IN_BASH):
             deny("Interdit : les ordres et la base passent uniquement par `python -m trading.cli`.")
         if any(p in cmd for p in ("trading/", "tests/", "scripts/", ".claude/", "memoire/", "work/")) and \
