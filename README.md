@@ -20,7 +20,7 @@ Les tokens sont comptés **comme si tu les payais au prix de l'API** : objectif 
    Bear ─┘   de recherches web fixé par le budget (2 à 10 chacun), 300 mots max
         │
         ▼
-3. Arbitre   sous-agent sur Fable 5.2 : tranche (2 vérifications de cours max)
+3. Arbitre   sous-agent sur Opus 5.5 : tranche (2 vérifications de cours max)
              et écrit des INTENTIONS d'ordre + le résumé du réveil
         │
         ▼
@@ -50,9 +50,9 @@ Toutes ces valeurs sont dans `trading/config.py`. **Toi seul les modifies**, les
 |---|---|---|---|
 | Orchestrateur | Haiku 5.5 | 0,10 / 0,50 | ~0,02 € |
 | Bull, Bear | Sonnet 5.5 | 2 / 10 + 0,01 $ par recherche | ~0,05 € + ~0,02 € par recherche |
-| Arbitre | Fable 5.2 | 8 / 40 | ~0,35 € |
+| Arbitre | Opus 5.5 | 4 / 20 | ~0,18 € |
 
-Sur un mois complet (environ 22 réveils), l'objectif de 15 € laisse environ 4 recherches et 2 lectures de page par analyste et par réveil, soit environ 0,65 € par réveil.
+Sur un mois complet (environ 22 réveils), l'objectif de 15 € laisse environ 8 recherches et 4 lectures de page par analyste et par réveil, soit environ 0,65 € par réveil. Avec 4 recherches chacun, le mois coûte plutôt 10 €.
 
 Au début de chaque réveil, `prepare` calcule l'enveloppe : (15 € − déjà dépensé) ÷ réveils restants du mois. Il en retire le coût habituel de l'Arbitre et de l'orchestrateur (mesuré sur les 10 derniers réveils) et la base de chaque analyste et transforme le reste en recherches pour Bull et Bear :
 - **large / normal** : 2 à 10 recherches et jusqu'à 5 lectures de page par analyste ;
@@ -105,7 +105,7 @@ Sur [claude.ai/code/routines](https://claude.ai/code/routines), crée une nouvel
 - **Dépôt** : `trading-test`
 - **Environnement** : celui de l'étape 3
 - **Planification** : Custom, avec `CRON_TZ=Europe/Paris 13 21 * * 1-5` (21h13, du lundi au vendredi)
-- **Modèle** : Haiku 5.5 si le formulaire le propose (sinon `.claude/settings.json` le fixe déjà). L'Arbitre passe sur Fable 5.2 tout seul.
+- **Modèle** : Haiku 5.5 si le formulaire le propose (sinon `.claude/settings.json` le fixe déjà). L'Arbitre passe sur Opus 5.5 tout seul.
 - **Prompt** : copie le texte de `PROMPT_TACHE_PLANIFIEE.md`
 
 Clique ensuite sur **Run now** pour un premier réveil de test, puis regarde `carnet_de_bord.md` sur GitHub.

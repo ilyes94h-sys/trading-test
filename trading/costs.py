@@ -26,7 +26,7 @@ def _price(model: str):
         if family in model:
             key = next(k for k in config.PRICES_USD_PER_MTOK if family in k)
             return key, config.PRICES_USD_PER_MTOK[key]
-    key = config.MODELS["arbitre"]  # au pire, le plus cher : on ne sous-estime pas
+    key = "claude-fable-5-2"  # au pire, le plus cher : on ne sous-estime pas
     return key, config.PRICES_USD_PER_MTOK[key]
 
 
