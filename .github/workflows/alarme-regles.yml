@@ -5,13 +5,8 @@ name: Alarme règles de risque
 on:
   push:
     paths:
-      - "trading/config.py"
-      - "trading/verify.py"
-      - "trading/cli.py"
-      - "trading/alpaca.py"
-      - "trading/telegram.py"
-      - "trading/integrity.py"
-      - "scripts/budget_hook.py"
+      - "trading/**"
+      - "scripts/**"
       - ".claude/**"
       - "CLAUDE.md"
       - ".github/workflows/**"

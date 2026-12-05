@@ -16,7 +16,7 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "WebSearch|WebFetch|Bash|Edit|Write|MultiEdit|NotebookEdit|Read|Agent|Task",
+        "matcher": "WebSearch|WebFetch|Bash|Edit|Write|MultiEdit|NotebookEdit|Read|Grep|Glob|Agent|Task",
         "hooks": [
           {
             "type": "command",

@@ -80,6 +80,16 @@ def get_order(order_id: str) -> dict:
     return trading("GET", f"/v2/orders/{order_id}")
 
 
+def get_order_by_client_id(client_order_id: str) -> dict | None:
+    """Retrouve un ordre par notre identifiant (None si Alpaca ne l'a jamais reçu)."""
+    try:
+        return trading("GET", "/v2/orders:by_client_order_id", params={"client_order_id": client_order_id})
+    except AlpacaError as e:
+        if "HTTP 404" in str(e):
+            return None
+        raise
+
+
 def get_asset(symbol: str) -> dict | None:
     try:
         return trading("GET", f"/v2/assets/{urllib.parse.quote(symbol)}")

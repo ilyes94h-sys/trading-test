@@ -84,9 +84,12 @@ def compute_metrics(conn, start: date, end: date) -> dict:
     orders = conn.execute("SELECT * FROM orders WHERE wake_id >= ? AND wake_id < ?", (lo, hi)).fetchall()
     status = Counter(o["status"] for o in orders)
     m["ordres_proposes"] = len(orders)
-    m["ordres_executes"] = status.get("filled", 0) + status.get("partially_filled", 0)
+    # un ordre exécuté en partie puis expiré en fin de séance compte comme exécuté
+    filled = [o for o in orders if o["filled_qty"] not in (None, "") and Decimal(o["filled_qty"]) > 0]
+    m["ordres_executes"] = len(filled)
     m["ordres_bloques"] = status.get("rejected", 0)
-    m["ordres_soumis_non_executes"] = sum(status.get(s, 0) for s in ("submitted", "canceled", "expired_market"))
+    m["ordres_soumis_non_executes"] = sum(1 for o in orders if o["status"] in ("submitted", "canceled", "expired_market")
+                                         and o not in filled)
     m["accords_demandes"] = sum(1 for o in orders if o["approval_code"])
     m["accords_refuses_ou_expires"] = status.get("refused", 0) + status.get("approval_expired", 0)
     reasons = Counter((o["reason"] or "")[:60] for o in orders if o["status"] == "rejected")
@@ -122,6 +125,10 @@ def metrics_text(m: dict) -> str:
 
 # --- Résumés périodiques --------------------------------------------------------------
 LOWER = {"weekly": None, "monthly": "weekly", "quarterly": "monthly", "annual": "quarterly"}
+# Rattrapage : si un réveil a sauté (panne, budget du mois atteint), les périodes restées sans résumé
+# sont reprises aux réveils suivants, les plus anciennes d'abord, sans surcharger l'Arbitre.
+LOOKBACK = {"weekly": 4, "monthly": 3, "quarterly": 2, "annual": 1}
+MAX_DUE_PER_WAKE = 3
 
 
 def due_summaries(conn, today: date | None = None) -> list[dict]:
@@ -133,22 +140,31 @@ def due_summaries(conn, today: date | None = None) -> list[dict]:
     first_day = _wake_date(first)
     due = []
     for ptype in ("weekly", "monthly", "quarterly", "annual"):
+        periods = []
         _, cur_start, _ = period_of(today, ptype)
-        key, start, end = period_of(cur_start - timedelta(days=1), ptype)  # période précédente
-        if end < first_day:
-            continue
-        if conn.execute("SELECT 1 FROM periodic_summaries WHERE period_type=? AND period_key=?", (ptype, key)).fetchone():
-            continue
-        lower = []
-        if LOWER[ptype]:
-            lower = [dict(r) for r in conn.execute(
-                "SELECT period_key, qualitative_summary, lessons_learned FROM periodic_summaries "
-                "WHERE period_type=? AND start_date>=? AND end_date<=? ORDER BY period_key",
-                (LOWER[ptype], start.isoformat(), end.isoformat()))]
-        due.append({"period_type": ptype, "period_key": key, "start_date": start.isoformat(),
-                    "end_date": end.isoformat(), "hard_metrics": compute_metrics(conn, start, end),
-                    "resumes_inferieurs": lower})
-    return due
+        for _ in range(LOOKBACK[ptype]):  # périodes terminées, de la plus récente à la plus ancienne
+            key, start, end = period_of(cur_start - timedelta(days=1), ptype)
+            if end < first_day:
+                break
+            periods.append((key, start, end))
+            cur_start = start
+        for key, start, end in reversed(periods):
+            if conn.execute("SELECT 1 FROM periodic_summaries WHERE period_type=? AND period_key=?", (ptype, key)).fetchone():
+                continue
+            due.append(_due_item(conn, ptype, key, start, end))
+    return due[:MAX_DUE_PER_WAKE]
+
+
+def _due_item(conn, ptype: str, key: str, start: date, end: date) -> dict:
+    lower = []
+    if LOWER[ptype]:  # résumés de l'échelon inférieur qui chevauchent la période (semaines à cheval comprises)
+        lower = [dict(r) for r in conn.execute(
+            "SELECT period_key, qualitative_summary, lessons_learned FROM periodic_summaries "
+            "WHERE period_type=? AND end_date>=? AND start_date<=? ORDER BY period_key",
+            (LOWER[ptype], start.isoformat(), end.isoformat()))]
+    return {"period_type": ptype, "period_key": key, "start_date": start.isoformat(),
+            "end_date": end.isoformat(), "hard_metrics": compute_metrics(conn, start, end),
+            "resumes_inferieurs": lower}
 
 
 def save_summary(conn, item: dict, qualitative: str, lessons: str) -> None:

@@ -45,7 +45,7 @@ Les tokens sont comptés **comme si tu les payais au prix de l'API** : objectif 
 Toutes ces valeurs sont dans `trading/config.py`. **Toi seul les modifies**, les agents n'y ont pas accès.
 
 ### Alarme anti-modification des règles
-Les fichiers qui décident des ordres (règles de risque, vérification, client Alpaca, garde-fou des agents, consignes des agents) ont une **empreinte** (SHA-256). La référence n'est pas dans le dépôt : c'est la variable `RISK_FILES_SHA256` de ton environnement cloud « trading », que les agents ne peuvent pas changer. À chaque réveil, et juste avant chaque ordre, le script recalcule l'empreinte. Si elle diffère ou si la référence manque : aucun agent n'est lancé, aucun ordre ne part, ton téléphone reçoit une alerte Telegram et le carnet de bord l'affiche en haut.
+Les fichiers qui décident des ordres (tout le code Python de `trading/` et `scripts/`, réglages et consignes des agents, `CLAUDE.md`, la vérification GitHub) ont une **empreinte** (SHA-256). La référence n'est pas dans le dépôt : c'est la variable `RISK_FILES_SHA256` de ton environnement cloud « trading », que les agents ne peuvent pas changer. À chaque réveil, et juste avant chaque ordre, le script recalcule l'empreinte. Si elle diffère ou si la référence manque : aucun agent n'est lancé, aucun ordre ne part, ton téléphone reçoit une alerte Telegram et le carnet de bord l'affiche en haut.
 
 En plus, une vérification GitHub (`.github/workflows/alarme-regles.yml`) tourne à chaque push qui touche ces fichiers. Pour l'activer, ajoute dans GitHub (Settings → Secrets and variables → Actions) le secret `RISK_FILES_SHA256`, et si tu veux l'alerte sur ton téléphone, `TELEGRAM_BOT_TOKEN` et `TELEGRAM_CHAT_ID`. Sans Telegram, GitHub t'envoie un email quand la vérification échoue.
 
@@ -110,6 +110,8 @@ Chaque résumé a deux blocs : des **chiffres verrouillés calculés par Python*
 1. Dans Telegram, écris à **@BotFather**, envoie `/newbot`, choisis un nom. Il te donne un **token**.
 2. Ouvre la conversation avec ton nouveau bot et envoie-lui `bonjour`.
 3. Ouvre dans ton navigateur `https://api.telegram.org/bot<TON_TOKEN>/getUpdates` et repère `"chat":{"id":123456789`. Ce nombre est ton **chat id**.
+
+Telegram efface une réponse au bout de 24 h. Pour qu'un accord du vendredi soir tienne jusqu'au lundi, une vérification GitHub (`.github/workflows/releve-telegram.yml`) relève tes réponses toutes les heures, les note dans `data/reponses_telegram.txt` et te confirme « réponse notée ». Pour l'activer, ajoute dans GitHub (Settings → Secrets and variables → Actions) les secrets `TELEGRAM_BOT_TOKEN` et `TELEGRAM_CHAT_ID`. Elle utilise environ 720 minutes GitHub par mois, dans le quota gratuit.
 
 Sans Telegram, les gros achats restent en attente puis expirent. Tu peux quand même les approuver en ajoutant `OUI CODE` dans `data/approbations_manuelles.txt` directement sur GitHub (le code est dans `carnet_de_bord.md`).
 
