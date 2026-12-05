@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "deny": [
+      "Edit(trading/**)",
+      "Edit(tests/**)",
+      "Edit(scripts/**)",
+      "Edit(.claude/**)",
+      "Edit(CLAUDE.md)",
+      "Edit(data/approbations_manuelles.txt)",
+      "WebFetch(domain:paper-api.alpaca.markets)",
+      "WebFetch(domain:api.alpaca.markets)",
+      "WebFetch(domain:api.telegram.org)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "WebSearch|WebFetch|Bash|Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/budget_hook.py\""
+          }
+        ]
+      }
+    ]
+  }
+}

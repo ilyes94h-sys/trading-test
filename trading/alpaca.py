@@ -1,0 +1,127 @@
+"""Client minimal Alpaca (papier) en bibliothèque standard : aucune dépendance à installer.
+
+Les clés viennent soit des variables d'environnement APCA_API_KEY_ID / APCA_API_SECRET_KEY,
+soit d'un « network secret » de l'environnement cloud Claude, qui ajoute les en-têtes
+lui-même (les clés n'apparaissent alors jamais dans la session).
+"""
+from __future__ import annotations
+
+import json
+import os
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import datetime, timedelta, timezone
+from decimal import Decimal
+
+from . import config
+
+
+class AlpacaError(RuntimeError):
+    pass
+
+
+def _headers() -> dict:
+    h = {"Accept": "application/json", "Content-Type": "application/json"}
+    key, secret = os.environ.get("APCA_API_KEY_ID"), os.environ.get("APCA_API_SECRET_KEY")
+    if key and secret:
+        h["APCA-API-KEY-ID"] = key
+        h["APCA-API-SECRET-KEY"] = secret
+    return h
+
+
+def _request(method: str, url: str, params: dict | None = None, body: dict | None = None):
+    if "paper-api" not in url and "data.alpaca" not in url:
+        raise AlpacaError("Seuls les serveurs papier et données d'Alpaca sont autorisés")
+    if params:
+        url += "?" + urllib.parse.urlencode({k: v for k, v in params.items() if v is not None})
+    data = json.dumps(body).encode() if body is not None else None
+    req = urllib.request.Request(url, data=data, method=method, headers=_headers())
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            raw = resp.read()
+    except urllib.error.HTTPError as e:
+        raise AlpacaError(f"{method} {url} -> HTTP {e.code}: {e.read()[:300]!r}") from e
+    return json.loads(raw) if raw else None
+
+
+def trading(method, path, **kw):
+    return _request(method, config.ALPACA_TRADING_URL + path, **kw)
+
+
+def data(path, **kw):
+    return _request("GET", config.ALPACA_DATA_URL + path, **kw)
+
+
+# --- Compte --------------------------------------------------------------------
+def get_account() -> dict:
+    return trading("GET", "/v2/account")
+
+
+def get_positions() -> list:
+    return trading("GET", "/v2/positions")
+
+
+def get_clock() -> dict:
+    return trading("GET", "/v2/clock")
+
+
+def get_open_orders() -> list:
+    return trading("GET", "/v2/orders", params={"status": "open", "limit": 100})
+
+
+def get_order(order_id: str) -> dict:
+    return trading("GET", f"/v2/orders/{order_id}")
+
+
+def get_asset(symbol: str) -> dict | None:
+    try:
+        return trading("GET", f"/v2/assets/{urllib.parse.quote(symbol)}")
+    except AlpacaError:
+        return None
+
+
+def submit_limit_order(symbol: str, side: str, qty: Decimal, limit_price: Decimal, client_order_id: str) -> dict:
+    return trading("POST", "/v2/orders", body={
+        "symbol": symbol,
+        "qty": str(qty),
+        "side": side,
+        "type": "limit",
+        "time_in_force": "day",
+        "limit_price": str(limit_price),
+        "client_order_id": client_order_id,
+    })
+
+
+# --- Données de marché -----------------------------------------------------------
+def get_snapshots(symbols: list[str]) -> dict:
+    if not symbols:
+        return {}
+    return data("/v2/stocks/snapshots", params={"symbols": ",".join(symbols), "feed": config.ALPACA_FEED}) or {}
+
+
+def get_daily_bars(symbols: list[str], days: int = 30) -> dict:
+    if not symbols:
+        return {}
+    start = (datetime.now(timezone.utc) - timedelta(days=days * 2)).strftime("%Y-%m-%d")
+    out: dict = {}
+    token = None
+    while True:
+        res = data("/v2/stocks/bars", params={
+            "symbols": ",".join(symbols), "timeframe": "1Day", "start": start,
+            "limit": 10000, "feed": config.ALPACA_FEED, "adjustment": "all", "page_token": token,
+        }) or {}
+        for sym, bars in (res.get("bars") or {}).items():
+            out.setdefault(sym, []).extend(bars)
+        token = res.get("next_page_token")
+        if not token:
+            return {s: b[-days:] for s, b in out.items()}
+
+
+def last_price(snap: dict) -> Decimal | None:
+    """Dernier prix connu : dernier échange, sinon clôture du jour, sinon de la veille."""
+    for path in (("latestTrade", "p"), ("dailyBar", "c"), ("prevDailyBar", "c")):
+        node = snap.get(path[0]) or {}
+        if node.get(path[1]):
+            return Decimal(str(node[path[1]]))
+    return None

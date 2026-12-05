@@ -1,0 +1,3 @@
+# Accord manuel pour un gros ordre, si Telegram n'est pas configuré.
+# Modifie ce fichier sur GitHub et ajoute une ligne : OUI CODE (ou NON CODE)
+# Le CODE est affiché dans carnet_de_bord.md. Les agents ne peuvent pas modifier ce fichier.

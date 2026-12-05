@@ -1,0 +1,365 @@
+"""Point d'entrée des scripts : python -m trading.cli <commande>
+
+  prepare   photo figée du compte et du marché, accords en attente, contexte mémoire
+  quote     cours d'1 à 3 symboles hors watchlist (budget de l'Arbitre : 2 appels)
+  execute   vérifie puis exécute work/intents.json sur Alpaca papier
+  finish    enregistre la décision, les résumés, archive le réveil et régénère le carnet
+  metrics   métriques verrouillées sur une période (ex. --start 2026-12-01 --end 2026-12-07)
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import secrets
+import shutil
+import string
+import sys
+from datetime import date, datetime, timezone
+from decimal import Decimal
+
+from . import alpaca, config, db, journal, memory, telegram
+from .verify import NEEDS_APPROVAL, OK, MarketContext, verify_order
+
+W = config.WORK_DIR
+FINAL_STATUSES = {"filled", "canceled", "expired_market", "rejected", "approval_expired", "refused", "error"}
+ALPACA_STATUS = {"filled": "filled", "partially_filled": "partially_filled", "canceled": "canceled",
+                 "expired": "expired_market", "rejected": "error", "done_for_day": "canceled"}
+
+
+def D(x) -> Decimal:
+    return Decimal(str(x)) if x not in (None, "") else Decimal("0")
+
+
+def _write_json(path, obj):
+    path.write_text(json.dumps(obj, indent=2, ensure_ascii=False, default=str))
+
+
+def _read_json(path, default=None):
+    return json.loads(path.read_text()) if path.exists() else default
+
+
+def _wake() -> dict:
+    w = _read_json(W / "wake.json")
+    if not w:
+        sys.exit("Aucun réveil en cours : lance d'abord `python -m trading.cli prepare`.")
+    return w
+
+
+# --- Données de marché ---------------------------------------------------------------
+def market_info(symbols: list[str]) -> dict:
+    symbols = sorted({s.upper() for s in symbols})
+    snaps = alpaca.get_snapshots(symbols)
+    bars = alpaca.get_daily_bars(symbols, days=21)
+    out = {}
+    for s in symbols:
+        snap, b = snaps.get(s) or {}, bars.get(s) or []
+        price = alpaca.last_price(snap)
+        closes = [D(x["c"]) for x in b]
+        prev = D((snap.get("prevDailyBar") or {}).get("c")) or (closes[-2] if len(closes) >= 2 else None)
+
+        def chg(n):
+            return round(float((price - closes[-n - 1]) / closes[-n - 1] * 100), 2) \
+                if price and len(closes) > n and closes[-n - 1] else None
+        vols = [D(x["v"]) for x in b[-20:]]
+        out[s] = {
+            "dernier": float(price) if price else None,
+            "cloture_veille": float(prev) if prev else None,
+            "var_jour_pct": round(float((price - prev) / prev * 100), 2) if price and prev else None,
+            "var_5j_pct": chg(5), "var_20j_pct": chg(20),
+            "plus_haut_20j": float(max(D(x["h"]) for x in b[-20:])) if b else None,
+            "plus_bas_20j": float(min(D(x["l"]) for x in b[-20:])) if b else None,
+            "volume_moyen_iex_20j": int(sum(vols) / len(vols)) if vols else None,
+        }
+    return out
+
+
+def _account_state() -> dict:
+    acc = alpaca.get_account()
+    positions = alpaca.get_positions()
+    open_orders = alpaca.get_open_orders()
+    open_buy = sum((D(o.get("qty")) - D(o.get("filled_qty"))) * D(o.get("limit_price"))
+                   for o in open_orders if o.get("side") == "buy" and o.get("limit_price"))
+    return {"account": acc, "positions": positions, "open_orders": open_orders, "open_buy": open_buy}
+
+
+def _context_for(symbol: str, side: str, state: dict, info: dict, conn, n_orders: int,
+                 tradable: bool = True, skip_approval=False) -> MarketContext:
+    pos = {p["symbol"]: p for p in state["positions"]}.get(symbol)
+    peak = conn.execute("SELECT MAX(CAST(equity AS REAL)) AS m FROM wakes").fetchone()["m"]
+    i = info.get(symbol, {})
+    return MarketContext(
+        live_price=D(i["dernier"]) if i.get("dernier") else None,
+        equity=D(state["account"]["equity"]),
+        cash=D(state["account"]["cash"]),
+        open_buy_value=state["open_buy"],
+        held_qty=D(pos.get("qty_available", pos.get("qty"))) if pos else Decimal(0),
+        held_value=D(pos["market_value"]) if pos else Decimal(0),
+        position_count=len(state["positions"]),
+        avg_iex_volume=D(i["volume_moyen_iex_20j"]) if i.get("volume_moyen_iex_20j") else None,
+        tradable=tradable,
+        peak_equity=D(peak) if peak else None,
+        orders_already_this_wake=n_orders,
+        skip_approval=skip_approval,
+    )
+
+
+def _submit(conn, wake_id: str, row_id: int, intent: dict, state: dict) -> str:
+    coid = f"tt-{wake_id.replace(':', '').replace('-', '')}-{row_id}"
+    try:
+        res = alpaca.submit_limit_order(intent["symbol"], intent["side"], D(intent["quantity"]),
+                                        D(intent["limit_price"]), coid)
+    except alpaca.AlpacaError as e:
+        conn.execute("UPDATE orders SET status='error', reason=?, updated_at=? WHERE id=?", (str(e)[:300], db.now_iso(), row_id))
+        conn.commit()
+        return "error"
+    conn.execute("UPDATE orders SET status='submitted', client_order_id=?, alpaca_order_id=?, updated_at=? WHERE id=?",
+                 (coid, res.get("id"), db.now_iso(), row_id))
+    conn.commit()
+    if intent["side"] == "buy":
+        state["open_buy"] += D(intent["quantity"]) * D(intent["limit_price"])
+    return "submitted"
+
+
+def _sync_orders(conn):
+    rows = conn.execute("SELECT id, alpaca_order_id FROM orders WHERE status IN ('submitted','partially_filled') "
+                        "AND alpaca_order_id IS NOT NULL").fetchall()
+    for r in rows:
+        try:
+            o = alpaca.get_order(r["alpaca_order_id"])
+        except alpaca.AlpacaError as e:
+            print(f"Suivi de l'ordre {r['id']} impossible : {e}")
+            continue
+        st = ALPACA_STATUS.get(o.get("status"), "submitted")
+        conn.execute("UPDATE orders SET status=?, filled_qty=?, filled_avg_price=?, updated_at=? WHERE id=?",
+                     (st, o.get("filled_qty"), o.get("filled_avg_price"), db.now_iso(), r["id"]))
+    conn.commit()
+
+
+def _process_approvals(conn, wake_id: str, state: dict) -> list[str]:
+    pending = conn.execute("SELECT * FROM orders WHERE status='pending_approval' AND wake_id < ?", (wake_id,)).fetchall()
+    if not pending:
+        return []
+    answers = telegram.fetch_answers(conn)
+    info = market_info([p["symbol"] for p in pending])
+    log = []
+    for p in pending:
+        code = p["approval_code"]
+        if code not in answers:
+            status, reason = "approval_expired", "Pas de réponse avant le réveil suivant"
+        elif not answers[code]:
+            status, reason = "refused", "Refusé par Ilyes"
+        else:
+            intent = {"symbol": p["symbol"], "side": p["side"], "quantity": p["qty"], "limit_price": p["limit_price"],
+                      "intended_amount": p["intended_amount"], "thesis": p["thesis"]}
+            v = verify_order(intent, _context_for(p["symbol"], p["side"], state, info, conn, 0, skip_approval=True))
+            if v.status != OK:
+                status, reason = "rejected", f"Approuvé mais refusé à la revérification : {v.reason}"
+            else:
+                conn.execute("UPDATE orders SET reason='Approuvé par Ilyes' WHERE id=?", (p["id"],))
+                status = _submit(conn, wake_id, p["id"], intent, state)
+                reason = "Approuvé par Ilyes"
+        if status in ("approval_expired", "refused", "rejected"):
+            conn.execute("UPDATE orders SET status=?, reason=?, updated_at=? WHERE id=?", (status, reason, db.now_iso(), p["id"]))
+        log.append(f"Accord {code} ({p['side']} {p['qty']} {p['symbol']}) → {status} : {reason}")
+    conn.commit()
+    return log
+
+
+# --- Commandes -------------------------------------------------------------------------
+def cmd_prepare(_args):
+    if W.exists():
+        shutil.rmtree(W)
+    W.mkdir(parents=True)
+    conn = db.connect()
+    wake_id = os.environ.get("TT_WAKE_ID") or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ")  # TT_WAKE_ID : tests
+    _sync_orders(conn)
+    state = _account_state()
+    clock = alpaca.get_clock()
+    acc = state["account"]
+    conn.execute("INSERT OR IGNORE INTO wakes(id, started_at) VALUES (?, ?)", (wake_id, db.now_iso()))
+    approvals_log = _process_approvals(conn, wake_id, state)
+    if approvals_log:
+        state = _account_state()
+
+    watch = _read_json(config.WATCHLIST_PATH, {"symboles": []})["symboles"][: config.WATCHLIST_MAX]
+    held = [p["symbol"] for p in state["positions"]]
+    info = market_info([config.BENCHMARK, "QQQ", *held, *watch])
+    equity = D(acc["equity"])
+    conn.execute("UPDATE wakes SET market_open=?, equity=?, cash=?, benchmark_price=? WHERE id=?",
+                 (int(bool(clock.get("is_open"))), str(equity), acc["cash"],
+                  str(info.get(config.BENCHMARK, {}).get("dernier") or ""), wake_id))
+    conn.commit()
+    peak = conn.execute("SELECT MAX(CAST(equity AS REAL)) AS m FROM wakes").fetchone()["m"]
+
+    snapshot = {
+        "wake_id": wake_id,
+        "horodatage_paris": datetime.now(memory.PARIS).strftime("%Y-%m-%d %H:%M"),
+        "marche": {"ouvert": clock.get("is_open"), "prochaine_ouverture": clock.get("next_open"),
+                   "prochaine_fermeture": clock.get("next_close")},
+        "compte": {"valeur_totale": float(equity), "cash": float(D(acc["cash"])),
+                   "ordres_achat_en_attente": float(state["open_buy"]), "plus_haut_historique": peak},
+        "positions": [{
+            "symbole": p["symbol"], "quantite": float(D(p["qty"])), "prix_moyen": float(D(p["avg_entry_price"])),
+            "prix_actuel": float(D(p["current_price"])), "valeur": float(D(p["market_value"])),
+            "poids_pct": round(float(D(p["market_value"]) / equity * 100), 2) if equity else None,
+            "pv_latente_pct": round(float(D(p["unrealized_plpc"]) * 100), 2),
+        } for p in state["positions"]],
+        "ordres_ouverts": [{"symbole": o["symbol"], "sens": o["side"], "quantite": o["qty"],
+                            "prix_limite": o.get("limit_price"), "statut": o["status"]} for o in state["open_orders"]],
+        "cours": info,
+        "accords_traites": approvals_log,
+    }
+    _write_json(W / "snapshot.json", snapshot)
+    strategy_path = config.MEMORY_DIR / "strategie.md"
+    strategy = strategy_path.read_text() if strategy_path.exists() else ""
+    (W / "contexte.md").write_text(memory.build_context(conn, snapshot, strategy))
+    due = memory.due_summaries(conn)
+    _write_json(W / "resumes_a_faire.json", due)
+    _write_json(W / "wake.json", {"wake_id": wake_id, "quotes": 0})
+    _write_json(W / "compteurs.json", {})
+
+    print(f"Réveil {wake_id} prêt. Marché ouvert : {clock.get('is_open')}. Portefeuille : {equity} $.")
+    for line in approvals_log:
+        print(" -", line)
+    print(f"Résumés à rédiger : {[d['period_type'] + ' ' + d['period_key'] for d in due] or 'aucun'}")
+    print("Fichiers : work/contexte.md, work/snapshot.json, work/resumes_a_faire.json")
+
+
+def cmd_quote(args):
+    w = _wake()
+    if w["quotes"] >= config.ARBITRE_QUOTE_BUDGET:
+        sys.exit(f"Budget épuisé : {config.ARBITRE_QUOTE_BUDGET} vérifications de cours par réveil.")
+    symbols = [s.upper() for s in args.symbols][:3]
+    w["quotes"] += 1
+    _write_json(W / "wake.json", w)
+    info = market_info(symbols)
+    for s in symbols:
+        a = alpaca.get_asset(s) or {}
+        info[s]["negociable"] = bool(a.get("tradable")) and a.get("status") == "active"
+        info[s]["nom"] = a.get("name")
+    print(json.dumps(info, indent=2, ensure_ascii=False))
+    print(f"(vérification {w['quotes']}/{config.ARBITRE_QUOTE_BUDGET})")
+
+
+def cmd_execute(_args):
+    w = _wake()
+    wake_id = w["wake_id"]
+    if w.get("executed"):
+        sys.exit("Les intentions de ce réveil ont déjà été exécutées.")
+    intents = (_read_json(W / "intents.json", {}) or {}).get("orders", [])
+    conn = db.connect()
+    state = _account_state()
+    symbols = [str(i.get("symbol", "")).upper() for i in intents if i.get("symbol")]
+    info = market_info(symbols) if symbols else {}
+    results, n = [], 0
+    for intent in intents:
+        sym = str(intent.get("symbol", "")).upper().strip()
+        side = str(intent.get("side", "")).lower().strip()
+        intent = {**intent, "symbol": sym, "side": side}
+        asset = alpaca.get_asset(sym) if sym else None
+        tradable = bool(asset and asset.get("tradable") and asset.get("status") == "active"
+                        and asset.get("exchange") not in ("OTC", None))
+        v = verify_order(intent, _context_for(sym, side, state, info, conn, n, tradable=tradable))
+        now = db.now_iso()
+        cur = conn.execute(
+            "INSERT INTO orders(wake_id, created_at, updated_at, symbol, side, qty, limit_price, intended_amount, "
+            "order_value, thesis, status, reason) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+            (wake_id, now, now, sym or "?", side or "?", str(intent.get("quantity")), str(intent.get("limit_price")),
+             str(intent.get("intended_amount")), str(v.order_value), str(intent.get("thesis", ""))[:1000],
+             "rejected" if v.status not in (OK, NEEDS_APPROVAL) else "pending", v.reason))
+        row_id = cur.lastrowid
+        conn.commit()
+        if v.status == OK:
+            status = _submit(conn, wake_id, row_id, intent, state)
+            n += 1
+        elif v.status == NEEDS_APPROVAL:
+            code = "".join(secrets.choice(string.ascii_uppercase + string.digits) for _ in range(6))
+            conn.execute("UPDATE orders SET status='pending_approval', approval_code=? WHERE id=?", (code, row_id))
+            conn.commit()
+            sent = telegram.send(
+                f"🔔 Accord demandé ({code})\n{side.upper()} {intent.get('quantity')} {sym} à {intent.get('limit_price')} $ "
+                f"= {v.order_value:.2f} $\nThèse : {str(intent.get('thesis'))[:600]}\n\n"
+                f"Sans réponse avant le prochain réveil, l'ordre expire.", approval_code=code)
+            status = "pending_approval" + ("" if sent else " (Telegram non configuré)")
+            n += 1
+        else:
+            status = "rejected"
+        results.append({"symbol": sym, "side": side, "quantity": intent.get("quantity"),
+                        "statut": status, "motif": v.reason, "controles_passes": v.checks})
+        print(f"{side} {intent.get('quantity')} {sym} → {status} : {v.reason}")
+    _write_json(W / "execution.json", results)
+    w["executed"] = True
+    _write_json(W / "wake.json", w)
+    if not intents:
+        print("Aucune intention d'ordre : rien à exécuter.")
+
+
+def cmd_finish(_args):
+    w = _wake()
+    wake_id = w["wake_id"]
+    conn = db.connect()
+    decision = (W / "decision.md").read_text() if (W / "decision.md").exists() else ""
+    if not decision.strip():
+        sys.exit("work/decision.md manquant : l'Arbitre doit écrire son résumé du réveil.")
+    conn.execute("UPDATE wakes SET decision_summary=?, bull_report=?, bear_report=?, finished_at=? WHERE id=?",
+                 (decision.strip(),
+                  (W / "bull.md").read_text() if (W / "bull.md").exists() else None,
+                  (W / "bear.md").read_text() if (W / "bear.md").exists() else None,
+                  db.now_iso(), wake_id))
+    conn.commit()
+
+    saved = []
+    for item in _read_json(W / "resumes_a_faire.json", []):
+        f = W / f"resume_{item['period_type']}_{item['period_key']}.json"
+        if f.exists():
+            r = json.loads(f.read_text())
+            memory.save_summary(conn, item, r.get("qualitative_summary", ""), r.get("lessons_learned", ""))
+            saved.append(f"{item['period_type']} {item['period_key']}")
+
+    wl = _read_json(config.WATCHLIST_PATH, {"symboles": []})
+    wl["symboles"] = [s.upper() for s in wl.get("symboles", [])][: config.WATCHLIST_MAX]
+    _write_json(config.WATCHLIST_PATH, wl)
+
+    day = wake_id[:10]
+    dest = config.ARCHIVE_DIR / day[:4] / day[5:7] / wake_id.replace(":", "")
+    dest.mkdir(parents=True, exist_ok=True)
+    for f in W.iterdir():
+        if f.is_file() and f.name not in ("wake.json", "compteurs.json"):
+            shutil.copy2(f, dest / f.name)
+
+    journal.write_carnet(conn)
+    snap = _read_json(W / "snapshot.json", {})
+    lines = [f"📒 Réveil {snap.get('horodatage_paris', wake_id)} — portefeuille {snap.get('compte', {}).get('valeur_totale')} $"]
+    for r in _read_json(W / "execution.json", []):
+        lines.append(f"• {r['side']} {r['quantity']} {r['symbol']} → {r['statut']}")
+    lines.append(decision.strip()[:1500])
+    telegram.send("\n".join(lines))
+    print(f"Réveil {wake_id} terminé. Résumés enregistrés : {saved or 'aucun'}. Archive : {dest.relative_to(config.ROOT)}")
+
+
+def cmd_metrics(args):
+    conn = db.connect()
+    print(json.dumps(memory.compute_metrics(conn, date.fromisoformat(args.start), date.fromisoformat(args.end)),
+                     indent=2, ensure_ascii=False))
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(prog="python -m trading.cli")
+    sub = p.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("prepare").set_defaults(func=cmd_prepare)
+    q = sub.add_parser("quote")
+    q.add_argument("symbols", nargs="+")
+    q.set_defaults(func=cmd_quote)
+    sub.add_parser("execute").set_defaults(func=cmd_execute)
+    sub.add_parser("finish").set_defaults(func=cmd_finish)
+    m = sub.add_parser("metrics")
+    m.add_argument("--start", required=True)
+    m.add_argument("--end", required=True)
+    m.set_defaults(func=cmd_metrics)
+    args = p.parse_args(argv)
+    args.func(args)
+
+
+if __name__ == "__main__":
+    main()

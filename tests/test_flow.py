@@ -1,0 +1,185 @@
+"""Réveil complet avec un faux Alpaca : prepare → execute → finish, puis accord au réveil suivant."""
+import io
+import json
+import os
+import shutil
+import tempfile
+import unittest
+from contextlib import redirect_stdout
+from datetime import date
+from pathlib import Path
+from unittest import mock
+
+from trading import alpaca, cli, config, db, memory
+
+
+class FakeBroker:
+    def __init__(self):
+        self.orders = []
+
+    def account(self):
+        return {"equity": "100000", "cash": "100000"}
+
+    def snapshots(self, symbols):
+        return {s: {"latestTrade": {"p": 100.0}, "prevDailyBar": {"c": 99.0}} for s in symbols}
+
+    def bars(self, symbols, days=30):
+        return {s: [{"t": f"d{i}", "o": 99, "h": 101, "l": 98, "c": 99 + i / 20, "v": 100000} for i in range(21)]
+                for s in symbols}
+
+    def submit(self, symbol, side, qty, limit_price, client_order_id):
+        o = {"id": f"alp-{len(self.orders)}", "symbol": symbol, "side": side, "qty": str(qty),
+             "limit_price": str(limit_price), "status": "accepted"}
+        self.orders.append(o)
+        return o
+
+    def get_order(self, oid):
+        o = next(o for o in self.orders if o["id"] == oid)
+        return {**o, "status": "filled", "filled_qty": o["qty"], "filled_avg_price": "100.05"}
+
+
+class TestFlow(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        (self.tmp / "data").mkdir()
+        (self.tmp / "memoire").mkdir()
+        (self.tmp / "data" / "watchlist.json").write_text('{"symboles": ["MSFT", "AAPL"]}')
+        paths = {"ROOT": self.tmp, "DATA_DIR": self.tmp / "data", "WORK_DIR": self.tmp / "work",
+                 "ARCHIVE_DIR": self.tmp / "archives", "MEMORY_DIR": self.tmp / "memoire",
+                 "DB_PATH": self.tmp / "data" / "trading.db", "WATCHLIST_PATH": self.tmp / "data" / "watchlist.json",
+                 "CARNET_PATH": self.tmp / "carnet_de_bord.md"}
+        self.broker = b = FakeBroker()
+        patches = [mock.patch.object(config, k, v) for k, v in paths.items()] + [
+            mock.patch.object(cli, "W", paths["WORK_DIR"]),
+            mock.patch.object(alpaca, "get_account", b.account),
+            mock.patch.object(alpaca, "get_positions", lambda: []),
+            mock.patch.object(alpaca, "get_open_orders", lambda: []),
+            mock.patch.object(alpaca, "get_clock", lambda: {"is_open": False, "next_open": "x", "next_close": "y"}),
+            mock.patch.object(alpaca, "get_asset", lambda s: {"tradable": True, "status": "active", "exchange": "NASDAQ"}),
+            mock.patch.object(alpaca, "get_snapshots", b.snapshots),
+            mock.patch.object(alpaca, "get_daily_bars", b.bars),
+            mock.patch.object(alpaca, "submit_limit_order", b.submit),
+            mock.patch.object(alpaca, "get_order", b.get_order),
+            mock.patch.dict(os.environ, {"TELEGRAM_BOT_TOKEN": "", "TELEGRAM_CHAT_ID": ""}),
+        ]
+        for p in patches:
+            p.start()
+            self.addCleanup(p.stop)
+        self.addCleanup(shutil.rmtree, self.tmp)
+
+    def run_cli(self, *args, wake="2026-12-07T14:15Z"):
+        with mock.patch.dict(os.environ, {"TT_WAKE_ID": wake}), redirect_stdout(io.StringIO()) as out:
+            cli.main(list(args))
+        return out.getvalue()
+
+    def test_full_wake_and_approval(self):
+        self.run_cli("prepare")
+        work = self.tmp / "work"
+        snap = json.loads((work / "snapshot.json").read_text())
+        self.assertEqual(snap["cours"]["MSFT"]["dernier"], 100.0)
+        self.assertIn("Règles de risque", (work / "contexte.md").read_text())
+
+        (work / "intents.json").write_text(json.dumps({"orders": [
+            {"symbol": "MSFT", "side": "buy", "quantity": 40, "limit_price": 100.2, "intended_amount": 4008, "thesis": "a"},
+            {"symbol": "AAPL", "side": "buy", "quantity": 80, "limit_price": 100.1, "intended_amount": 8008, "thesis": "b"},
+            {"symbol": "NVDA", "side": "buy", "quantity": 10, "limit_price": 100, "intended_amount": 5000, "thesis": "c"},
+        ]}))
+        out = self.run_cli("execute")
+        self.assertIn("MSFT → submitted", out)
+        self.assertIn("AAPL → pending_approval", out)
+        self.assertIn("NVDA → rejected", out)
+        self.assertEqual(len(self.broker.orders), 1)
+        with self.assertRaises(SystemExit):  # pas de double exécution
+            self.run_cli("execute")
+
+        (work / "decision.md").write_text("**Décision** : achat MSFT.")
+        self.run_cli("finish")
+        carnet = (self.tmp / "carnet_de_bord.md").read_text()
+        self.assertIn("attend ton accord", carnet)
+        self.assertTrue((self.tmp / "archives" / "2026" / "12" / "2026-12-07T1415Z" / "intents.json").exists())
+
+        conn = db.connect()
+        code = conn.execute("SELECT approval_code FROM orders WHERE symbol='AAPL'").fetchone()[0]
+        (self.tmp / "data" / "approbations_manuelles.txt").write_text(f"OUI {code}\n")
+        out = self.run_cli("prepare", wake="2026-12-07T20:15Z")
+        self.assertIn("submitted", out)
+        self.assertEqual(len(self.broker.orders), 2)
+        statuses = dict(conn.execute("SELECT symbol, status FROM orders").fetchall())
+        self.assertEqual(statuses["MSFT"], "filled")
+        self.assertEqual(statuses["AAPL"], "submitted")
+
+    def test_unanswered_approval_expires(self):
+        self.run_cli("prepare")
+        work = self.tmp / "work"
+        (work / "intents.json").write_text(json.dumps({"orders": [
+            {"symbol": "AAPL", "side": "buy", "quantity": 80, "limit_price": 100.1, "intended_amount": 8008, "thesis": "b"}]}))
+        self.run_cli("execute")
+        (work / "decision.md").write_text("x")
+        self.run_cli("finish")
+        self.run_cli("prepare", wake="2026-12-07T20:15Z")
+        conn = db.connect()
+        self.assertEqual(conn.execute("SELECT status FROM orders").fetchone()[0], "approval_expired")
+        self.assertEqual(len(self.broker.orders), 0)
+
+    def test_quote_budget(self):
+        self.run_cli("prepare")
+        self.run_cli("quote", "TSLA")
+        self.run_cli("quote", "AMD")
+        with self.assertRaises(SystemExit):
+            self.run_cli("quote", "INTC")
+
+
+class TestMemory(unittest.TestCase):
+    def test_periods(self):
+        self.assertEqual(memory.period_of(date(2026, 12, 5), "weekly")[0], "2026-W49")
+        self.assertEqual(memory.period_of(date(2026, 12, 5), "monthly")[1:], (date(2026, 12, 1), date(2026, 12, 31)))
+        self.assertEqual(memory.period_of(date(2026, 11, 5), "quarterly"), ("2026-Q4", date(2026, 10, 1), date(2026, 12, 31)))
+        self.assertEqual(memory.period_of(date(2026, 2, 5), "monthly")[2], date(2026, 2, 28))
+
+    def test_metrics_and_due_weekly(self):
+        conn = db.connect(":memory:")
+        for wid, eq, spy in [("2026-11-30T14:15Z", "100000", "600"), ("2026-12-02T14:15Z", "95000", "606"),
+                             ("2026-12-04T20:15Z", "102000", "612")]:
+            conn.execute("INSERT INTO wakes(id, started_at, equity, benchmark_price) VALUES (?,?,?,?)", (wid, wid, eq, spy))
+        m = memory.compute_metrics(conn, date(2026, 11, 30), date(2026, 12, 6))
+        self.assertEqual(m["rendement_pct"], 2.0)
+        self.assertEqual(m["rendement_SPY_pct"], 2.0)
+        self.assertEqual(m["baisse_max_pct"], 5.0)
+        due = memory.due_summaries(conn, today=date(2026, 12, 8))
+        self.assertEqual([d["period_key"] for d in due], ["2026-W49", "2026-11"])  # 30/11 est en novembre
+        item = due[0]
+        item["hard_metrics"] = {"rendement_pct": 99}  # une IA qui trafique les chiffres...
+        memory.save_summary(conn, item, "texte", "leçons")
+        saved = json.loads(conn.execute("SELECT hard_metrics_json FROM periodic_summaries").fetchone()[0])
+        self.assertEqual(saved["rendement_pct"], 2.0)  # ...est ignorée
+        self.assertEqual([d["period_key"] for d in memory.due_summaries(conn, today=date(2026, 12, 8))], ["2026-11"])
+        self.assertIn("2026-W49", memory.build_hierarchical_memory(conn))
+
+
+class TestHook(unittest.TestCase):
+    def call(self, event, counters_dir):
+        import subprocess
+        import sys
+        env = {**os.environ, "CLAUDE_PROJECT_DIR": str(counters_dir)}
+        shutil.copytree(Path(__file__).resolve().parent.parent / "trading", counters_dir / "trading", dirs_exist_ok=True)
+        script = Path(__file__).resolve().parent.parent / "scripts" / "budget_hook.py"
+        r = subprocess.run([sys.executable, str(script)], input=json.dumps(event), capture_output=True, text=True, env=env)
+        return json.loads(r.stdout)["hookSpecificOutput"]["permissionDecision"] if r.stdout.strip() else "allow"
+
+    def test_budget_and_forbidden(self):
+        d = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, d)
+        ev = {"tool_name": "WebSearch", "agent_type": "bull-analyst", "tool_input": {"query": "x"}}
+        self.assertEqual([self.call(ev, d) for _ in range(6)], ["allow"] * 5 + ["deny"])
+        self.assertEqual(self.call({**ev, "agent_type": "bear-analyst"}, d), "allow")
+        self.assertEqual(self.call({**ev, "agent_type": None}, d), "deny")
+        bash = lambda c: {"tool_name": "Bash", "tool_input": {"command": c}}
+        self.assertEqual(self.call(bash("curl https://paper-api.alpaca.markets/v2/orders"), d), "deny")
+        self.assertEqual(self.call(bash("python -m trading.cli execute"), d), "allow")
+        self.assertEqual(self.call(bash("sed -i s/15/50/ trading/config.py"), d), "deny")
+        self.assertEqual(self.call({"tool_name": "Write", "tool_input": {"file_path": "/r/trading/config.py"}}, d), "deny")
+        self.assertEqual(self.call({"tool_name": "Write", "tool_input": {"file_path": "/r/work/intents.json"}}, d), "allow")
+
+
+if __name__ == "__main__":
+    unittest.main()

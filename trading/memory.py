@@ -1,0 +1,228 @@
+"""Mémoire hiérarchique : métriques verrouillées (Python) + synthèses (IA), et contexte du réveil."""
+from __future__ import annotations
+
+import json
+from collections import Counter
+from datetime import date, datetime, timedelta, timezone
+from decimal import Decimal
+from zoneinfo import ZoneInfo
+
+from . import config
+
+PARIS = ZoneInfo(config.TIMEZONE)
+PERIOD_LABELS = {"weekly": "Semaine", "monthly": "Mois", "quarterly": "Trimestre", "annual": "Année"}
+
+
+# --- Périodes ---------------------------------------------------------------------
+def period_of(d: date, period_type: str) -> tuple[str, date, date]:
+    """Renvoie (clé, premier jour, dernier jour) de la période qui contient d."""
+    if period_type == "weekly":
+        y, w, _ = d.isocalendar()
+        start = d - timedelta(days=d.weekday())
+        return f"{y}-W{w:02d}", start, start + timedelta(days=6)
+    if period_type == "monthly":
+        start = d.replace(day=1)
+        nxt = (start + timedelta(days=32)).replace(day=1)
+        return f"{d.year}-{d.month:02d}", start, nxt - timedelta(days=1)
+    if period_type == "quarterly":
+        q = (d.month - 1) // 3 + 1
+        start = date(d.year, 3 * q - 2, 1)
+        nxt = date(d.year + (q == 4), 1 if q == 4 else 3 * q + 1, 1)
+        return f"{d.year}-Q{q}", start, nxt - timedelta(days=1)
+    if period_type == "annual":
+        return str(d.year), date(d.year, 1, 1), date(d.year, 12, 31)
+    raise ValueError(period_type)
+
+
+def paris_today() -> date:
+    return datetime.now(PARIS).date()
+
+
+def _wake_date(wake_id: str) -> date:
+    return datetime.strptime(wake_id, "%Y-%m-%dT%H:%MZ").replace(tzinfo=timezone.utc).astimezone(PARIS).date()
+
+
+def _bounds(start: date, end: date) -> tuple[str, str]:
+    """Bornes UTC (format des id de réveil) des journées de Paris start..end."""
+    s = datetime.combine(start, datetime.min.time(), PARIS).astimezone(timezone.utc)
+    e = datetime.combine(end + timedelta(days=1), datetime.min.time(), PARIS).astimezone(timezone.utc)
+    return s.strftime("%Y-%m-%dT%H:%MZ"), e.strftime("%Y-%m-%dT%H:%MZ")
+
+
+# --- Métriques verrouillées ----------------------------------------------------------
+def _pct(a: Decimal, b: Decimal) -> float | None:
+    return float((b - a) / a * 100) if a and a > 0 else None
+
+
+def compute_metrics(conn, start: date, end: date) -> dict:
+    lo, hi = _bounds(start, end)
+    rows = conn.execute(
+        "SELECT id, equity, benchmark_price FROM wakes WHERE id >= ? AND id < ? AND equity IS NOT NULL ORDER BY id",
+        (lo, hi)).fetchall()
+    base = conn.execute(
+        "SELECT id, equity, benchmark_price FROM wakes WHERE id < ? AND equity IS NOT NULL ORDER BY id DESC LIMIT 1",
+        (lo,)).fetchone()
+    series = ([base] if base else []) + list(rows)
+    m: dict = {"periode": f"{start.isoformat()} → {end.isoformat()}", "reveils": len(rows)}
+    if len(series) >= 1:
+        eq = [Decimal(r["equity"]) for r in series]
+        m["valeur_debut"] = float(eq[0])
+        m["valeur_fin"] = float(eq[-1])
+        m["rendement_pct"] = _pct(eq[0], eq[-1])
+        peak, mdd = eq[0], Decimal(0)
+        for v in eq:
+            peak = max(peak, v)
+            if peak > 0:
+                mdd = max(mdd, (peak - v) / peak)
+        m["baisse_max_pct"] = float(mdd * 100)
+        bm = [Decimal(r["benchmark_price"]) for r in series if r["benchmark_price"]]
+        if len(bm) >= 2:
+            m[f"rendement_{config.BENCHMARK}_pct"] = _pct(bm[0], bm[-1])
+            if m["rendement_pct"] is not None and m[f"rendement_{config.BENCHMARK}_pct"] is not None:
+                m["surperformance_pts"] = m["rendement_pct"] - m[f"rendement_{config.BENCHMARK}_pct"]
+
+    orders = conn.execute("SELECT * FROM orders WHERE wake_id >= ? AND wake_id < ?", (lo, hi)).fetchall()
+    status = Counter(o["status"] for o in orders)
+    m["ordres_proposes"] = len(orders)
+    m["ordres_executes"] = status.get("filled", 0) + status.get("partially_filled", 0)
+    m["ordres_bloques"] = status.get("rejected", 0)
+    m["ordres_soumis_non_executes"] = sum(status.get(s, 0) for s in ("submitted", "canceled", "expired_market"))
+    m["accords_demandes"] = sum(1 for o in orders if o["approval_code"])
+    m["accords_refuses_ou_expires"] = status.get("refused", 0) + status.get("approval_expired", 0)
+    reasons = Counter((o["reason"] or "")[:60] for o in orders if o["status"] == "rejected")
+    m["motifs_blocage"] = dict(reasons.most_common(3))
+    slips = []
+    for o in orders:
+        if o["filled_avg_price"] and o["limit_price"]:
+            fill, lim = Decimal(o["filled_avg_price"]), Decimal(o["limit_price"])
+            sign = 1 if o["side"] == "buy" else -1
+            slips.append(float(sign * (fill - lim) / lim * 10000))
+    m["glissement_moyen_pb"] = round(sum(slips) / len(slips), 1) if slips else None
+    m["frais"] = 0.0  # Alpaca papier : sans commission
+    return {k: (round(v, 2) if isinstance(v, float) else v) for k, v in m.items()}
+
+
+def metrics_text(m: dict) -> str:
+    def f(k, suffix=" %"):
+        v = m.get(k)
+        return "n/d" if v is None else f"{v:+.2f}{suffix}" if suffix.strip() in ("%", "pts") else f"{v}"
+    b = config.BENCHMARK
+    return (f"Période {m.get('periode')} · {m.get('reveils')} réveils · rendement {f('rendement_pct')} "
+            f"vs {b} {f(f'rendement_{b}_pct')} (écart {f('surperformance_pts', ' pts')}) · "
+            f"baisse max {m.get('baisse_max_pct', 'n/d')} % · ordres exécutés {m.get('ordres_executes')}, "
+            f"bloqués {m.get('ordres_bloques')}, proposés {m.get('ordres_proposes')} · "
+            f"glissement moyen {m.get('glissement_moyen_pb')} pb")
+
+
+# --- Résumés périodiques --------------------------------------------------------------
+LOWER = {"weekly": None, "monthly": "weekly", "quarterly": "monthly", "annual": "quarterly"}
+
+
+def due_summaries(conn, today: date | None = None) -> list[dict]:
+    """Périodes terminées, avec de l'activité, qui n'ont pas encore de résumé."""
+    today = today or paris_today()
+    first = conn.execute("SELECT MIN(id) AS m FROM wakes").fetchone()["m"]
+    if not first:
+        return []
+    first_day = _wake_date(first)
+    due = []
+    for ptype in ("weekly", "monthly", "quarterly", "annual"):
+        _, cur_start, _ = period_of(today, ptype)
+        key, start, end = period_of(cur_start - timedelta(days=1), ptype)  # période précédente
+        if end < first_day:
+            continue
+        if conn.execute("SELECT 1 FROM periodic_summaries WHERE period_type=? AND period_key=?", (ptype, key)).fetchone():
+            continue
+        lower = []
+        if LOWER[ptype]:
+            lower = [dict(r) for r in conn.execute(
+                "SELECT period_key, qualitative_summary, lessons_learned FROM periodic_summaries "
+                "WHERE period_type=? AND start_date>=? AND end_date<=? ORDER BY period_key",
+                (LOWER[ptype], start.isoformat(), end.isoformat()))]
+        due.append({"period_type": ptype, "period_key": key, "start_date": start.isoformat(),
+                    "end_date": end.isoformat(), "hard_metrics": compute_metrics(conn, start, end),
+                    "resumes_inferieurs": lower})
+    return due
+
+
+def save_summary(conn, item: dict, qualitative: str, lessons: str) -> None:
+    """Les chiffres sont recalculés ici : ceux éventuellement fournis par l'IA sont ignorés."""
+    start, end = date.fromisoformat(item["start_date"]), date.fromisoformat(item["end_date"])
+    metrics = compute_metrics(conn, start, end)
+    conn.execute(
+        "INSERT OR REPLACE INTO periodic_summaries(period_type, period_key, start_date, end_date, "
+        "hard_metrics_json, qualitative_summary, lessons_learned, created_at) VALUES (?,?,?,?,?,?,?,?)",
+        (item["period_type"], item["period_key"], item["start_date"], item["end_date"],
+         json.dumps(metrics, ensure_ascii=False), qualitative.strip(), lessons.strip(),
+         datetime.now(timezone.utc).isoformat(timespec="seconds")))
+    conn.commit()
+
+
+# --- Contexte injecté à chaque réveil ---------------------------------------------------
+def build_hierarchical_memory(conn) -> str:
+    sections = []
+    for period_type, limit, title in config.MEMORY_WINDOWS:
+        rows = conn.execute(
+            "SELECT period_key, hard_metrics_json, qualitative_summary, lessons_learned FROM periodic_summaries "
+            "WHERE period_type = ? ORDER BY period_key DESC LIMIT ?", (period_type, limit)).fetchall()
+        if not rows:
+            continue
+        parts = [f"### {title}"]
+        for r in reversed(rows):
+            parts.append(f"**{PERIOD_LABELS[period_type]} {r['period_key']}** — chiffres verrouillés : "
+                         f"{metrics_text(json.loads(r['hard_metrics_json']))}\n\n{r['qualitative_summary']}\n\n"
+                         f"Leçons : {r['lessons_learned']}")
+        sections.append("\n\n".join(parts))
+    return "\n\n".join(sections) or "_Aucun résumé périodique pour l'instant (le premier arrive après une semaine complète)._"
+
+
+def risk_rules_text() -> str:
+    c = config
+    return "\n".join([
+        f"- Un ordre ≤ {c.MAX_TRADE_PCT:.0%} du portefeuille, une ligne ≤ {c.MAX_POSITION_PCT:.0%}, max {c.MAX_POSITIONS} lignes.",
+        f"- Au-dessus de {c.APPROVAL_THRESHOLD_PCT:.0%} du portefeuille, un achat attend l'accord d'Ilyes (exécuté au réveil suivant s'il accepte).",
+        f"- Réserve de cash {c.CASH_RESERVE_PCT:.0%}. Pas de levier, pas de vente à découvert, ordres à cours limité seulement.",
+        f"- Prix limite à ±{c.MAX_PRICE_DEVIATION_PCT:.0%} du dernier prix. Max {c.MAX_ORDERS_PER_WAKE} ordres par réveil.",
+        f"- Coupe-circuit : achats bloqués si le portefeuille baisse de plus de {c.KILL_SWITCH_DRAWDOWN_PCT:.0%} depuis son plus haut.",
+        f"- Titres > {c.MIN_PRICE} $ et assez liquides. Actions et ETF US uniquement.",
+    ])
+
+
+def build_context(conn, snapshot: dict, strategy: str) -> str:
+    wakes = conn.execute(
+        "SELECT id, decision_summary FROM wakes WHERE decision_summary IS NOT NULL ORDER BY id DESC LIMIT ?",
+        (config.SHORT_TERM_WAKES,)).fetchall()
+    short = "\n\n".join(f"**Réveil {w['id']}**\n{w['decision_summary']}" for w in reversed(wakes)) \
+        or "_Premier réveil : pas encore d'historique._"
+    recent = conn.execute("SELECT * FROM orders ORDER BY id DESC LIMIT 10").fetchall()
+    orders = "\n".join(
+        f"- {o['wake_id']} {o['side']} {o['qty']} {o['symbol']} @ {o['limit_price']} → {o['status']}"
+        + (f" ({o['reason']})" if o['reason'] and o['status'] != 'submitted' else "")
+        + (f", exécuté à {o['filled_avg_price']}" if o['filled_avg_price'] else "")
+        for o in recent) or "_Aucun ordre pour l'instant._"
+    first = conn.execute("SELECT MIN(id) AS m FROM wakes").fetchone()["m"]
+    since = compute_metrics(conn, _wake_date(first), paris_today()) if first else {}
+    acc = snapshot.get("compte", {})
+    return f"""# Contexte du réveil {snapshot.get('wake_id')}
+
+Marché ouvert : {snapshot.get('marche', {}).get('ouvert')} · prochaine ouverture {snapshot.get('marche', {}).get('prochaine_ouverture')} · prochaine fermeture {snapshot.get('marche', {}).get('prochaine_fermeture')}
+Portefeuille : {acc.get('valeur_totale')} $ dont {acc.get('cash')} $ de cash · {len(snapshot.get('positions', []))} lignes
+Depuis le début : {metrics_text(since) if since else 'n/d'}
+
+## Règles de risque (codées en Python, non modifiables par les agents)
+{risk_rules_text()}
+
+## Stratégie active
+{strategy.strip() or '_Pas encore de stratégie : à définir lors de ce réveil._'}
+
+## Mémoire périodique
+{build_hierarchical_memory(conn)}
+
+## Mémoire court terme (derniers réveils)
+{short}
+
+## Derniers ordres
+{orders}
+
+Les chiffres détaillés (positions, cours, watchlist) sont dans work/snapshot.json.
+"""
