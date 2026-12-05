@@ -1,26 +1,32 @@
 #!/usr/bin/env python3
-"""Garde-fou appelé par Claude Code avant chaque outil (voir .claude/settings.json).
+"""Garde-fou appelé par Claude Code (voir .claude/settings.json).
 
-1. Compteurs : Bull et Bear ont chacun un nombre limité de recherches et de lectures web
-   par réveil. Au-delà, l'outil est refusé et l'agent doit conclure avec ce qu'il a.
-2. Zones interdites : aucun agent ne parle directement à Alpaca ou à Telegram, ne touche
-   aux règles de risque, aux scripts, à la base ou au fichier d'accords manuels.
-   Seuls les scripts Python passent des ordres.
+1. Compteurs : Bull et Bear ont un nombre de recherches et de lectures web fixé à chaque
+   réveil par le budget adaptatif (work/budget.json). Au-delà, l'outil est refusé.
+2. Rôles : l'orchestrateur exécute les commandes, l'Arbitre décide, Bull et Bear cherchent.
+   Personne ne parle directement à Alpaca ou Telegram, ni ne touche aux règles de risque,
+   aux scripts, à la base ou au fichier d'accords manuels. Seuls les scripts passent des ordres.
+3. Suivi des coûts : note où sont les transcriptions, pour que `finish` compte les tokens.
 """
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
 ROOT = Path(os.environ.get("CLAUDE_PROJECT_DIR", Path(__file__).resolve().parent.parent))
-sys.path.insert(0, str(ROOT))
-from trading import config  # noqa: E402
-
-COUNTERS = ROOT / "work" / "compteurs.json"
+WORK = ROOT / "work"
+ANALYSTS = ("bull-analyst", "bear-analyst")
 PROTECTED = ("trading/", "tests/", "scripts/", ".claude/", "CLAUDE.md", "trading.db",
              "approbations_manuelles", "PROMPT_TACHE_PLANIFIEE.md")
 FORBIDDEN_IN_BASH = ("alpaca.markets", "APCA", "api.telegram.org", "TELEGRAM_BOT_TOKEN", "sqlite3",
-                     "approbations_manuelles", "trading/config.py", "submit_limit_order", "from trading")
+                     "approbations_manuelles", "trading/config.py", "submit_limit_order", "from trading",
+                     "budget.json", "compteurs.json", "session.json", "agents.json")
+QUOTE_RE = re.compile(r"^\s*python3? -m trading\.cli quote( [A-Za-z.]{1,6}){1,3}\s*$")
+ARBITRE_WRITABLE = ("/work/", "memoire/strategie.md", "data/watchlist.json")
+ARBITRE_NOT_WRITABLE = ("/work/bull.md", "/work/bear.md", "budget.json", "compteurs.json", "session.json",
+                        "agents.json", "snapshot.json", "wake.json", "execution.json", "couts.json")
+ORCHESTRATOR_WRITABLE = ("/work/bull.md", "/work/bear.md")
 
 
 def deny(reason: str):
@@ -30,44 +36,72 @@ def deny(reason: str):
     sys.exit(0)
 
 
+def _load(name, default):
+    p = WORK / name
+    try:
+        return json.loads(p.read_text()) if p.exists() else default
+    except ValueError:
+        return default
+
+
+def _save(name, obj):
+    WORK.mkdir(exist_ok=True)
+    (WORK / name).write_text(json.dumps(obj))
+
+
 def main():
     try:
         event = json.load(sys.stdin)
     except Exception:
         sys.exit(0)
+
+    if event.get("hook_event_name") == "SubagentStop":
+        agents = _load("agents.json", {})
+        agents[event.get("agent_id", "?")] = {"type": event.get("agent_type"), "path": event.get("agent_transcript_path")}
+        _save("agents.json", agents)
+        sys.exit(0)
+
     tool = event.get("tool_name", "")
-    agent = event.get("agent_type") or "arbitre"
+    agent = event.get("agent_type") or "orchestrateur"
     tin = event.get("tool_input") or {}
 
+    if agent == "orchestrateur" and event.get("transcript_path"):
+        session = _load("session.json", {})
+        if session.get("transcript_path") != event["transcript_path"]:
+            _save("session.json", {"transcript_path": event["transcript_path"], "session_id": event.get("session_id")})
+
     if tool in ("WebSearch", "WebFetch"):
-        budget = (config.SEARCH_BUDGET if tool == "WebSearch" else config.FETCH_BUDGET).get(agent)
-        if budget is None:
-            if agent == "arbitre":
-                deny("L'Arbitre ne fait pas de recherche web : il juge les rapports de Bull et Bear "
-                     "et peut vérifier 2 cours avec `python -m trading.cli quote`.")
-            sys.exit(0)
-        counters = json.loads(COUNTERS.read_text()) if COUNTERS.exists() else {}
+        if agent not in ANALYSTS:
+            deny("Seuls Bull et Bear font des recherches web.")
+        budget = _load("budget.json", {})
+        limit = budget.get("recherches_par_analyste" if tool == "WebSearch" else "lectures_par_analyste", 3)
+        counters = _load("compteurs.json", {})
         key = f"{agent}:{tool}"
-        if counters.get(key, 0) >= budget:
-            deny(f"Budget atteint ({budget} {tool} par réveil). Rédige ton rapport avec ce que tu as.")
+        if counters.get(key, 0) >= limit:
+            deny(f"Budget atteint ({limit} {tool} pour ce réveil). Rédige ton rapport avec ce que tu as.")
         counters[key] = counters.get(key, 0) + 1
-        COUNTERS.parent.mkdir(exist_ok=True)
-        COUNTERS.write_text(json.dumps(counters))
+        _save("compteurs.json", counters)
         sys.exit(0)
 
     if tool in ("Edit", "Write", "MultiEdit", "NotebookEdit"):
-        path = str(tin.get("file_path", ""))
+        path = str(tin.get("file_path", "")).replace("\\", "/")
         if any(p in path for p in PROTECTED):
             deny("Fichier protégé : seules les décisions humaines modifient les règles, les scripts et les accords.")
+        if agent == "arbitre" and (not any(p in path for p in ARBITRE_WRITABLE) or any(p in path for p in ARBITRE_NOT_WRITABLE)):
+            deny("L'Arbitre écrit seulement dans work/ (intentions, décision, résumés), memoire/strategie.md et data/watchlist.json.")
+        if agent == "orchestrateur" and not any(path.endswith(p) for p in ORCHESTRATOR_WRITABLE):
+            deny("L'orchestrateur n'écrit que work/bull.md et work/bear.md : les décisions sont celles de l'Arbitre.")
         sys.exit(0)
 
     if tool == "Bash":
         cmd = str(tin.get("command", ""))
+        if agent == "arbitre" and not QUOTE_RE.match(cmd):
+            deny("L'Arbitre n'utilise le terminal que pour `python -m trading.cli quote SYMBOLE`.")
         if any(f in cmd for f in FORBIDDEN_IN_BASH):
             deny("Interdit : les ordres et la base passent uniquement par `python -m trading.cli`.")
-        if any(p in cmd for p in ("trading/", "tests/", "scripts/", ".claude/")) and \
+        if any(p in cmd for p in ("trading/", "tests/", "scripts/", ".claude/", "memoire/", "work/")) and \
                 any(w in cmd for w in (">", "sed -i", "rm ", "mv ", "cp ", "tee ", "truncate")):
-            deny("Fichier protégé : pas de modification des scripts ou des règles.")
+            deny("Pas de modification de fichiers par le terminal.")
     sys.exit(0)
 
 

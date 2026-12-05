@@ -161,7 +161,6 @@ class TestHook(unittest.TestCase):
         import subprocess
         import sys
         env = {**os.environ, "CLAUDE_PROJECT_DIR": str(counters_dir)}
-        shutil.copytree(Path(__file__).resolve().parent.parent / "trading", counters_dir / "trading", dirs_exist_ok=True)
         script = Path(__file__).resolve().parent.parent / "scripts" / "budget_hook.py"
         r = subprocess.run([sys.executable, str(script)], input=json.dumps(event), capture_output=True, text=True, env=env)
         return json.loads(r.stdout)["hookSpecificOutput"]["permissionDecision"] if r.stdout.strip() else "allow"
@@ -169,17 +168,37 @@ class TestHook(unittest.TestCase):
     def test_budget_and_forbidden(self):
         d = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, d)
+        (d / "work").mkdir()
+        (d / "work" / "budget.json").write_text(json.dumps({"recherches_par_analyste": 4, "lectures_par_analyste": 1}))
         ev = {"tool_name": "WebSearch", "agent_type": "bull-analyst", "tool_input": {"query": "x"}}
-        self.assertEqual([self.call(ev, d) for _ in range(6)], ["allow"] * 5 + ["deny"])
+        self.assertEqual([self.call(ev, d) for _ in range(5)], ["allow"] * 4 + ["deny"])
         self.assertEqual(self.call({**ev, "agent_type": "bear-analyst"}, d), "allow")
-        self.assertEqual(self.call({**ev, "agent_type": None}, d), "deny")
-        bash = lambda c: {"tool_name": "Bash", "tool_input": {"command": c}}
+        fetch = {"tool_name": "WebFetch", "agent_type": "bear-analyst", "tool_input": {"url": "x"}}
+        self.assertEqual([self.call(fetch, d) for _ in range(2)], ["allow", "deny"])
+        self.assertEqual(self.call({**ev, "agent_type": None}, d), "deny")       # orchestrateur
+        self.assertEqual(self.call({**ev, "agent_type": "arbitre"}, d), "deny")
+        bash = lambda c, a=None: {"tool_name": "Bash", "agent_type": a, "tool_input": {"command": c}}
         self.assertEqual(self.call(bash("curl https://paper-api.alpaca.markets/v2/orders"), d), "deny")
         self.assertEqual(self.call(bash("python -m trading.cli execute"), d), "allow")
         self.assertEqual(self.call(bash("sed -i s/15/50/ trading/config.py"), d), "deny")
-        self.assertEqual(self.call({"tool_name": "Write", "tool_input": {"file_path": "/r/trading/config.py"}}, d), "deny")
-        self.assertEqual(self.call({"tool_name": "Write", "tool_input": {"file_path": "/r/work/intents.json"}}, d), "allow")
+        self.assertEqual(self.call(bash("python -m trading.cli quote NVDA AMD", "arbitre"), d), "allow")
+        self.assertEqual(self.call(bash("python -m trading.cli execute", "arbitre"), d), "deny")
+        w = lambda p, a=None: {"tool_name": "Write", "agent_type": a, "tool_input": {"file_path": p}}
+        self.assertEqual(self.call(w("/r/trading/config.py", "arbitre"), d), "deny")
+        self.assertEqual(self.call(w("/r/work/intents.json", "arbitre"), d), "allow")
+        self.assertEqual(self.call(w("/r/work/budget.json", "arbitre"), d), "deny")
+        self.assertEqual(self.call(w("/r/memoire/strategie.md", "arbitre"), d), "allow")
+        self.assertEqual(self.call(w("/r/work/intents.json"), d), "deny")         # l'orchestrateur ne décide pas
+        self.assertEqual(self.call(w("/r/work/bull.md"), d), "allow")
 
+    def test_records_transcripts(self):
+        d = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, d)
+        self.call({"tool_name": "Bash", "transcript_path": "/t/main.jsonl", "tool_input": {"command": "ls"}}, d)
+        self.call({"hook_event_name": "SubagentStop", "agent_id": "a1", "agent_type": "arbitre",
+                   "agent_transcript_path": "/t/main/subagents/agent-a1.jsonl"}, d)
+        self.assertEqual(json.loads((d / "work" / "session.json").read_text())["transcript_path"], "/t/main.jsonl")
+        self.assertEqual(json.loads((d / "work" / "agents.json").read_text())["a1"]["type"], "arbitre")
 
 if __name__ == "__main__":
     unittest.main()

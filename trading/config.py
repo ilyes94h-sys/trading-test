@@ -36,10 +36,34 @@ MIN_PRICE = Decimal("5")
 MIN_AVG_DOLLAR_VOLUME_IEX = Decimal("200000")  # ~10 M$/jour en volume consolidé
 MAX_QTY_PCT_OF_IEX_VOLUME = Decimal("0.25")
 
-# --- Budgets de tokens (compteurs, appliqués par scripts/budget_hook.py) -------
-SEARCH_BUDGET = {"bull-analyst": 5, "bear-analyst": 5}  # WebSearch par réveil
-FETCH_BUDGET = {"bull-analyst": 3, "bear-analyst": 3}   # WebFetch par réveil
-ARBITRE_QUOTE_BUDGET = 2                                # `python -m trading.cli quote` par réveil
+# --- Coût IA simulé (comme si chaque token était payé au prix de l'API) --------
+# Ton abonnement Claude paie en vrai ; ici on compte ce que ça coûterait via l'API.
+MONTHLY_AI_TARGET_EUR = Decimal("15")   # objectif : les budgets de recherche visent ce montant
+MONTHLY_AI_BUDGET_EUR = Decimal("20")   # plafond dur : une fois atteint, plus aucun agent ce mois-ci
+USD_PER_EUR = Decimal("1.16")        # taux approximatif, à ajuster de temps en temps
+WAKES_PER_DAY = 1                    # 1 réveil à 21h13 (Paris), bourse US ouverte
+MODELS = {"orchestrateur": "claude-haiku-5-5", "bull-analyst": "claude-haiku-5-5",
+          "bear-analyst": "claude-haiku-5-5", "arbitre": "claude-fable-5-2"}
+# Prix publics API en $ par million de tokens : entrée, sortie, lecture cache,
+# écriture cache 5 min (1,25x l'entrée), écriture cache 1 h (2x l'entrée). Vérifiés le 05/12/2026.
+PRICES_USD_PER_MTOK = {
+    "claude-fable-5-2": (Decimal("8"), Decimal("40"), Decimal("0.20"), Decimal("10"), Decimal("16")),
+    "claude-opus-5-5": (Decimal("4"), Decimal("20"), Decimal("0.20"), Decimal("5"), Decimal("8")),
+    "claude-sonnet-5-5": (Decimal("2"), Decimal("10"), Decimal("0.10"), Decimal("2.5"), Decimal("4")),
+    "claude-haiku-5-5": (Decimal("0.10"), Decimal("0.50"), Decimal("0.01"), Decimal("0.125"), Decimal("0.20")),
+}
+HAIKU_LONG_PROMPT = (100_000, Decimal("5"))  # au-delà de 100k tokens de prompt, Haiku 5.5 coûte 5x plus
+WEB_SEARCH_USD = Decimal("0.01")             # 10 $ les 1 000 recherches
+
+# --- Budgets adaptatifs (compteurs, appliqués par scripts/budget_hook.py) -------
+# À chaque réveil : (objectif du mois - déjà dépensé) / réveils restants = enveloppe du réveil.
+# L'Arbitre et l'orchestrateur coûtent à peu près pareil à chaque fois (estimé sur les
+# 10 derniers réveils) ; ce qui reste est réparti en recherches pour Bull et Bear.
+DEFAULT_FIXED_COST_USD = Decimal("0.40")     # Arbitre (Fable) + orchestrateur, avant historique
+DEFAULT_COST_PER_SEARCH_USD = Decimal("0.015")  # frais de recherche + tokens lus, avant historique
+SEARCHES_MIN, SEARCHES_MAX = 2, 10           # par analyste et par réveil
+FETCHES_MAX = 5
+ARBITRE_QUOTE_BUDGET = 2                     # `python -m trading.cli quote` par réveil
 WATCHLIST_MAX = 20
 
 # --- Mémoire hiérarchique : nombre de résumés injectés à chaque réveil ---------
@@ -49,7 +73,7 @@ MEMORY_WINDOWS = [
     ("monthly", 3, "MÉMOIRE MOYEN TERME (MENSUELLE)"),
     ("weekly", 4, "MÉMOIRE RÉCENTE (HEBDOMADAIRE)"),
 ]
-SHORT_TERM_WAKES = 6  # derniers réveils bruts injectés (~3 jours)
+SHORT_TERM_WAKES = 5  # derniers réveils bruts injectés (une semaine de bourse)
 
 # --- Alpaca (papier uniquement) -----------------------------------------------
 ALPACA_TRADING_URL = "https://paper-api.alpaca.markets"

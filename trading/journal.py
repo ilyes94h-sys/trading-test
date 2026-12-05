@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import json
 
-from . import config, memory
+from . import config, costs, memory
 
 STATUS_FR = {
     "submitted": "envoyé", "filled": "exécuté", "partially_filled": "exécuté en partie", "canceled": "annulé",
@@ -22,6 +22,28 @@ def write_carnet(conn) -> None:
     out = ["# Carnet de bord", "",
            f"_Mis à jour le {snap.get('horodatage_paris', '?')} (heure de Paris). Argent fictif : compte Alpaca papier._", "",
            "## Performance depuis le début", "", memory.metrics_text(since) if since else "Pas encore de données.", ""]
+
+    today = memory.paris_today()
+    proj = costs.projection_eur(conn, today)
+    out += ["## 💶 Coût IA simulé (comme si les tokens étaient payés)", "",
+            f"Ce mois-ci : **{proj['depense']} €** dépensés · objectif {proj['objectif']} €, plafond {proj['budget']} € · "
+            f"moyenne {proj['moyenne_reveil']} € par réveil · projection fin de mois **{proj['projection']} €**"
+            + (" ⚠️ au-dessus de l'objectif, les recherches vont se resserrer" if proj["projection"] > proj["objectif"] else ""), ""]
+    lo, hi = costs.month_bounds(today)
+    rows = conn.execute(
+        "SELECT agent, MAX(model) AS model, SUM(CAST(cost_usd AS REAL)) AS c, SUM(web_searches) AS s, "
+        "SUM(input_tokens + cache_write_tokens + cache_read_tokens) AS tin, SUM(output_tokens) AS tout "
+        "FROM api_costs WHERE wake_id >= ? AND wake_id < ? GROUP BY agent ORDER BY c DESC", (lo, hi)).fetchall()
+    if rows:
+        out += ["| Agent | Modèle | Coût du mois | Tokens lus | Tokens écrits | Recherches |", "|---|---|---:|---:|---:|---:|"]
+        out += [f"| {r['agent']} | {r['model']} | {costs.eur(r['c'])} € | {r['tin']:,} | {r['tout']:,} | {r['s']} |"
+                .replace(",", " ") for r in rows]
+        out.append("")
+    budget_path = config.WORK_DIR / "budget.json"
+    if budget_path.exists():
+        b = json.loads(budget_path.read_text())
+        out += [f"Budget appliqué au dernier réveil : mode {b['mode']}, {b['recherches_par_analyste']} recherches et "
+                f"{b['lectures_par_analyste']} lectures par analyste.", ""]
 
     pending = conn.execute("SELECT * FROM orders WHERE status='pending_approval' ORDER BY id").fetchall()
     if pending:

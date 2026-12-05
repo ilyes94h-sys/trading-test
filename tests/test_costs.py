@@ -1,0 +1,82 @@
+import json
+import shutil
+import tempfile
+import unittest
+from datetime import date
+from decimal import Decimal as D
+from pathlib import Path
+
+from trading import config, costs, db
+
+
+def line(model, mid, i=0, w=0, r=0, o=0, side=False):
+    return json.dumps({"type": "assistant", "isSidechain": side, "message": {
+        "id": mid, "model": model, "usage": {"input_tokens": i, "cache_creation_input_tokens": w,
+                                             "cache_read_input_tokens": r, "output_tokens": o}}})
+
+
+class TestCosts(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp)
+
+    def test_prices(self):
+        # Fable 5.2 : 1M en entrée = 8 $, 1M en sortie = 40 $, 1M lus en cache = 0,20 $, 1M écrits = 10 $
+        u = {"input_tokens": 1_000_000, "output_tokens": 1_000_000, "cache_read_input_tokens": 1_000_000,
+             "cache_creation_input_tokens": 1_000_000}
+        self.assertEqual(costs.usage_cost("claude-fable-5-2", u), D("58.20"))
+        self.assertEqual(costs.usage_cost("claude-haiku-5-5", {"input_tokens": 50_000, "output_tokens": 2_000}),
+                         D("0.006"))
+        # Haiku au-delà de 100k tokens de prompt : 5x plus cher
+        self.assertEqual(costs.usage_cost("claude-haiku-5-5", {"input_tokens": 200_000}), D("0.1"))
+        # modèle inconnu de la famille sonnet
+        self.assertEqual(costs.usage_cost("claude-sonnet-9", {"output_tokens": 1_000_000}), D("10"))
+
+    def test_transcript_dedup_and_collect(self):
+        main = self.tmp / "sess.jsonl"
+        main.write_text("\n".join([
+            line("claude-haiku-5-5", "m1", i=1000, o=100),
+            line("claude-haiku-5-5", "m1", i=1000, o=100),          # même message, deux blocs
+            line("claude-haiku-5-5", "m2", r=20000, o=50),
+            line("claude-fable-5-2", "s1", i=999999, side=True),    # sous-agent ancien format : ignoré
+            "pas du json",
+        ]))
+        sub = self.tmp / "sess" / "subagents"
+        sub.mkdir(parents=True)
+        (sub / "agent-a.jsonl").write_text(line("claude-fable-5-2", "x", i=5000, w=10000, r=50000, o=3000))
+        (sub / "agent-b.jsonl").write_text(line("claude-haiku-5-5", "y", i=8000, o=900))
+        (sub / "agent-b.meta.json").write_text('{"agentType": "bull-analyst"}')
+        work = self.tmp / "work"
+        work.mkdir()
+        (work / "session.json").write_text(json.dumps({"transcript_path": str(main)}))
+        (work / "agents.json").write_text(json.dumps({"a": {"type": "arbitre", "path": str(sub / "agent-a.jsonl")}}))
+        (work / "compteurs.json").write_text(json.dumps({"bull-analyst:WebSearch": 3, "bear-analyst:WebSearch": 2}))
+        c = costs.collect_wake_costs(work)
+        self.assertEqual(c["orchestrateur"]["input"], 1000)
+        self.assertEqual(c["arbitre"]["cost_usd"], D("0.27"))  # 0.04 + 0.10 + 0.01 + 0.12
+        self.assertEqual(c["bull-analyst"]["web_searches"], 3)
+        self.assertEqual(c["bear-analyst"]["cost_usd"], D("0.02"))   # recherches seules
+
+    def test_adaptive_budget(self):
+        conn = db.connect(":memory:")
+        today = date(2026, 12, 7)  # lundi : 19 jours ouvrés restants x 1 réveil
+        b = costs.compute_budget(conn, today)
+        self.assertEqual(b["reveils_restants"], 19 * config.WAKES_PER_DAY)
+        self.assertIn(b["mode"], ("normal", "large"))
+        self.assertTrue(config.SEARCHES_MIN <= b["recherches_par_analyste"] <= config.SEARCHES_MAX)
+
+        def spend(eur):
+            conn.execute("INSERT INTO api_costs(wake_id, agent, cost_usd) VALUES ('2026-12-01T14:13Z','x',?)",
+                         (str(D(eur) * config.USD_PER_EUR),))
+        spend(14.6)  # le mois chauffe : objectif de 15 € presque atteint
+        tight = costs.compute_budget(conn, today)
+        self.assertEqual(tight["mode"], "économie")
+        self.assertEqual(tight["recherches_par_analyste"], config.SEARCHES_MIN)
+        self.assertEqual(tight["lectures_par_analyste"], 0)
+        spend(5.6)  # 19,60 € : un réveil de plus risquerait de dépasser 20 €
+        self.assertEqual(costs.compute_budget(conn, today)["mode"], "arrêt")
+        # fin de mois avec de la marge : plus de recherches
+        self.assertEqual(costs.compute_budget(db.connect(":memory:"), date(2026, 12, 31))["mode"], "large")
+
+if __name__ == "__main__":
+    unittest.main()

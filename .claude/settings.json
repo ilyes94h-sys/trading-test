@@ -1,4 +1,5 @@
 {
+  "model": "claude-haiku-5-5",
   "permissions": {
     "deny": [
       "Edit(trading/**)",
@@ -15,7 +16,17 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "WebSearch|WebFetch|Bash|Edit|Write|MultiEdit|NotebookEdit",
+        "matcher": "WebSearch|WebFetch|Bash|Edit|Write|MultiEdit|NotebookEdit|Read|Agent|Task",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/budget_hook.py\""
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
         "hooks": [
           {
             "type": "command",

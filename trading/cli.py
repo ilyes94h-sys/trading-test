@@ -18,7 +18,7 @@ import sys
 from datetime import date, datetime, timezone
 from decimal import Decimal
 
-from . import alpaca, config, db, journal, memory, telegram
+from . import alpaca, config, costs, db, journal, memory, telegram
 from .verify import NEEDS_APPROVAL, OK, MarketContext, verify_order
 
 W = config.WORK_DIR
@@ -167,10 +167,16 @@ def _process_approvals(conn, wake_id: str, state: dict) -> list[str]:
 
 
 # --- Commandes -------------------------------------------------------------------------
+KEEP_ON_RESET = ("session.json", "agents.json")  # écrits par le garde-fou pour le suivi des coûts
+
+
 def cmd_prepare(_args):
+    kept = {n: (W / n).read_text() for n in KEEP_ON_RESET if (W / n).exists()}
     if W.exists():
         shutil.rmtree(W)
     W.mkdir(parents=True)
+    for n, txt in kept.items():
+        (W / n).write_text(txt)
     conn = db.connect()
     wake_id = os.environ.get("TT_WAKE_ID") or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ")  # TT_WAKE_ID : tests
     _sync_orders(conn)
@@ -213,7 +219,9 @@ def cmd_prepare(_args):
     _write_json(W / "snapshot.json", snapshot)
     strategy_path = config.MEMORY_DIR / "strategie.md"
     strategy = strategy_path.read_text() if strategy_path.exists() else ""
-    (W / "contexte.md").write_text(memory.build_context(conn, snapshot, strategy))
+    budget = costs.compute_budget(conn, memory.paris_today())
+    _write_json(W / "budget.json", budget)
+    (W / "contexte.md").write_text(memory.build_context(conn, snapshot, strategy, budget))
     due = memory.due_summaries(conn)
     _write_json(W / "resumes_a_faire.json", due)
     _write_json(W / "wake.json", {"wake_id": wake_id, "quotes": 0})
@@ -222,14 +230,23 @@ def cmd_prepare(_args):
     print(f"Réveil {wake_id} prêt. Marché ouvert : {clock.get('is_open')}. Portefeuille : {equity} $.")
     for line in approvals_log:
         print(" -", line)
+    if budget["mode"] == "arrêt":
+        _write_json(W / "intents.json", {"orders": []})
+        (W / "decision.md").write_text("**Décision** : plafond du budget IA du mois atteint, aucun agent lancé. "
+                                       "Positions conservées sans changement.")
+        print("BUDGET ATTEINT : ne lance aucun agent, passe directement à execute puis finish.")
+    print(f"Budget IA : mode {budget['mode']}, enveloppe {budget['enveloppe_reveil_eur']} € "
+          f"({budget['depense_mois_eur']} € dépensés ce mois-ci, objectif {budget['objectif_mois_eur']} €, plafond {budget['budget_mois_eur']} €). "
+          f"Recherches par analyste : {budget['recherches_par_analyste']}, lectures : {budget['lectures_par_analyste']}.")
     print(f"Résumés à rédiger : {[d['period_type'] + ' ' + d['period_key'] for d in due] or 'aucun'}")
     print("Fichiers : work/contexte.md, work/snapshot.json, work/resumes_a_faire.json")
 
 
 def cmd_quote(args):
     w = _wake()
-    if w["quotes"] >= config.ARBITRE_QUOTE_BUDGET:
-        sys.exit(f"Budget épuisé : {config.ARBITRE_QUOTE_BUDGET} vérifications de cours par réveil.")
+    limit = (_read_json(W / "budget.json", {}) or {}).get("verifications_arbitre", config.ARBITRE_QUOTE_BUDGET)
+    if w["quotes"] >= limit:
+        sys.exit(f"Budget épuisé : {limit} vérifications de cours pour ce réveil.")
     symbols = [s.upper() for s in args.symbols][:3]
     w["quotes"] += 1
     _write_json(W / "wake.json", w)
@@ -239,7 +256,7 @@ def cmd_quote(args):
         info[s]["negociable"] = bool(a.get("tradable")) and a.get("status") == "active"
         info[s]["nom"] = a.get("name")
     print(json.dumps(info, indent=2, ensure_ascii=False))
-    print(f"(vérification {w['quotes']}/{config.ARBITRE_QUOTE_BUDGET})")
+    print(f"(vérification {w['quotes']}/{limit})")
 
 
 def cmd_execute(_args):
@@ -325,16 +342,28 @@ def cmd_finish(_args):
     dest = config.ARCHIVE_DIR / day[:4] / day[5:7] / wake_id.replace(":", "")
     dest.mkdir(parents=True, exist_ok=True)
     for f in W.iterdir():
-        if f.is_file() and f.name not in ("wake.json", "compteurs.json"):
+        if f.is_file() and f.name not in ("wake.json", "compteurs.json", "session.json", "agents.json"):
             shutil.copy2(f, dest / f.name)
+
+    wake_costs = costs.collect_wake_costs(W)
+    total_usd = costs.record(conn, wake_id, wake_costs)
+    _write_json(W / "couts.json", {k: {**v, "cost_usd": str(v["cost_usd"])} for k, v in wake_costs.items()})
+    shutil.copy2(W / "couts.json", dest / "couts.json")
+    proj = costs.projection_eur(conn, memory.paris_today())
+    cost_line = (f"Coût IA simulé : {costs.eur(total_usd)} € ce réveil · {proj['depense']} € ce mois-ci, "
+                 f"projection {proj['projection']} € (objectif {proj['objectif']} €, plafond {proj['budget']} €)")
+    if not wake_costs:
+        cost_line += " (transcriptions introuvables : coût non mesuré)"
 
     journal.write_carnet(conn)
     snap = _read_json(W / "snapshot.json", {})
-    lines = [f"📒 Réveil {snap.get('horodatage_paris', wake_id)} — portefeuille {snap.get('compte', {}).get('valeur_totale')} $"]
+    lines = [f"📒 Réveil {snap.get('horodatage_paris', wake_id)} — portefeuille {snap.get('compte', {}).get('valeur_totale')} $",
+             cost_line]
     for r in _read_json(W / "execution.json", []):
         lines.append(f"• {r['side']} {r['quantity']} {r['symbol']} → {r['statut']}")
     lines.append(decision.strip()[:1500])
     telegram.send("\n".join(lines))
+    print(cost_line)
     print(f"Réveil {wake_id} terminé. Résumés enregistrés : {saved or 'aucun'}. Archive : {dest.relative_to(config.ROOT)}")
 
 

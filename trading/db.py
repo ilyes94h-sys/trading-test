@@ -55,6 +55,19 @@ CREATE TABLE IF NOT EXISTS periodic_summaries (
     UNIQUE(period_type, period_key)
 );
 
+CREATE TABLE IF NOT EXISTS api_costs (   -- coût IA simulé, une ligne par agent et par réveil
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    wake_id TEXT NOT NULL,
+    agent TEXT NOT NULL,                 -- orchestrateur, bull-analyst, bear-analyst, arbitre
+    model TEXT,
+    input_tokens INTEGER,
+    cache_write_tokens INTEGER,
+    cache_read_tokens INTEGER,
+    output_tokens INTEGER,
+    web_searches INTEGER,
+    cost_usd TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS kv (
     key TEXT PRIMARY KEY,
     value TEXT

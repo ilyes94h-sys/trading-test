@@ -1,31 +1,34 @@
 # Trading test : des agents IA qui gèrent un portefeuille fictif
 
 Test sur le long terme d'agents IA qui investissent en bourse avec de l'argent **fictif** (compte papier Alpaca).
-Tout tourne dans le cloud, PC éteint, sans serveur payant : une tâche planifiée Claude se réveille deux fois par jour ouvré, lance les agents, et sauvegarde la mémoire dans ce dépôt.
+Tout tourne dans le cloud, PC éteint, sans serveur payant : une tâche planifiée Claude se réveille chaque jour ouvré à 21h13 (heure de Paris, 45 minutes avant la clôture de New York), lance les agents, et sauvegarde la mémoire dans ce dépôt.
+
+Les tokens sont comptés **comme si tu les payais au prix de l'API** : objectif 15 € par mois, plafond dur 20 €.
 
 ## Comment ça marche
 
 ```
-15h15 et 21h15 (Paris), du lundi au vendredi
+21h13 (Paris), du lundi au vendredi — orchestrateur sur Haiku 5.5 (quasi gratuit)
         │
         ▼
 1. prepare   Python prend une photo figée du compte et des cours (Alpaca)
              + traite les gros ordres que tu as approuvés ou non
-             + prépare la mémoire (court terme + résumés hebdo/mensuels/...)
+             + prépare la mémoire et calcule le budget IA du réveil
         │
         ▼
-2. Bull ─┐   deux sous-agents isolés débattent, chacun avec un compteur :
-   Bear ─┘   5 recherches web + 3 lectures de page max, rapport de 300 mots
+2. Bull ─┐   deux sous-agents isolés sur Haiku 5.5 débattent, avec un compteur
+   Bear ─┘   de recherches web fixé par le budget (2 à 10 chacun), 300 mots max
         │
         ▼
-3. Arbitre   tranche (2 vérifications de cours max) et écrit des INTENTIONS d'ordre
+3. Arbitre   sous-agent sur Fable 5.2 : tranche (2 vérifications de cours max)
+             et écrit des INTENTIONS d'ordre + le résumé du réveil
         │
         ▼
 4. execute   Python revérifie chaque ordre (Decimal) puis l'envoie à Alpaca papier
              gros achat (> 5 % du portefeuille) → notification Telegram, tu acceptes ou non
         │
         ▼
-5. finish    résumé du réveil, résumés périodiques, archive, carnet_de_bord.md, commit + push
+5. finish    coût IA du réveil, résumés périodiques, archive, carnet_de_bord.md, commit + push
 ```
 
 **Les agents ne passent jamais d'ordre eux-mêmes.** Seul le script Python parle au courtier, et un garde-fou (`scripts/budget_hook.py`) bloque toute tentative d'appeler Alpaca directement, de modifier les règles de risque ou de dépasser les compteurs.
@@ -40,17 +43,33 @@ Tout tourne dans le cloud, PC éteint, sans serveur payant : une tâche planifi�
 
 Toutes ces valeurs sont dans `trading/config.py`. **Toi seul les modifies**, les agents n'y ont pas accès.
 
+### Le budget IA (tokens comptés comme de l'argent réel)
+À la fin de chaque réveil, `finish` relit les transcriptions de Claude Code, compte les tokens de chaque agent (entrée, cache, sortie) et les multiplie par les prix publics de l'API, plus 0,01 $ par recherche web. Le résultat va dans la table `api_costs` et dans `carnet_de_bord.md` (dépense du mois, moyenne par réveil, projection).
+
+| Agent | Modèle | Prix API ($ par million de tokens, entrée / sortie) | Coût estimé par réveil |
+|---|---|---|---|
+| Orchestrateur | Haiku 5.5 | 0,10 / 0,50 | ~0,02 € |
+| Bull, Bear | Haiku 5.5 | 0,10 / 0,50 + 0,01 $ par recherche | ~0,01 € + recherches |
+| Arbitre | Fable 5.2 | 8 / 40 | ~0,35 € |
+
+Au début de chaque réveil, `prepare` calcule l'enveloppe : (15 € − déjà dépensé) ÷ réveils restants du mois. Il en retire le coût habituel de l'Arbitre (mesuré sur les 10 derniers réveils) et transforme le reste en recherches pour Bull et Bear :
+- **large / normal** : 2 à 10 recherches et jusqu'à 5 lectures de page par analyste ;
+- **économie** (le mois chauffe, au-dessus de l'objectif) : 2 recherches, aucune lecture ;
+- **arrêt** : si le prochain réveil risquait de faire dépasser 20 €, plus aucun agent ne tourne jusqu'au mois suivant (les ordres en attente sont quand même suivis).
+
+Les estimations de départ sont prudentes et se recalent toutes seules sur les coûts mesurés. Tout se règle dans `trading/config.py` (objectif, plafond, taux €/$, modèles).
+
 ### La mémoire
 | Niveau | Quand | Ce qui est injecté à chaque réveil |
 |---|---|---|
 | Stratégie active | chaque réveil si elle change | `memoire/strategie.md` |
-| Court terme | chaque réveil | 6 derniers résumés (~3 jours) |
+| Court terme | chaque réveil | 5 derniers résumés (une semaine) |
 | Hebdomadaire | 1er réveil de la semaine suivante | 4 dernières semaines |
 | Mensuel | 1er réveil du mois suivant | 3 derniers mois |
 | Trimestriel | 1er réveil du trimestre suivant | 4 derniers trimestres |
 | Annuel | 1er réveil de l'année | 3 dernières années |
 
-Chaque résumé a deux blocs : des **chiffres verrouillés calculés par Python** (rendement, baisse maximale, ordres exécutés et bloqués, glissement, comparaison avec le SPY) et une **synthèse rédigée par l'IA** (régime de marché, bilan des thèses, calibration Bull vs Bear, leçons). L'IA ne peut pas modifier les chiffres : ils sont recalculés au moment de l'enregistrement.
+Chaque résumé a deux blocs : des **chiffres verrouillés calculés par Python** (rendement, baisse maximale, ordres exécutés et bloqués, glissement, comparaison avec le SPY, coût IA de la période et rendement net de ce coût) et une **synthèse rédigée par l'IA** (régime de marché, bilan des thèses, calibration Bull vs Bear, leçons). L'IA ne peut pas modifier les chiffres : ils sont recalculés au moment de l'enregistrement.
 
 ## Mise en route (environ 20 minutes, tout est gratuit)
 
@@ -83,7 +102,8 @@ Sur [claude.ai/code](https://claude.ai/code), ouvre le sélecteur d'environnemen
 Sur [claude.ai/code/routines](https://claude.ai/code/routines), crée une nouvelle tâche :
 - **Dépôt** : `trading-test`
 - **Environnement** : celui de l'étape 3
-- **Planification** : Custom, avec `CRON_TZ=Europe/Paris 13 15,21 * * 1-5` (15h13 et 21h13, du lundi au vendredi)
+- **Planification** : Custom, avec `CRON_TZ=Europe/Paris 13 21 * * 1-5` (21h13, du lundi au vendredi)
+- **Modèle** : Haiku 5.5 si le formulaire le propose (sinon `.claude/settings.json` le fixe déjà). L'Arbitre passe sur Fable 5.2 tout seul.
 - **Prompt** : copie le texte de `PROMPT_TACHE_PLANIFIEE.md`
 
 Clique ensuite sur **Run now** pour un premier réveil de test, puis regarde `carnet_de_bord.md` sur GitHub.
@@ -97,8 +117,8 @@ Clique ensuite sur **Run now** pour un premier réveil de test, puis regarde `ca
 ## Limites à garder en tête
 - **Quelques semaines ne prouvent rien.** Sur une courte période, l'écart avec le SPY est surtout du bruit. Il faut plusieurs mois, et regarder la baisse maximale autant que le rendement.
 - **Données gratuites** : Alpaca donne le flux IEX, une petite partie des échanges. Les cours sont fiables, les volumes sont sous-estimés (les seuils de liquidité en tiennent compte).
-- **Le réveil de 15h15** tombe avant l'ouverture de New York (15h30) : les ordres partent à l'ouverture, sur la base des prix de la veille.
-- **Consommation** : chaque réveil utilise ton abonnement Claude (Bull et Bear tournent sur Sonnet pour limiter la dépense). Les compteurs sont dans `trading/config.py`.
+- **Un ordre non exécuté à 22h (clôture de New York)** est annulé : l'Arbitre place ses prix limites près du dernier cours.
+- **Coût réel vs simulé** : en vrai, c'est ton abonnement Claude qui paie. Le coût simulé suit les prix de l'API. Il oublie les 2 ou 3 derniers échanges de l'orchestrateur (après `finish`), quelques centimes de Haiku par mois.
 - **Sécurité** : en papier, l'agent et le script partagent le même environnement. Pour de l'argent réel, il faudrait que seul un serveur séparé détienne les clés de trading. Ne passe pas ce dépôt en argent réel tel quel.
 
 ## Tests

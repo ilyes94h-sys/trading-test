@@ -99,6 +99,11 @@ def compute_metrics(conn, start: date, end: date) -> dict:
             slips.append(float(sign * (fill - lim) / lim * 10000))
     m["glissement_moyen_pb"] = round(sum(slips) / len(slips), 1) if slips else None
     m["frais"] = 0.0  # Alpaca papier : sans commission
+    cost = conn.execute("SELECT SUM(CAST(cost_usd AS REAL)) AS c FROM api_costs WHERE wake_id >= ? AND wake_id < ?",
+                        (lo, hi)).fetchone()["c"] or 0.0
+    m["cout_ia_simule_usd"] = round(cost, 2)
+    if m.get("valeur_debut") and m.get("valeur_fin") is not None:
+        m["rendement_net_ia_pct"] = (m["valeur_fin"] - cost - m["valeur_debut"]) / m["valeur_debut"] * 100
     return {k: (round(v, 2) if isinstance(v, float) else v) for k, v in m.items()}
 
 
@@ -111,7 +116,8 @@ def metrics_text(m: dict) -> str:
             f"vs {b} {f(f'rendement_{b}_pct')} (écart {f('surperformance_pts', ' pts')}) · "
             f"baisse max {m.get('baisse_max_pct', 'n/d')} % · ordres exécutés {m.get('ordres_executes')}, "
             f"bloqués {m.get('ordres_bloques')}, proposés {m.get('ordres_proposes')} · "
-            f"glissement moyen {m.get('glissement_moyen_pb')} pb")
+            f"glissement moyen {m.get('glissement_moyen_pb')} pb · coût IA simulé {m.get('cout_ia_simule_usd', 0)} $ "
+            f"(rendement net de l'IA {f('rendement_net_ia_pct')})")
 
 
 # --- Résumés périodiques --------------------------------------------------------------
@@ -188,7 +194,18 @@ def risk_rules_text() -> str:
     ])
 
 
-def build_context(conn, snapshot: dict, strategy: str) -> str:
+def budget_text(b: dict) -> str:
+    if not b:
+        return "_Budget non calculé._"
+    warn = {"économie": " Le mois chauffe : sois bref et va à l'essentiel.",
+            "arrêt": " Plafond du mois atteint : aucun agent ne tourne."}.get(b["mode"], "")
+    return (f"Mode **{b['mode']}** · enveloppe de ce réveil {b['enveloppe_reveil_eur']} € · "
+            f"{b['depense_mois_eur']} € dépensés ce mois-ci (objectif {b['objectif_mois_eur']} €, plafond {b['budget_mois_eur']} €), {b['reveils_restants']} réveils restants.\n"
+            f"- Bull et Bear : **{b['recherches_par_analyste']} recherches web et {b['lectures_par_analyste']} lectures de page chacun** (compteur strict).\n"
+            f"- Arbitre : {b['verifications_arbitre']} vérifications de cours.{warn}")
+
+
+def build_context(conn, snapshot: dict, strategy: str, budget: dict | None = None) -> str:
     wakes = conn.execute(
         "SELECT id, decision_summary FROM wakes WHERE decision_summary IS NOT NULL ORDER BY id DESC LIMIT ?",
         (config.SHORT_TERM_WAKES,)).fetchall()
@@ -208,6 +225,9 @@ def build_context(conn, snapshot: dict, strategy: str) -> str:
 Marché ouvert : {snapshot.get('marche', {}).get('ouvert')} · prochaine ouverture {snapshot.get('marche', {}).get('prochaine_ouverture')} · prochaine fermeture {snapshot.get('marche', {}).get('prochaine_fermeture')}
 Portefeuille : {acc.get('valeur_totale')} $ dont {acc.get('cash')} $ de cash · {len(snapshot.get('positions', []))} lignes
 Depuis le début : {metrics_text(since) if since else 'n/d'}
+
+## Budget IA de ce réveil (tokens comptés comme de l'argent réel)
+{budget_text(budget or {})}
 
 ## Règles de risque (codées en Python, non modifiables par les agents)
 {risk_rules_text()}
