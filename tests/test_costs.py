@@ -75,6 +75,7 @@ class TestCosts(unittest.TestCase):
         self.assertEqual(tight["mode"], "économie")
         self.assertEqual(tight["recherches_par_analyste"], config.SEARCHES_MIN)
         self.assertEqual(tight["lectures_par_analyste"], 0)
+        self.assertEqual(tight["reserve_reveil"], 0)
         spend(5.6)  # 19,60 € : un réveil de plus risquerait de dépasser 20 €
         self.assertEqual(costs.compute_budget(conn, today)["mode"], "arrêt")
         # le coût mesuré par recherche se recale sur l'historique
@@ -84,8 +85,20 @@ class TestCosts(unittest.TestCase):
                           (f"2026-12-0{k + 1}T20:13Z", str(config.ANALYST_BASE_COST_USD + D("0.2"))))  # 0,05 $ par recherche
         self.assertEqual(costs.compute_budget(conn3, today)["cout_par_recherche_estime_eur"],
                          float(costs.eur(D("0.05"))))
-        # fin de mois avec de la marge : plus de recherches
-        self.assertEqual(costs.compute_budget(db.connect(":memory:"), date(2026, 12, 31))["mode"], "large")
+        # fin de mois avec de la marge : plus de recherches, et la réserve est pleine
+        end = costs.compute_budget(db.connect(":memory:"), date(2026, 12, 31))
+        self.assertEqual((end["mode"], end["reserve_reveil"]), ("large", config.RESERVE_MAX_PER_WAKE))
+
+    def test_reserve_follows_month_margin(self):
+        conn = db.connect(":memory:")
+        today = date(2026, 12, 7)
+        frugal = costs.compute_budget(conn, today)["reserve_reveil"]
+        conn.execute("INSERT INTO api_costs(wake_id, agent, cost_usd) VALUES ('2026-12-01T14:13Z','x',?)",
+                     (str(D(11) * config.USD_PER_EUR),))   # 11 € dépensés dès le début du mois
+        tight = costs.compute_budget(conn, today)
+        self.assertLessEqual(tight["reserve_reveil"], frugal)
+        if tight["mode"] == "normal":                      # la réserve ne doit pas faire sortir de l'objectif
+            self.assertLess(tight["reserve_reveil"], config.RESERVE_MAX_PER_WAKE)
 
 if __name__ == "__main__":
     unittest.main()

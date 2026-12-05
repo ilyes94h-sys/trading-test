@@ -43,7 +43,14 @@ def write_carnet(conn) -> None:
     if budget_path.exists():
         b = json.loads(budget_path.read_text())
         out += [f"Budget appliqué au dernier réveil : mode {b['mode']}, {b['recherches_par_analyste']} recherches et "
-                f"{b['lectures_par_analyste']} lectures par analyste.", ""]
+                f"{b['lectures_par_analyste']} lectures par analyste, réserve {b.get('reserve_reveil', 0)}.", ""]
+    grants = conn.execute("SELECT key, value FROM kv WHERE key >= ? AND key < ? ORDER BY key DESC",
+                          (f"reserve:{lo}", f"reserve:{hi}")).fetchall()
+    if grants:
+        out += ["Réserve de recherches utilisée ce mois-ci :", ""]
+        out += [f"- {r['key'][8:]} · {g['agent']} : +{g['accorde']} ({g['raison']})"
+                for r in grants for g in json.loads(r["value"])]
+        out.append("")
 
     pending = conn.execute("SELECT * FROM orders WHERE status='pending_approval' ORDER BY id").fetchall()
     if pending:

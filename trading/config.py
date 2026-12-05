@@ -68,6 +68,10 @@ ANALYST_BASE_COST_USD = Decimal("0.06")         # un analyste Sonnet 5.5 sans au
 DEFAULT_COST_PER_SEARCH_USD = Decimal("0.025")  # 0,01 $ de frais + les tokens des résultats, avant historique
 SEARCHES_MIN, SEARCHES_MAX = 2, 10           # par analyste et par réveil
 FETCHES_MAX = 5
+# Réserve : un analyste qui a épuisé ses recherches peut en demander quelques-unes de plus, avec une
+# justification. Le script n'accorde que ce que le mois peut payer sans s'écarter de l'objectif.
+RESERVE_MAX_PER_WAKE = 5                     # recherches ou lectures en plus, Bull et Bear ensemble
+RESERVE_MAX_PER_REQUEST = 3
 ARBITRE_QUOTE_BUDGET = 2                     # `python -m trading.cli quote` par réveil
 REDDIT_BUDGET = {"bull-analyst": 2, "bear-analyst": 2}  # `reddit` par réveil (jamais l'Arbitre)
 FUNDAMENTALS_BUDGET = {"bull-analyst": 3, "bear-analyst": 3, "arbitre": 2}  # `fundamentals` par réveil

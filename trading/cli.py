@@ -350,6 +350,13 @@ def cmd_execute(_args):
         print("Aucune intention d'ordre : rien à exécuter.")
 
 
+def cmd_reserve(args):
+    """Demande de recherches en plus : le garde-fou a déjà décidé et noté l'accord dans work/reserve.json."""
+    _wake()
+    last = (_read_json(W / "reserve.json", []) or [{}])[-1]
+    print(f"Réserve accordée : +{last.get('accorde', args.n)} recherches ou lectures. Raison notée dans le carnet de bord.")
+
+
 def cmd_finish(_args):
     w = _wake()
     wake_id = w["wake_id"]
@@ -393,6 +400,10 @@ def cmd_finish(_args):
     if not wake_costs:
         cost_line += " (transcriptions introuvables : coût non mesuré)"
 
+    grants = _read_json(W / "reserve.json", [])
+    if grants:
+        db.kv_set(conn, f"reserve:{wake_id}", json.dumps(grants, ensure_ascii=False))
+        conn.commit()
     journal.write_carnet(conn)
     snap = _read_json(W / "snapshot.json", {})
     lines = [f"📒 Réveil {snap.get('horodatage_paris', wake_id)} — portefeuille {snap.get('compte', {}).get('valeur_totale')} $",
@@ -402,6 +413,8 @@ def cmd_finish(_args):
     lines.append(decision.strip()[:1500])
     telegram.send("\n".join(lines))
     print(cost_line)
+    if grants:
+        print("Réserve utilisée : " + " ; ".join(f"{g['agent']} +{g['accorde']} ({g['raison']})" for g in grants))
     print(f"Réveil {wake_id} terminé. Résumés enregistrés : {saved or 'aucun'}. Archive : {dest.relative_to(config.ROOT)}")
 
 
@@ -424,6 +437,10 @@ def main(argv=None):
     r = sub.add_parser("reddit")
     r.add_argument("symbol")
     r.set_defaults(func=cmd_reddit)
+    rs = sub.add_parser("reserve")
+    rs.add_argument("n", type=int)
+    rs.add_argument("raison", nargs="+")
+    rs.set_defaults(func=cmd_reserve)
     sub.add_parser("execute").set_defaults(func=cmd_execute)
     sub.add_parser("finish").set_defaults(func=cmd_finish)
     m = sub.add_parser("metrics")

@@ -100,9 +100,12 @@ class TestFlow(unittest.TestCase):
             self.run_cli("execute")
 
         (work / "decision.md").write_text("**Décision** : achat MSFT.")
+        (work / "reserve.json").write_text(json.dumps([{"agent": "bear-analyst", "demande": 2, "accorde": 2,
+                                                        "raison": "cause de la chute de AAPL"}]))
         self.run_cli("finish")
         carnet = (self.tmp / "carnet_de_bord.md").read_text()
         self.assertIn("attend ton accord", carnet)
+        self.assertIn("bear-analyst : +2 (cause de la chute de AAPL)", carnet)
         self.assertTrue((self.tmp / "archives" / "2026" / "12" / "2026-12-07T1415Z" / "intents.json").exists())
 
         conn = db.connect()
@@ -226,6 +229,28 @@ class TestHook(unittest.TestCase):
         self.assertEqual(self.call(fund("arbitre"), d), "allow")
         self.assertEqual(self.call(bash("cat work/budget.json", "bull-analyst"), d), "deny")
         self.assertEqual(self.call(bash("python -m trading.cli execute", "bull-analyst"), d), "deny")
+
+    def test_reserve(self):
+        d = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, d)
+        (d / "work").mkdir()
+        (d / "work" / "budget.json").write_text(json.dumps({"recherches_par_analyste": 1, "lectures_par_analyste": 1,
+                                                             "reserve_reveil": 4}))
+        bash = lambda c, a: {"tool_name": "Bash", "agent_type": a, "tool_input": {"command": c}}
+        res = lambda n, a="bull-analyst": bash(f'python -m trading.cli reserve {n} "cause de la baisse de NVDA hier"', a)
+        ws = lambda a="bull-analyst": {"tool_name": "WebSearch", "agent_type": a, "tool_input": {"query": "x"}}
+        self.assertEqual(self.call(res(2), d), "deny")                    # quota pas encore épuisé
+        self.assertEqual([self.call(ws(), d) for _ in range(2)], ["allow", "deny"])
+        self.assertEqual(self.call(res(3), d), "allow")                   # +3
+        self.assertEqual([self.call(ws(), d) for _ in range(4)], ["allow"] * 3 + ["deny"])
+        self.assertEqual(self.call(res(1, "arbitre"), d), "deny")
+        self.assertEqual(self.call(bash('python -m trading.cli reserve 2 "x; rm -rf work"', "bull-analyst"), d), "deny")
+        self.call(ws("bear-analyst"), d)
+        self.assertEqual(self.call(res(3, "bear-analyst"), d), "allow")   # il ne reste que 1 sur 4
+        self.assertEqual(self.call(res(1, "bear-analyst"), d), "deny")    # réserve du réveil vide
+        log = json.loads((d / "work" / "reserve.json").read_text())
+        self.assertEqual([(g["agent"], g["accorde"]) for g in log], [("bull-analyst", 3), ("bear-analyst", 1)])
+        self.assertEqual(log[0]["raison"], "cause de la baisse de NVDA hier")
 
     def test_records_transcripts(self):
         d = Path(tempfile.mkdtemp())

@@ -21,13 +21,15 @@ PROTECTED = ("trading/", "tests/", "scripts/", ".claude/", "CLAUDE.md", "trading
              "approbations_manuelles", "PROMPT_TACHE_PLANIFIEE.md")
 FORBIDDEN_IN_BASH = ("alpaca.markets", "APCA", "api.telegram.org", "TELEGRAM_BOT_TOKEN", "sqlite3",
                      "approbations_manuelles", "trading/config.py", "submit_limit_order", "from trading",
-                     "budget.json", "compteurs.json", "session.json", "agents.json")
+                     "budget.json", "compteurs.json", "session.json", "agents.json", "reserve.json")
 QUOTE_RE = re.compile(r"^\s*python3? -m trading\.cli quote( [A-Za-z.]{1,6}){1,3}\s*$")
 FUND_RE = re.compile(r"^\s*python3? -m trading\.cli fundamentals [A-Za-z.]{1,6}\s*$")
 REDDIT_RE = re.compile(r"^\s*python3? -m trading\.cli reddit [A-Za-z.]{1,6}\s*$")
+RESERVE_RE = re.compile(r'^\s*python3? -m trading\.cli reserve ([1-9]) "([^"`$\\;|&<>\n]{10,200})"\s*$')
+RESERVE_PER_REQUEST = 3
 ARBITRE_WRITABLE = ("/work/", "memoire/strategie.md", "data/watchlist.json")
 ARBITRE_NOT_WRITABLE = ("/work/bull.md", "/work/bear.md", "budget.json", "compteurs.json", "session.json",
-                        "agents.json", "snapshot.json", "wake.json", "execution.json", "couts.json")
+                        "agents.json", "snapshot.json", "wake.json", "execution.json", "couts.json", "reserve.json")
 ORCHESTRATOR_WRITABLE = ("/work/bull.md", "/work/bear.md")
 
 
@@ -80,7 +82,14 @@ def main():
         counters = _load("compteurs.json", {})
         key = f"{agent}:{tool}"
         if counters.get(key, 0) >= limit:
-            deny(f"Budget atteint ({limit} {tool} pour ce réveil). Rédige ton rapport avec ce que tu as.")
+            bonus_left = counters.get(f"{agent}:bonus", 0) - counters.get(f"{agent}:bonus_utilise", 0)
+            if bonus_left <= 0:
+                deny(f"Budget atteint ({limit} {tool} pour ce réveil). Rédige ton rapport avec ce que tu as, "
+                     "ou, si une question importante reste sans réponse, demande la réserve "
+                     "(`python -m trading.cli reserve N \"raison\"`).")
+            counters[f"{agent}:bonus_utilise"] = counters.get(f"{agent}:bonus_utilise", 0) + 1
+            _save("compteurs.json", counters)
+            sys.exit(0)
         counters[key] = counters.get(key, 0) + 1
         _save("compteurs.json", counters)
         sys.exit(0)
@@ -97,6 +106,28 @@ def main():
 
     if tool == "Bash":
         cmd = str(tin.get("command", ""))
+        m = RESERVE_RE.match(cmd)
+        if m:
+            if agent not in ANALYSTS:
+                deny("La réserve de recherches est réservée à Bull et Bear.")
+            budget = _load("budget.json", {})
+            counters = _load("compteurs.json", {})
+            quota_used = (counters.get(f"{agent}:WebSearch", 0) >= budget.get("recherches_par_analyste", 3)
+                          or counters.get(f"{agent}:WebFetch", 0) >= budget.get("lectures_par_analyste", 3))
+            if not quota_used:
+                deny("Réserve refusée : utilise d'abord tes recherches ou tes lectures de ce réveil.")
+            left = budget.get("reserve_reveil", 0) - counters.get("reserve:accordee", 0)
+            n = min(int(m.group(1)), RESERVE_PER_REQUEST, left)
+            if n <= 0:
+                deny("Réserve refusée : le budget du mois ne permet pas plus de recherches ce réveil. "
+                     "Rédige ton rapport et écris « non vérifié » pour ce qui reste ouvert.")
+            counters["reserve:accordee"] = counters.get("reserve:accordee", 0) + n
+            counters[f"{agent}:bonus"] = counters.get(f"{agent}:bonus", 0) + n
+            _save("compteurs.json", counters)
+            log = _load("reserve.json", [])
+            log.append({"agent": agent, "demande": int(m.group(1)), "accorde": n, "raison": m.group(2).strip()})
+            _save("reserve.json", log)
+            sys.exit(0)
         kind = "bilans" if FUND_RE.match(cmd) else "reddit" if REDDIT_RE.match(cmd) else None
         if kind == "reddit" and agent not in ANALYSTS:
             deny("Reddit est réservé à Bull et Bear, comme indicateur d'ambiance.")

@@ -207,6 +207,9 @@ def budget_text(b: dict) -> str:
             f"- Bilans (`python -m trading.cli fundamentals SYMBOLE`, SEC + Finnhub) : {b.get('bilans', {}).get('bull-analyst', 0)} pour Bull, "
             f"{b.get('bilans', {}).get('bear-analyst', 0)} pour Bear, {b.get('bilans', {}).get('arbitre', 0)} pour l'Arbitre.\n"
             f"- Ambiance Reddit (`python -m trading.cli reddit SYMBOLE`, Bull et Bear seulement) : {b.get('reddit', {}).get('bull-analyst', 0)} chacun.\n"
+            f"- Réserve : {b.get('reserve_reveil', 0)} recherches ou lectures en plus pour Bull et Bear ensemble, "
+            f"seulement après avoir épuisé ton quota et pour une question importante "
+            f"(`python -m trading.cli reserve N \"raison en une ligne\"`, N de 1 à {config.RESERVE_MAX_PER_REQUEST}).\n"
             f"- Arbitre : {b['verifications_arbitre']} vérifications de cours.{warn}")
 
 

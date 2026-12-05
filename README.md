@@ -76,6 +76,8 @@ Les estimations de départ sont prudentes et se recalent toutes seules sur les c
 
 `python -m trading.cli reddit SYMBOLE` : Bull et Bear y ont droit 2 fois par réveil (0 en mode économie ou arrêt). C'est un indicateur d'humeur, pas une preuve : rumeurs et manipulations y sont fréquentes, donc Reddit ne justifie jamais un ordre à lui seul, et l'Arbitre n'y a pas accès.
 
+**Réserve de recherches** : quand Bull ou Bear a épuisé ses recherches et qu'une question importante reste ouverte, il peut demander `python -m trading.cli reserve N "raison"` (1 à 3 de plus par demande, 5 maximum par réveil pour les deux). Le script accorde seulement ce que le mois peut payer sans s'écarter de l'objectif de 15 € : rien en mode économie ou arrêt, le maximum quand le mois a été économe. Chaque accord et sa raison apparaissent dans le carnet de bord.
+
 ### La mémoire
 | Niveau | Quand | Ce qui est injecté à chaque réveil |
 |---|---|---|

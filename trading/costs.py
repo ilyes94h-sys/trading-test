@@ -187,6 +187,8 @@ def compute_budget(conn, today: date) -> dict:
     else:
         mode = "normal"
     fetches = 0 if mode in ("arrêt", "économie") else min(max(searches // 2, 1), config.FETCHES_MAX)
+    reserve = _reserve(target, cap, spent, n, fixed_est + 2 * searches * per_search_est, per_search_est, min_wake) \
+        if mode in ("normal", "large") else 0
     return {
         "mode": mode,
         "objectif_mois_eur": float(config.MONTHLY_AI_TARGET_EUR),
@@ -199,11 +201,28 @@ def compute_budget(conn, today: date) -> dict:
         "cout_par_recherche_estime_eur": float(eur(per_search_est)),
         "recherches_par_analyste": searches,
         "lectures_par_analyste": fetches,
+        "reserve_reveil": reserve,
         "verifications_arbitre": 0 if mode == "arrêt" else config.ARBITRE_QUOTE_BUDGET,
         "reddit": {a: (0 if mode in ("arrêt", "économie") else n) for a, n in config.REDDIT_BUDGET.items()},
         "bilans": {a: (0 if mode == "arrêt" else 1 if mode == "économie" else n)
                    for a, n in config.FUNDAMENTALS_BUDGET.items()},
     }
+
+
+def _reserve(target, cap, spent, n, wake_est, per_search, min_wake) -> int:
+    """Recherches en plus accordables ce réveil, payées sur la marge du mois.
+
+    Après ce réveil et la réserve, l'objectif doit encore laisser aux réveils suivants de quoi rester
+    en mode normal (avec 10 % de marge), et le plafond doit rester hors d'atteinte. En fin de mois
+    économe, la marge est grande et peu de réveils restent : la réserve grandit."""
+    later = n - 1
+    for k in range(config.RESERVE_MAX_PER_WAKE, 0, -1):
+        left = target - spent - wake_est - k * per_search
+        ok_target = left >= later * min_wake * Decimal("1.1") if later else left >= 0
+        ok_cap = cap - spent - wake_est - k * per_search >= later * min_wake * Decimal("1.2") + min_wake
+        if ok_target and ok_cap:
+            return k
+    return 0
 
 
 def projection_eur(conn, today: date) -> dict:
