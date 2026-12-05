@@ -272,6 +272,12 @@ def cmd_fundamentals(args):
     print(json.dumps(data_sources.fundamentals(args.symbol), indent=1, ensure_ascii=False, default=str))
 
 
+def cmd_reddit(args):
+    """Ambiance Reddit sur un titre (Bull et Bear seulement, budget compté par le garde-fou)."""
+    _wake()
+    print(json.dumps(data_sources.reddit(args.symbol), indent=1, ensure_ascii=False))
+
+
 def cmd_quote(args):
     w = _wake()
     limit = (_read_json(W / "budget.json", {}) or {}).get("verifications_arbitre", config.ARBITRE_QUOTE_BUDGET)
@@ -415,6 +421,9 @@ def main(argv=None):
     f = sub.add_parser("fundamentals")
     f.add_argument("symbol")
     f.set_defaults(func=cmd_fundamentals)
+    r = sub.add_parser("reddit")
+    r.add_argument("symbol")
+    r.set_defaults(func=cmd_reddit)
     sub.add_parser("execute").set_defaults(func=cmd_execute)
     sub.add_parser("finish").set_defaults(func=cmd_finish)
     m = sub.add_parser("metrics")

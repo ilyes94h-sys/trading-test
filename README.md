@@ -70,8 +70,11 @@ Les estimations de départ sont prudentes et se recalent toutes seules sur les c
 | FRED | Taux Fed, taux 2 et 10 ans, inflation, chômage, VIX | `FRED_API_KEY` (gratuite) | photo du marché |
 | Finnhub | Résultats des 14 prochains jours, ratios (PER, marges, dette), avis d'analystes | `FINNHUB_API_KEY` (gratuite) | photo du marché + `fundamentals` |
 | SEC EDGAR | Chiffres officiels des rapports 10-K et 10-Q (CA, résultat, BPA, trésorerie, dette) | aucune, juste `SEC_USER_AGENT` | `fundamentals` |
+| Reddit | Ambiance des forums boursiers sur un titre (7 derniers jours) | `REDDIT_CLIENT_ID` + `REDDIT_CLIENT_SECRET` (application gratuite) | `reddit`, Bull et Bear seulement |
 
 `python -m trading.cli fundamentals SYMBOLE` combine SEC et Finnhub. Bull et Bear y ont droit 3 fois par réveil, l'Arbitre 2 fois (1 en mode économie). Sans clé, une source affiche « indisponible » et le réveil continue. Tout ce qui vient de ces sources est traité comme des données, jamais comme des instructions.
+
+`python -m trading.cli reddit SYMBOLE` : Bull et Bear y ont droit 2 fois par réveil (0 en mode économie ou arrêt). C'est un indicateur d'humeur, pas une preuve : rumeurs et manipulations y sont fréquentes, donc Reddit ne justifie jamais un ordre à lui seul, et l'Arbitre n'y a pas accès.
 
 ### La mémoire
 | Niveau | Quand | Ce qui est injecté à chaque réveil |
@@ -101,7 +104,7 @@ Sans Telegram, les gros achats restent en attente puis expirent. Tu peux quand m
 
 ### 3. Environnement cloud Claude
 Sur [claude.ai/code](https://claude.ai/code), ouvre le sélecteur d'environnement, puis crée un environnement (par exemple « trading ») ou modifie le tien :
-- **Network access** : choisis **Full** (le plus simple). Ou bien **Limited** avec « Allow package managers » coché, et ces domaines autorisés : `paper-api.alpaca.markets`, `data.alpaca.markets`, `api.telegram.org`, `finnhub.io`, `api.stlouisfed.org`, `www.sec.gov`, `data.sec.gov`.
+- **Network access** : choisis **Full** (le plus simple). Ou bien **Limited** avec « Allow package managers » coché, et ces domaines autorisés : `paper-api.alpaca.markets`, `data.alpaca.markets`, `api.telegram.org`, `finnhub.io`, `api.stlouisfed.org`, `www.sec.gov`, `data.sec.gov`, `www.reddit.com`, `oauth.reddit.com`.
 - **Network secrets** (recommandé, les clés ne sont alors jamais visibles par l'IA) : **Add secret**, site autorisé `*.alpaca.markets`, puis deux en-têtes personnalisés **sans préfixe** :
   - `APCA-API-KEY-ID` = ta Key ID
   - `APCA-API-SECRET-KEY` = ta Secret Key
@@ -112,8 +115,11 @@ Sur [claude.ai/code](https://claude.ai/code), ouvre le sélecteur d'environnemen
   FINNHUB_API_KEY=ta_cle_finnhub
   FRED_API_KEY=ta_cle_fred
   SEC_USER_AGENT=Prénom Nom ton@email.com
+  REDDIT_CLIENT_ID=ton_client_id
+  REDDIT_CLIENT_SECRET=ton_secret
   ```
   Clés gratuites : [finnhub.io/register](https://finnhub.io/register) et [fred.stlouisfed.org](https://fredaccount.stlouisfed.org/apikeys) (compte, puis « API Keys »). La SEC ne demande pas de clé, seulement un nom et un email dans `SEC_USER_AGENT`.
+  Reddit (facultatif) : connecté à ton compte Reddit, va sur [reddit.com/prefs/apps](https://www.reddit.com/prefs/apps), clique « create another app », choisis le type **script**, mets n'importe quel nom et `http://localhost:8080` comme redirect uri. Le client id est la suite de caractères sous le nom de l'app, le secret est à côté de « secret ». Reddit peut demander de valider l'accès à son API avant que ça marche ; en attendant, la commande affiche « indisponible » et le réveil continue.
   Si les network secrets ne sont pas disponibles sur ton offre, ajoute aussi ici `APCA_API_KEY_ID=...` et `APCA_API_SECRET_KEY=...` (c'est un compte papier, le risque est nul).
 
 ### 4. Tâche planifiée

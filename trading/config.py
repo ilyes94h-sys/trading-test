@@ -69,6 +69,7 @@ DEFAULT_COST_PER_SEARCH_USD = Decimal("0.025")  # 0,01 $ de frais + les tokens d
 SEARCHES_MIN, SEARCHES_MAX = 2, 10           # par analyste et par réveil
 FETCHES_MAX = 5
 ARBITRE_QUOTE_BUDGET = 2                     # `python -m trading.cli quote` par réveil
+REDDIT_BUDGET = {"bull-analyst": 2, "bear-analyst": 2}  # `reddit` par réveil (jamais l'Arbitre)
 FUNDAMENTALS_BUDGET = {"bull-analyst": 3, "bear-analyst": 3, "arbitre": 2}  # `fundamentals` par réveil
 WATCHLIST_MAX = 20
 

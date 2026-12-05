@@ -24,6 +24,7 @@ FORBIDDEN_IN_BASH = ("alpaca.markets", "APCA", "api.telegram.org", "TELEGRAM_BOT
                      "budget.json", "compteurs.json", "session.json", "agents.json")
 QUOTE_RE = re.compile(r"^\s*python3? -m trading\.cli quote( [A-Za-z.]{1,6}){1,3}\s*$")
 FUND_RE = re.compile(r"^\s*python3? -m trading\.cli fundamentals [A-Za-z.]{1,6}\s*$")
+REDDIT_RE = re.compile(r"^\s*python3? -m trading\.cli reddit [A-Za-z.]{1,6}\s*$")
 ARBITRE_WRITABLE = ("/work/", "memoire/strategie.md", "data/watchlist.json")
 ARBITRE_NOT_WRITABLE = ("/work/bull.md", "/work/bear.md", "budget.json", "compteurs.json", "session.json",
                         "agents.json", "snapshot.json", "wake.json", "execution.json", "couts.json")
@@ -96,17 +97,20 @@ def main():
 
     if tool == "Bash":
         cmd = str(tin.get("command", ""))
-        if agent in ANALYSTS + ("arbitre",) and FUND_RE.match(cmd):
-            limit = _load("budget.json", {}).get("bilans", {}).get(agent, 0)
+        kind = "bilans" if FUND_RE.match(cmd) else "reddit" if REDDIT_RE.match(cmd) else None
+        if kind == "reddit" and agent not in ANALYSTS:
+            deny("Reddit est réservé à Bull et Bear, comme indicateur d'ambiance.")
+        if kind and agent in ANALYSTS + ("arbitre",):
+            limit = _load("budget.json", {}).get(kind, {}).get(agent, 0)
             counters = _load("compteurs.json", {})
-            key = f"{agent}:fundamentals"
+            key = f"{agent}:{kind}"
             if counters.get(key, 0) >= limit:
-                deny(f"Budget de bilans atteint ({limit} pour ce réveil).")
+                deny(f"Budget atteint ({limit} appels `{kind}` pour ce réveil).")
             counters[key] = counters.get(key, 0) + 1
             _save("compteurs.json", counters)
             sys.exit(0)
         if agent in ANALYSTS:
-            deny("Bull et Bear n'utilisent le terminal que pour `python -m trading.cli fundamentals SYMBOLE`.")
+            deny("Bull et Bear n'utilisent le terminal que pour `fundamentals SYMBOLE` et `reddit SYMBOLE`.")
         if agent == "arbitre" and not QUOTE_RE.match(cmd):
             deny("L'Arbitre n'utilise le terminal que pour `quote` et `fundamentals`.")
         if any(f in cmd for f in FORBIDDEN_IN_BASH):

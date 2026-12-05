@@ -206,6 +206,7 @@ def budget_text(b: dict) -> str:
             f"- Bull et Bear : **{b['recherches_par_analyste']} recherches web et {b['lectures_par_analyste']} lectures de page chacun** (compteur strict).\n"
             f"- Bilans (`python -m trading.cli fundamentals SYMBOLE`, SEC + Finnhub) : {b.get('bilans', {}).get('bull-analyst', 0)} pour Bull, "
             f"{b.get('bilans', {}).get('bear-analyst', 0)} pour Bear, {b.get('bilans', {}).get('arbitre', 0)} pour l'Arbitre.\n"
+            f"- Ambiance Reddit (`python -m trading.cli reddit SYMBOLE`, Bull et Bear seulement) : {b.get('reddit', {}).get('bull-analyst', 0)} chacun.\n"
             f"- Arbitre : {b['verifications_arbitre']} vérifications de cours.{warn}")
 
 

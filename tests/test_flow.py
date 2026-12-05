@@ -215,7 +215,11 @@ class TestHook(unittest.TestCase):
         self.assertEqual(self.call(w("/r/memoire/strategie.md", "arbitre"), d), "allow")
         self.assertEqual(self.call(w("/r/work/intents.json"), d), "deny")         # l'orchestrateur ne décide pas
         self.assertEqual(self.call(w("/r/work/bull.md"), d), "allow")
-        (d / "work" / "budget.json").write_text(json.dumps({"bilans": {"bull-analyst": 1, "arbitre": 1}}))
+        (d / "work" / "budget.json").write_text(json.dumps({"bilans": {"bull-analyst": 1, "arbitre": 1},
+                                                             "reddit": {"bear-analyst": 1}}))
+        red = lambda a: bash("python -m trading.cli reddit GME", a)
+        self.assertEqual([self.call(red("bear-analyst"), d) for _ in range(2)], ["allow", "deny"])
+        self.assertEqual(self.call(red("arbitre"), d), "deny")
         fund = lambda a: bash("python -m trading.cli fundamentals NVDA", a)
         self.assertEqual([self.call(fund("bull-analyst"), d) for _ in range(2)], ["allow", "deny"])
         self.assertEqual(self.call(fund("bear-analyst"), d), "deny")                 # budget 0

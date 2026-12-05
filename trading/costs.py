@@ -200,6 +200,7 @@ def compute_budget(conn, today: date) -> dict:
         "recherches_par_analyste": searches,
         "lectures_par_analyste": fetches,
         "verifications_arbitre": 0 if mode == "arrêt" else config.ARBITRE_QUOTE_BUDGET,
+        "reddit": {a: (0 if mode in ("arrêt", "économie") else n) for a, n in config.REDDIT_BUDGET.items()},
         "bilans": {a: (0 if mode == "arrêt" else 1 if mode == "économie" else n)
                    for a, n in config.FUNDAMENTALS_BUDGET.items()},
     }
