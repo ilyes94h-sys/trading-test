@@ -80,7 +80,13 @@ def _account_state() -> dict:
     open_orders = alpaca.get_open_orders()
     open_buy = sum((D(o.get("qty")) - D(o.get("filled_qty"))) * D(o.get("limit_price"))
                    for o in open_orders if o.get("side") == "buy" and o.get("limit_price"))
-    return {"account": acc, "positions": positions, "open_orders": open_orders, "open_buy": open_buy}
+    by_symbol: dict = {}
+    for o in open_orders:
+        if o.get("side") == "buy" and o.get("limit_price"):
+            by_symbol[o["symbol"]] = by_symbol.get(o["symbol"], Decimal(0)) + \
+                (D(o.get("qty")) - D(o.get("filled_qty"))) * D(o.get("limit_price"))
+    return {"account": acc, "positions": positions, "open_orders": open_orders, "open_buy": open_buy,
+            "open_buy_by_symbol": by_symbol}
 
 
 def _context_for(symbol: str, side: str, state: dict, info: dict, conn, n_orders: int,
@@ -94,7 +100,8 @@ def _context_for(symbol: str, side: str, state: dict, info: dict, conn, n_orders
         cash=D(state["account"]["cash"]),
         open_buy_value=state["open_buy"],
         held_qty=D(pos.get("qty_available", pos.get("qty"))) if pos else Decimal(0),
-        held_value=D(pos["market_value"]) if pos else Decimal(0),
+        # la ligne compte aussi les achats déjà envoyés mais pas encore exécutés sur ce titre
+        held_value=(D(pos["market_value"]) if pos else Decimal(0)) + state["open_buy_by_symbol"].get(symbol, Decimal(0)),
         position_count=len(state["positions"]),
         avg_iex_volume=D(i["volume_moyen_iex_20j"]) if i.get("volume_moyen_iex_20j") else None,
         tradable=tradable,
@@ -117,7 +124,9 @@ def _submit(conn, wake_id: str, row_id: int, intent: dict, state: dict) -> str:
                  (coid, res.get("id"), db.now_iso(), row_id))
     conn.commit()
     if intent["side"] == "buy":
-        state["open_buy"] += D(intent["quantity"]) * D(intent["limit_price"])
+        value = D(intent["quantity"]) * D(intent["limit_price"])
+        state["open_buy"] += value
+        state["open_buy_by_symbol"][intent["symbol"]] = state["open_buy_by_symbol"].get(intent["symbol"], Decimal(0)) + value
     return "submitted"
 
 

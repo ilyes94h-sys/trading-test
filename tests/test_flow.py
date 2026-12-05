@@ -111,6 +111,14 @@ class TestFlow(unittest.TestCase):
         self.assertEqual(statuses["MSFT"], "filled")
         self.assertEqual(statuses["AAPL"], "submitted")
 
+    def test_position_cap_counts_orders_of_the_same_wake(self):
+        self.run_cli("prepare")
+        order = {"symbol": "MSFT", "side": "buy", "quantity": 49, "limit_price": 100.2, "intended_amount": 4909.8, "thesis": "a"}
+        (self.tmp / "work" / "intents.json").write_text(json.dumps({"orders": [order] * 4}))  # 4 x 4,9 % = 19,6 %
+        out = self.run_cli("execute")
+        self.assertEqual(out.count("→ submitted"), 3)   # 14,7 % : la 4e dépasserait 15 % sur la ligne
+        self.assertIn("dépasserait 15%", out)
+
     def test_unanswered_approval_expires(self):
         self.run_cli("prepare")
         work = self.tmp / "work"
