@@ -49,6 +49,8 @@ Les fichiers qui décident des ordres (règles de risque, vérification, client 
 
 En plus, une vérification GitHub (`.github/workflows/alarme-regles.yml`) tourne à chaque push qui touche ces fichiers. Pour l'activer, ajoute dans GitHub (Settings → Secrets and variables → Actions) le secret `RISK_FILES_SHA256`, et si tu veux l'alerte sur ton téléphone, `TELEGRAM_BOT_TOKEN` et `TELEGRAM_CHAT_ID`. Sans Telegram, GitHub t'envoie un email quand la vérification échoue.
 
+**Ce qui est garanti, et ce qui ne l'est pas.** Le vrai verrou n'est pas l'alarme, c'est le garde-fou (`scripts/budget_hook.py`), appliqué par Claude Code lui-même et non par l'IA : Bull et Bear ne peuvent que lire et chercher, l'Arbitre n'écrit que dans `work/`, et l'orchestrateur n'a droit qu'à une liste blanche de commandes (`trading.cli prepare/execute/finish`, `git add/commit/push/pull`). Aucun agent ne peut donc réécrire un fichier de règles, ni l'alarme. L'alarme est une deuxième ceinture, au cas où le garde-fou aurait un trou. Ce qui n'est pas garanti : un bug de Claude Code qui ignorerait le garde-fou, ou une modification faite dans une autre session (par exemple quand tu me demandes un changement). Dans ces cas, l'empreinte change, les ordres s'arrêtent et tu es prévenu, sauf si la même modification désactive aussi l'alarme ; elle resterait alors visible dans l'historique Git.
+
 **Après un changement de règles que tu as voulu** : `python -m trading.cli empreinte` affiche la nouvelle valeur (je te la donne aussi à chaque fois), et tu la recolles dans l'environnement « trading » et dans le secret GitHub.
 
 ### Le budget IA (tokens comptés comme de l'argent réel)

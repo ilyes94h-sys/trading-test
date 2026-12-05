@@ -27,6 +27,32 @@ FUND_RE = re.compile(r"^\s*python3? -m trading\.cli fundamentals [A-Za-z.]{1,6}\
 REDDIT_RE = re.compile(r"^\s*python3? -m trading\.cli reddit [A-Za-z.]{1,6}\s*$")
 RESERVE_RE = re.compile(r'^\s*python3? -m trading\.cli reserve ([1-9]) "([^"`$\\;|&<>\n]{10,200})"\s*$')
 RESERVE_PER_REQUEST = 3
+# L'orchestrateur n'a droit qu'à ces commandes (liste blanche) : impossible de réécrire un fichier,
+# de lancer un script maison ou de toucher à l'environnement par le terminal.
+ORCHESTRATOR_CMDS = [re.compile(p) for p in (
+    r"python3? -m trading\.cli (prepare|execute|finish|empreinte)",
+    r"python3? -m trading\.cli metrics --start [0-9-]{10} --end [0-9-]{10}",
+    r"git add (-A|\.)",
+    r'git commit (-q )?-m "[^"]{1,120}"( -q)?',
+    r"git push( -q)? origin (HEAD:)?main( -q)?",
+    r"git pull --rebase( -q)? origin main( -q)?",
+    r"git (status|log|diff)( (-[a-z]|-[0-9]+|--stat|--oneline|--short))*",
+    r"cd [\w./~-]+",
+    r"ls( [-\w./]+)*",
+    r"pwd",
+)]
+UNSAFE_CHARS = (";", "|", "<", ">", "`", "$", "\\", "\n", "&&&")
+
+
+def orchestrator_cmd_ok(cmd: str) -> bool:
+    cmd = cmd.strip()
+    for suffix in (" 2>&1", " 2>/dev/null"):
+        cmd = cmd.replace(suffix, "")
+    if any(c in cmd for c in UNSAFE_CHARS):
+        return False
+    return all(any(p.fullmatch(part.strip()) for p in ORCHESTRATOR_CMDS) for part in cmd.split("&&"))
+
+
 ARBITRE_WRITABLE = ("/work/", "memoire/strategie.md", "data/watchlist.json")
 ARBITRE_NOT_WRITABLE = ("/work/bull.md", "/work/bear.md", "budget.json", "compteurs.json", "session.json",
                         "agents.json", "snapshot.json", "wake.json", "execution.json", "couts.json", "reserve.json")
@@ -144,6 +170,9 @@ def main():
             deny("Bull et Bear n'utilisent le terminal que pour `fundamentals SYMBOLE` et `reddit SYMBOLE`.")
         if agent == "arbitre" and not QUOTE_RE.match(cmd):
             deny("L'Arbitre n'utilise le terminal que pour `quote` et `fundamentals`.")
+        if agent == "orchestrateur" and not orchestrator_cmd_ok(cmd):
+            deny("L'orchestrateur n'a droit qu'aux commandes de CLAUDE.md (trading.cli prepare/execute/finish, "
+                 "git add/commit/push/pull). Lance-les telles quelles, une par une si besoin.")
         if any(f in cmd for f in FORBIDDEN_IN_BASH):
             deny("Interdit : les ordres et la base passent uniquement par `python -m trading.cli`.")
         if any(p in cmd for p in ("trading/", "tests/", "scripts/", ".claude/", "memoire/", "work/")) and \

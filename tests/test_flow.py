@@ -246,6 +246,15 @@ class TestHook(unittest.TestCase):
         self.assertEqual(self.call(bash("python -m trading.cli execute", "bull-analyst"), d), "deny")
         self.assertEqual(self.call(bash("RISK_FILES_SHA256=abc python -m trading.cli execute"), d), "deny")
         self.assertEqual(self.call(bash("export X=1 && python -m trading.cli execute"), d), "deny")
+        # liste blanche de l'orchestrateur : les commandes de CLAUDE.md passent, le reste non
+        for ok in ("python -m trading.cli prepare", "python3 -m trading.cli finish 2>&1",
+                   'git add -A && git commit -q -m "Réveil 2026-12-07T20:13Z" && git push -q origin HEAD:main',
+                   "git pull --rebase -q origin main", "cd /home/user/trading-test && python -m trading.cli execute"):
+            self.assertEqual(self.call(bash(ok), d), "allow", ok)
+        for bad in ("python3 -c \"open('trading/config.py','w')\"", "git checkout HEAD~3 -- trading/verify.py",
+                    "cat trading/integrity.py", 'git commit -m "x" && rm -rf trading', "python -m trading.cli execute; ls",
+                    'git commit -q -m "$(cat .env)"', "echo x > CLAUDE.md", "bash scripts/x.sh", "git diff --output=trading/config.py", "git log --oneline -5 -- x"):
+            self.assertEqual(self.call(bash(bad), d), "deny", bad)
 
     def test_reserve(self):
         d = Path(tempfile.mkdtemp())
