@@ -52,6 +52,10 @@ def write_carnet(conn) -> None:
                 for r in grants for g in json.loads(r["value"])]
         out.append("")
 
+    alarms = conn.execute("SELECT key, value FROM kv WHERE key LIKE 'alarme:%' ORDER BY key DESC LIMIT 5").fetchall()
+    if alarms:
+        out[4:4] = ["## 🚨 Alarme intégrité", ""] + [f"- {r['key'][7:]} : {r['value']}" for r in alarms] + [""]
+
     pending = conn.execute("SELECT * FROM orders WHERE status='pending_approval' ORDER BY id").fetchall()
     if pending:
         out += ["## ⏳ En attente de ton accord", ""]

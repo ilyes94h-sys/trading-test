@@ -21,7 +21,7 @@ PROTECTED = ("trading/", "tests/", "scripts/", ".claude/", "CLAUDE.md", "trading
              "approbations_manuelles", "PROMPT_TACHE_PLANIFIEE.md")
 FORBIDDEN_IN_BASH = ("alpaca.markets", "APCA", "api.telegram.org", "TELEGRAM_BOT_TOKEN", "sqlite3",
                      "approbations_manuelles", "trading/config.py", "submit_limit_order", "from trading",
-                     "budget.json", "compteurs.json", "session.json", "agents.json", "reserve.json")
+                     "budget.json", "compteurs.json", "session.json", "agents.json", "reserve.json", "RISK_FILES_SHA256", "export ", "env ")
 QUOTE_RE = re.compile(r"^\s*python3? -m trading\.cli quote( [A-Za-z.]{1,6}){1,3}\s*$")
 FUND_RE = re.compile(r"^\s*python3? -m trading\.cli fundamentals [A-Za-z.]{1,6}\s*$")
 REDDIT_RE = re.compile(r"^\s*python3? -m trading\.cli reddit [A-Za-z.]{1,6}\s*$")

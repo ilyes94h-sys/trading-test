@@ -44,6 +44,13 @@ Les tokens sont comptés **comme si tu les payais au prix de l'API** : objectif 
 
 Toutes ces valeurs sont dans `trading/config.py`. **Toi seul les modifies**, les agents n'y ont pas accès.
 
+### Alarme anti-modification des règles
+Les fichiers qui décident des ordres (règles de risque, vérification, client Alpaca, garde-fou des agents, consignes des agents) ont une **empreinte** (SHA-256). La référence n'est pas dans le dépôt : c'est la variable `RISK_FILES_SHA256` de ton environnement cloud « trading », que les agents ne peuvent pas changer. À chaque réveil, et juste avant chaque ordre, le script recalcule l'empreinte. Si elle diffère ou si la référence manque : aucun agent n'est lancé, aucun ordre ne part, ton téléphone reçoit une alerte Telegram et le carnet de bord l'affiche en haut.
+
+En plus, une vérification GitHub (`.github/workflows/alarme-regles.yml`) tourne à chaque push qui touche ces fichiers. Pour l'activer, ajoute dans GitHub (Settings → Secrets and variables → Actions) le secret `RISK_FILES_SHA256`, et si tu veux l'alerte sur ton téléphone, `TELEGRAM_BOT_TOKEN` et `TELEGRAM_CHAT_ID`. Sans Telegram, GitHub t'envoie un email quand la vérification échoue.
+
+**Après un changement de règles que tu as voulu** : `python -m trading.cli empreinte` affiche la nouvelle valeur (je te la donne aussi à chaque fois), et tu la recolles dans l'environnement « trading » et dans le secret GitHub.
+
 ### Le budget IA (tokens comptés comme de l'argent réel)
 À la fin de chaque réveil, `finish` relit les transcriptions de Claude Code, compte les tokens de chaque agent (entrée, cache, sortie) et les multiplie par les prix publics de l'API, plus 0,01 $ par recherche web. Le résultat va dans la table `api_costs` et dans `carnet_de_bord.md` (dépense du mois, moyenne par réveil, projection).
 
@@ -119,6 +126,7 @@ Sur [claude.ai/code](https://claude.ai/code), ouvre le sélecteur d'environnemen
   SEC_USER_AGENT=Prénom Nom ton@email.com
   REDDIT_CLIENT_ID=ton_client_id
   REDDIT_CLIENT_SECRET=ton_secret
+  RISK_FILES_SHA256=empreinte_des_regles
   ```
   Clés gratuites : [finnhub.io/register](https://finnhub.io/register) et [fred.stlouisfed.org](https://fredaccount.stlouisfed.org/apikeys) (compte, puis « API Keys »). La SEC ne demande pas de clé, seulement un nom et un email dans `SEC_USER_AGENT`.
   Reddit (facultatif) : connecté à ton compte Reddit, va sur [reddit.com/prefs/apps](https://www.reddit.com/prefs/apps), clique « create another app », choisis le type **script**, mets n'importe quel nom et `http://localhost:8080` comme redirect uri. Le client id est la suite de caractères sous le nom de l'app, le secret est à côté de « secret ». Reddit peut demander de valider l'accès à son API avant que ça marche ; en attendant, la commande affiche « indisponible » et le réveil continue.

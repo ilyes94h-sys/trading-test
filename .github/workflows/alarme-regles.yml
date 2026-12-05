@@ -1,0 +1,50 @@
+# Alarme : à chaque push qui touche les fichiers de règles, compare leur empreinte à la
+# référence RISK_FILES_SHA256 (secret GitHub, hors du dépôt). Si elle diffère, le contrôle
+# échoue (GitHub t'envoie un email) et, si les secrets Telegram sont posés, ton téléphone sonne.
+name: Alarme règles de risque
+on:
+  push:
+    paths:
+      - "trading/config.py"
+      - "trading/verify.py"
+      - "trading/cli.py"
+      - "trading/alpaca.py"
+      - "trading/telegram.py"
+      - "trading/integrity.py"
+      - "scripts/budget_hook.py"
+      - ".claude/**"
+      - "CLAUDE.md"
+      - ".github/workflows/**"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Comparer l'empreinte
+        env:
+          RISK_FILES_SHA256: ${{ secrets.RISK_FILES_SHA256 }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys, urllib.request
+          sys.path.insert(0, ".")
+          from trading import integrity
+          ok, why = integrity.check()
+          if ok:
+              print("Fichiers de règles conformes.")
+              sys.exit(0)
+          print("ALARME : " + why)
+          tok, chat = os.environ.get("TELEGRAM_BOT_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
+          if tok and chat:
+              msg = ("🚨 GitHub : les fichiers de règles du dépôt trading-test ont changé (commit "
+                     + os.environ.get("GITHUB_SHA", "?")[:7] + ").\n" + why)
+              req = urllib.request.Request(f"https://api.telegram.org/bot{tok}/sendMessage",
+                                           data=json.dumps({"chat_id": chat, "text": msg}).encode(),
+                                           headers={"Content-Type": "application/json"})
+              urllib.request.urlopen(req, timeout=20)
+          sys.exit(1)
+          PY

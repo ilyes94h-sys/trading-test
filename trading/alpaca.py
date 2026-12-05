@@ -14,7 +14,7 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
-from . import config
+from . import config, integrity
 
 
 class AlpacaError(RuntimeError):
@@ -88,6 +88,7 @@ def get_asset(symbol: str) -> dict | None:
 
 
 def submit_limit_order(symbol: str, side: str, qty: Decimal, limit_price: Decimal, client_order_id: str) -> dict:
+    integrity.assert_ok()  # dernier verrou : aucun ordre si les fichiers de règles ont changé sans Ilyes
     return trading("POST", "/v2/orders", body={
         "symbol": symbol,
         "qty": str(qty),

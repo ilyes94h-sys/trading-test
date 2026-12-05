@@ -18,7 +18,7 @@ import sys
 from datetime import date, datetime, timezone
 from decimal import Decimal
 
-from . import alpaca, config, costs, data_sources, db, journal, memory, telegram
+from . import alpaca, config, costs, data_sources, db, integrity, journal, memory, telegram
 from .verify import NEEDS_APPROVAL, OK, MarketContext, verify_order
 
 W = config.WORK_DIR
@@ -114,6 +114,12 @@ def _context_for(symbol: str, side: str, state: dict, info: dict, conn, n_orders
 
 def _submit(conn, wake_id: str, row_id: int, intent: dict, state: dict) -> str:
     coid = f"tt-{wake_id.replace(':', '').replace('-', '')}-{row_id}"
+    ok, why = integrity.check()
+    if not ok:  # alarme : les fichiers de règles ont changé sans ton accord, rien ne part
+        conn.execute("UPDATE orders SET status='rejected', reason=?, updated_at=? WHERE id=?",
+                     (("ALARME INTÉGRITÉ : " + why)[:300], db.now_iso(), row_id))
+        conn.commit()
+        return "rejected"
     try:
         res = alpaca.submit_limit_order(intent["symbol"], intent["side"], D(intent["quantity"]),
                                         D(intent["limit_price"]), coid)
@@ -254,7 +260,17 @@ def cmd_prepare(_args):
     print(f"Réveil {wake_id} prêt. Marché ouvert : {clock.get('is_open')}. Portefeuille : {equity} $.")
     for line in approvals_log:
         print(" -", line)
-    if budget["mode"] == "arrêt":
+    ok, why = integrity.check()
+    if not ok:
+        db.kv_set(conn, f"alarme:{wake_id}", why)
+        conn.commit()
+        telegram.send(f"🚨 ALARME INTÉGRITÉ (réveil {wake_id})\n{why}\n\nAucun ordre ne partira tant que ce n'est pas réglé. "
+                      "Si tu as toi-même changé les règles, mets à jour RISK_FILES_SHA256 dans l'environnement « trading ».")
+        _write_json(W / "intents.json", {"orders": []})
+        (W / "decision.md").write_text(f"**Décision** : alarme intégrité, aucun agent lancé et aucun ordre passé. {why}")
+        print(f"ALARME INTÉGRITÉ : {why}")
+        print("BUDGET ATTEINT : ne lance aucun agent, passe directement à execute puis finish.")
+    elif budget["mode"] == "arrêt":
         _write_json(W / "intents.json", {"orders": []})
         (W / "decision.md").write_text("**Décision** : plafond du budget IA du mois atteint, aucun agent lancé. "
                                        "Positions conservées sans changement.")
@@ -350,6 +366,13 @@ def cmd_execute(_args):
         print("Aucune intention d'ordre : rien à exécuter.")
 
 
+def cmd_empreinte(_args):
+    """Empreinte actuelle des fichiers de règles, à coller dans RISK_FILES_SHA256 après un changement voulu."""
+    ok, why = integrity.check()
+    print(integrity.current_hash())
+    print("Conforme à RISK_FILES_SHA256." if ok else f"Différent de la référence : {why}", file=sys.stderr)
+
+
 def cmd_reserve(args):
     """Demande de recherches en plus : le garde-fou a déjà décidé et noté l'accord dans work/reserve.json."""
     _wake()
@@ -437,6 +460,7 @@ def main(argv=None):
     r = sub.add_parser("reddit")
     r.add_argument("symbol")
     r.set_defaults(func=cmd_reddit)
+    sub.add_parser("empreinte").set_defaults(func=cmd_empreinte)
     rs = sub.add_parser("reserve")
     rs.add_argument("n", type=int)
     rs.add_argument("raison", nargs="+")
