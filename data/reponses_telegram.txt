@@ -1,0 +1,3 @@
+# Réponses Telegram relevées toutes les heures par GitHub (releve-telegram.yml).
+# Fichier écrit par la machine : ne pas modifier. Pour un accord à la main, utilise approbations_manuelles.txt.
+offset=995827498
