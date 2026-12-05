@@ -25,6 +25,7 @@ OTHER_FILES = (
     ".claude/agents/bear-analyst.md",
     "CLAUDE.md",               # procédure de l'orchestrateur
     ".github/workflows/alarme-regles.yml",
+    ".github/workflows/releve-telegram.yml",  # écrit les réponses aux accords
 )
 
 

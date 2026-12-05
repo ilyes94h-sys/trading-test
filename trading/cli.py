@@ -4,6 +4,7 @@
   quote     cours d'1 à 3 symboles hors watchlist (budget de l'Arbitre : 2 appels)
   execute   vérifie puis exécute work/intents.json sur Alpaca papier
   finish    enregistre la décision, les résumés, archive le réveil et régénère le carnet
+  releve    note les réponses Telegram (toutes les heures, par GitHub)
   metrics   métriques verrouillées sur une période (ex. --start 2026-12-01 --end 2026-12-07)
 """
 from __future__ import annotations
@@ -489,6 +490,11 @@ def cmd_finish(_args):
     print(f"Réveil {wake_id} terminé. Résumés enregistrés : {saved or 'aucun'}. Archive : {dest.relative_to(config.ROOT)}")
 
 
+def cmd_releve(_args):
+    """Relève horaire des réponses Telegram (vérification GitHub releve-telegram.yml, jamais un agent)."""
+    telegram.releve()
+
+
 def cmd_metrics(args):
     conn = db.connect()
     print(json.dumps(memory.compute_metrics(conn, date.fromisoformat(args.start), date.fromisoformat(args.end)),
@@ -514,6 +520,7 @@ def main(argv=None):
     rs.add_argument("raison", nargs="+")
     rs.set_defaults(func=cmd_reserve)
     sub.add_parser("execute").set_defaults(func=cmd_execute)
+    sub.add_parser("releve").set_defaults(func=cmd_releve)
     sub.add_parser("finish").set_defaults(func=cmd_finish)
     m = sub.add_parser("metrics")
     m.add_argument("--start", required=True)

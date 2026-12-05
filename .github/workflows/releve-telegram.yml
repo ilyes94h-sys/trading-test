@@ -1,0 +1,38 @@
+# Relève horaire des réponses Telegram. Telegram efface une réponse au bout de 24 h : sans cette relève,
+# un accord donné le vendredi soir serait perdu au réveil du lundi. Les réponses sont notées dans
+# data/reponses_telegram.txt, que le réveil suivant lit. Seules celles de TON compte (TELEGRAM_CHAT_ID) comptent.
+# Coût : environ 720 minutes GitHub par mois, dans le quota gratuit (2 000 minutes pour un dépôt privé).
+name: Relève des accords Telegram
+on:
+  schedule:
+    - cron: "41 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: releve-telegram
+  cancel-in-progress: false
+jobs:
+  relever:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Relever les réponses
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python3 -m trading.cli releve
+      - name: Enregistrer
+        run: |
+          git add data/reponses_telegram.txt 2>/dev/null || exit 0
+          git diff --cached --quiet && exit 0
+          git config user.name "releve-telegram"
+          git config user.email "actions@users.noreply.github.com"
+          git commit -q -m "Relève des réponses Telegram"
+          for i in 1 2 3; do
+            git push -q origin HEAD:main && exit 0
+            sleep $((i * 10)); git pull --rebase -q origin main
+          done
+          exit 1

@@ -111,6 +111,8 @@ Chaque résumé a deux blocs : des **chiffres verrouillés calculés par Python*
 2. Ouvre la conversation avec ton nouveau bot et envoie-lui `bonjour`.
 3. Ouvre dans ton navigateur `https://api.telegram.org/bot<TON_TOKEN>/getUpdates` et repère `"chat":{"id":123456789`. Ce nombre est ton **chat id**.
 
+Telegram efface une réponse au bout de 24 h. Pour qu'un accord du vendredi soir tienne jusqu'au lundi, une vérification GitHub (`.github/workflows/releve-telegram.yml`) relève tes réponses toutes les heures, les note dans `data/reponses_telegram.txt` et te confirme « réponse notée ». Pour l'activer, ajoute dans GitHub (Settings → Secrets and variables → Actions) les secrets `TELEGRAM_BOT_TOKEN` et `TELEGRAM_CHAT_ID`. Elle utilise environ 720 minutes GitHub par mois, dans le quota gratuit.
+
 Sans Telegram, les gros achats restent en attente puis expirent. Tu peux quand même les approuver en ajoutant `OUI CODE` dans `data/approbations_manuelles.txt` directement sur GitHub (le code est dans `carnet_de_bord.md`).
 
 ### 3. Environnement cloud Claude
