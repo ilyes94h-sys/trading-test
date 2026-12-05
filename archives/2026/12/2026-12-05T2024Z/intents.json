@@ -1,0 +1,5 @@
+{"orders": [
+  {"symbol": "SPY", "side": "buy", "quantity": 6, "limit_price": 729.67,
+   "intended_amount": 4378.02,
+   "thesis": "Première tranche d'exposition au marché (4,4 %) pour ne pas rester 100 % cash face à l'indice de référence, sans parier sur la tech en chute (NVDA, MSFT). SPY n'a perdu que 0,09 % sur 5 jours et 0,71 % sur 20 jours. Le prix limite protège d'un gap haussier ; un gap baissier lundi donnerait une meilleure entrée. Ce qui invaliderait la thèse : une clôture de SPY sous 686,75 $ (plus bas 20 j) : on ne renforce pas et on réévalue. Compromis entre Bear (entrer par tranches, plafonner la tech) et Bull (ne pas rater le rebond)."}
+]}

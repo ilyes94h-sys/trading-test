@@ -1,0 +1,18 @@
+[
+  {
+    "symbol": "SPY",
+    "side": "buy",
+    "quantity": 6,
+    "statut": "submitted",
+    "motif": "OK",
+    "controles_passes": [
+      "forme",
+      "montant",
+      "prix",
+      "coupe-circuit",
+      "cash",
+      "plafonds",
+      "liquidité"
+    ]
+  }
+]
