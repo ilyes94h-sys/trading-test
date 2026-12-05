@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import secrets
 import shutil
 import string
@@ -285,6 +286,7 @@ def cmd_prepare(_args):
     _write_json(W / "snapshot.json", snapshot)
     strategy_path = config.MEMORY_DIR / "strategie.md"
     strategy = strategy_path.read_text() if strategy_path.exists() else ""
+    (W / "strategie_avant.md").write_text(strategy)  # pour repérer un changement de stratégie à finish
     budget = costs.compute_budget(conn, memory.paris_today())
     _write_json(W / "budget.json", budget)
     due = memory.due_summaries(conn)
@@ -441,6 +443,18 @@ def cmd_finish(_args):
                   (W / "bear.md").read_text() if (W / "bear.md").exists() else None,
                   db.now_iso(), wake_id))
     conn.commit()
+
+    # Écarts et changements de stratégie : recopiés dans le carnet ; un changement muet est signalé
+    notes = [ln.strip().lstrip("-• ").strip() for ln in decision.splitlines()
+             if re.match(r"^\W*\**\s*(Écart à la stratégie|Changement de stratégie)", ln.strip().lstrip("-• "))]
+    notes = [n for n in notes if len(re.sub(r"[*:\s]", "", n.split(":", 1)[-1])) > 3]
+    before = (W / "strategie_avant.md").read_text() if (W / "strategie_avant.md").exists() else None
+    sp = config.MEMORY_DIR / "strategie.md"
+    after = sp.read_text() if sp.exists() else ""
+    if before is not None and before.strip() != after.strip() and not any("Changement de stratégie" in n for n in notes):
+        notes.append("**Changement de stratégie** : ⚠️ fichier de stratégie modifié sans justification de l'Arbitre.")
+    if notes:
+        db.kv_set(conn, f"strategie:{wake_id}", json.dumps(notes, ensure_ascii=False))
 
     saved = []
     for item in _read_json(W / "resumes_a_faire.json", []):

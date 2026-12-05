@@ -75,6 +75,10 @@ def write_carnet(conn) -> None:
     out += ["", f"Valeur totale : **{acc.get('valeur_totale')} $** · cash : {acc.get('cash')} $", ""]
 
     out += ["## Stratégie active", "", strategy_path.read_text().strip() if strategy_path.exists() else "_Aucune._", ""]
+    changes = conn.execute("SELECT key, value FROM kv WHERE key LIKE 'strategie:%' ORDER BY key DESC LIMIT 15").fetchall()
+    out += ["## 🧭 Écarts et changements de stratégie (justifiés par l'Arbitre)", ""]
+    out += [f"- {r['key'][10:]} · {n}" for r in changes for n in json.loads(r["value"])] or ["_Aucun pour l'instant._"]
+    out.append("")
 
     out += ["## Derniers réveils", ""]
     for w in conn.execute("SELECT id, decision_summary FROM wakes WHERE decision_summary IS NOT NULL "

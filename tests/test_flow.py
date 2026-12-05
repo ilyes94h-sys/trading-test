@@ -224,6 +224,21 @@ class TestFlow(unittest.TestCase):
         self.assertIsNotNone(conn.execute("SELECT finished_at FROM wakes").fetchone()[0])
         self.assertEqual(json.loads((self.tmp / "data" / "watchlist.json").read_text())["symboles"], ["MSFT", "BRK.B"])
 
+    def test_strategy_changes_are_logged(self):
+        (self.tmp / "memoire" / "strategie.md").write_text("Cap : SPY d'abord.")
+        self.run_cli("prepare")
+        (self.tmp / "work" / "decision.md").write_text(
+            "**Décision** : achat NVDA.\n**Écart à la stratégie** : achat avant stabilisation, résultats solides vérifiés.\n")
+        self.run_cli("finish")
+        carnet = (self.tmp / "carnet_de_bord.md").read_text()
+        self.assertIn("achat avant stabilisation", carnet)
+        # stratégie réécrite sans justification : signalé
+        self.run_cli("prepare", wake="2026-12-08T20:15Z")
+        (self.tmp / "memoire" / "strategie.md").write_text("Cap : tout en tech.")
+        (self.tmp / "work" / "decision.md").write_text("**Décision** : aucun ordre.")
+        self.run_cli("finish", wake="2026-12-08T20:15Z")
+        self.assertIn("modifié sans justification", (self.tmp / "carnet_de_bord.md").read_text())
+
     def test_unanswered_approval_expires(self):
         self.run_cli("prepare")
         work = self.tmp / "work"
@@ -339,6 +354,7 @@ class TestHook(unittest.TestCase):
         self.assertEqual(self.call(w("/trading/config.py", "arbitre"), d), "deny")
         self.assertEqual(self.call(w("/work/intents.json", "arbitre"), d), "allow")
         self.assertEqual(self.call(w("/work/budget.json", "arbitre"), d), "deny")
+        self.assertEqual(self.call(w("/work/strategie_avant.md", "arbitre"), d), "deny")
         self.assertEqual(self.call(w("/memoire/strategie.md", "arbitre"), d), "allow")
         self.assertEqual(self.call(w("/work/intents.json"), d), "deny")         # l'orchestrateur ne décide pas
         self.assertEqual(self.call(w("/work/bull.md"), d), "allow")
