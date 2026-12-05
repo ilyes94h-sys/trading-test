@@ -205,7 +205,28 @@ def budget_text(b: dict) -> str:
             f"- Arbitre : {b['verifications_arbitre']} vérifications de cours.{warn}")
 
 
-def build_context(conn, snapshot: dict, strategy: str, budget: dict | None = None) -> str:
+def moves_to_explain(snapshot: dict) -> list[str]:
+    """Mouvements de cours assez forts pour exiger une explication sourcée de Bull et Bear."""
+    out = []
+    held = {p["symbole"] for p in snapshot.get("positions", [])}
+    for sym, c in (snapshot.get("cours") or {}).items():
+        day, m5, m20 = c.get("var_jour_pct"), c.get("var_5j_pct"), c.get("var_20j_pct")
+        if (day is not None and abs(day) >= 3) or (m5 is not None and abs(m5) >= 7) or (m20 is not None and abs(m20) >= 12):
+            out.append(f"- **{sym}**{' (détenu)' if sym in held else ''} : jour {day} %, 5 j {m5} %, 20 j {m20} %")
+    return out
+
+
+def due_text(due: list[dict]) -> str:
+    if not due:
+        return "Aucun résumé périodique à rédiger à ce réveil."
+    return "\n".join(f"- {d['period_type']} {d['period_key']} ({d['start_date']} → {d['end_date']}) : écrire "
+                     f"`work/resume_{d['period_type']}_{d['period_key']}.json`. Chiffres verrouillés : {metrics_text(d['hard_metrics'])}"
+                     + (f"\n  Résumés inférieurs : " + " | ".join(f"{r['period_key']} : {r['lessons_learned']}" for r in d['resumes_inferieurs'])
+                        if d.get('resumes_inferieurs') else "")
+                     for d in due)
+
+
+def build_context(conn, snapshot: dict, strategy: str, budget: dict | None = None, due: list | None = None) -> str:
     wakes = conn.execute(
         "SELECT id, decision_summary FROM wakes WHERE decision_summary IS NOT NULL ORDER BY id DESC LIMIT ?",
         (config.SHORT_TERM_WAKES,)).fetchall()
@@ -228,6 +249,12 @@ Depuis le début : {metrics_text(since) if since else 'n/d'}
 
 ## Budget IA de ce réveil (tokens comptés comme de l'argent réel)
 {budget_text(budget or {})}
+
+## Mouvements à expliquer (Bull et Bear : cherchez la cause, avec source)
+{chr(10).join(moves_to_explain(snapshot)) or "Aucun mouvement fort sur les positions et la watchlist."}
+
+## Résumés périodiques à rédiger (Arbitre)
+{due_text(due or [])}
 
 ## Règles de risque (codées en Python, non modifiables par les agents)
 {risk_rules_text()}

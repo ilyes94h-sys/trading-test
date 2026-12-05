@@ -77,7 +77,10 @@ class TestFlow(unittest.TestCase):
         work = self.tmp / "work"
         snap = json.loads((work / "snapshot.json").read_text())
         self.assertEqual(snap["cours"]["MSFT"]["dernier"], 100.0)
-        self.assertIn("Règles de risque", (work / "contexte.md").read_text())
+        ctx = (work / "contexte.md").read_text()
+        self.assertIn("Règles de risque", ctx)
+        self.assertIn("Aucun résumé périodique à rédiger", ctx)
+        self.assertIn("Mouvements à expliquer", ctx)
 
         (work / "intents.json").write_text(json.dumps({"orders": [
             {"symbol": "MSFT", "side": "buy", "quantity": 40, "limit_price": 100.2, "intended_amount": 4008, "thesis": "a"},

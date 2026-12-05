@@ -227,9 +227,9 @@ def cmd_prepare(_args):
     strategy = strategy_path.read_text() if strategy_path.exists() else ""
     budget = costs.compute_budget(conn, memory.paris_today())
     _write_json(W / "budget.json", budget)
-    (W / "contexte.md").write_text(memory.build_context(conn, snapshot, strategy, budget))
     due = memory.due_summaries(conn)
     _write_json(W / "resumes_a_faire.json", due)
+    (W / "contexte.md").write_text(memory.build_context(conn, snapshot, strategy, budget, due))
     _write_json(W / "wake.json", {"wake_id": wake_id, "quotes": 0})
     _write_json(W / "compteurs.json", {})
 
