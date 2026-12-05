@@ -220,11 +220,14 @@ def handle(event: dict):
             log.append({"agent": agent, "demande": int(m.group(1)), "accorde": n, "raison": m.group(2).strip()})
             _save("reserve.json", log)
             sys.exit(0)
-        kind = "bilans" if FUND_RE.match(cmd) else "reddit" if REDDIT_RE.match(cmd) else None
+        kind = "bilans" if FUND_RE.match(cmd) else "reddit" if REDDIT_RE.match(cmd) else \
+            "cours" if QUOTE_RE.match(cmd) else None
         if kind == "reddit" and agent not in ANALYSTS:
             deny("Reddit est réservé à Bull et Bear, comme indicateur d'ambiance.")
         if kind and agent in ANALYSTS + ("arbitre",):
-            limit = _load("budget.json", {}).get(kind, {}).get(agent, 0)
+            budget = _load("budget.json", {})
+            default = budget.get("verifications_arbitre", 2) if (kind, agent) == ("cours", "arbitre") else 0
+            limit = budget.get(kind, {}).get(agent, default)
             counters = _load("compteurs.json", {})
             key = f"{agent}:{kind}"
             if counters.get(key, 0) >= limit:
@@ -233,8 +236,8 @@ def handle(event: dict):
             _save("compteurs.json", counters)
             sys.exit(0)
         if agent in ANALYSTS:
-            deny("Bull et Bear n'utilisent le terminal que pour `fundamentals SYMBOLE` et `reddit SYMBOLE`.")
-        if agent == "arbitre" and not QUOTE_RE.match(cmd):
+            deny("Bull et Bear n'utilisent le terminal que pour `quote`, `fundamentals SYMBOLE` et `reddit SYMBOLE`.")
+        if agent == "arbitre":
             deny("L'Arbitre n'utilise le terminal que pour `quote` et `fundamentals`.")
         if agent == "orchestrateur" and not orchestrator_cmd_ok(cmd):
             deny("L'orchestrateur n'a droit qu'aux commandes de CLAUDE.md (trading.cli prepare/execute/finish, "

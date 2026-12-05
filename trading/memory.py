@@ -226,7 +226,9 @@ def budget_text(b: dict) -> str:
             f"- Réserve : {b.get('reserve_reveil', 0)} recherches ou lectures en plus pour Bull et Bear ensemble, "
             f"seulement après avoir épuisé ton quota et pour une question importante "
             f"(`python -m trading.cli reserve N \"raison en une ligne\"`, N de 1 à {config.RESERVE_MAX_PER_REQUEST}).\n"
-            f"- Arbitre : {b['verifications_arbitre']} vérifications de cours.{warn}")
+            f"- Cours de n'importe quel titre US (`python -m trading.cli quote SYM [SYM2 SYM3]`) : "
+            f"{b.get('cours', {}).get('bull-analyst', 0)} pour Bull, {b.get('cours', {}).get('bear-analyst', 0)} pour Bear, "
+            f"{b.get('cours', {}).get('arbitre', b['verifications_arbitre'])} pour l'Arbitre.{warn}")
 
 
 def _is_mover(c: dict) -> bool:
@@ -247,6 +249,29 @@ def moves_to_explain(snapshot: dict) -> list[str]:
         if _is_mover(c):
             out.append(f"- **{sym}**{' (détenu)' if sym in held else ''} : jour {day} %, 5 j {m5} %, 20 j {m20} %")
     return out
+
+
+def dashboard_text(tb: dict) -> str:
+    if not tb:
+        return "_Indisponible._"
+    def pct(v):
+        return "n/d" if v is None else f"{v:+.1f} %"
+    lines = []
+    rows = tb.get("secteurs_et_actifs")
+    if isinstance(rows, list):
+        lines += ["| Secteur / actif | Jour | 5 j | 20 j |", "|---|---:|---:|---:|"]
+        lines += [f"| {r['nom']} ({r['symbole']}) | {pct(r.get('var_jour_pct'))} | {pct(r.get('var_5j_pct'))} | {pct(r.get('var_20j_pct'))} |"
+                  for r in rows]
+    elif rows:
+        lines.append(f"Secteurs : {rows}")
+    for key, title in (("plus_fortes_hausses", "Plus fortes hausses du jour"), ("plus_fortes_baisses", "Plus fortes baisses du jour"),
+                       ("plus_echanges", "Plus échangés du jour")):
+        v = tb.get(key)
+        if isinstance(v, list) and v:
+            lines.append(f"- **{title}** : " + ", ".join(f"{r['symbole']} {pct(r.get('var_jour_pct'))}" for r in v))
+        elif isinstance(v, str):
+            lines.append(f"- {title} : {v}")
+    return "\n".join(lines) or "_Indisponible._"
 
 
 def due_text(due: list[dict]) -> str:
@@ -282,6 +307,10 @@ Depuis le début : {metrics_text(since) if since else 'n/d'}
 
 ## Budget IA de ce réveil (tokens comptés comme de l'argent réel)
 {budget_text(budget or {})}
+
+## Tableau de bord du marché (tout le marché US, pas seulement la watchlist)
+{dashboard_text(snapshot.get('tableau_de_bord') or {})}
+Pour le cours d'un titre repéré ici ou ailleurs : `python -m trading.cli quote SYMBOLE` (nombre d'appels dans le budget).
 
 ## Mouvements à expliquer (Bull et Bear : cherchez la cause, avec source)
 {chr(10).join(moves_to_explain(snapshot)) or "Aucun mouvement fort sur les positions et la watchlist."}
