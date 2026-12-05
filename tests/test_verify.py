@@ -76,6 +76,12 @@ class TestVerify(unittest.TestCase):
         self.assertEqual(v.status, REJECTED)
         self.assertIn("dépasserait", v.reason)
 
+    def test_broad_etf_line_cap_is_40_percent(self):
+        etf = {**buy(), "symbol": "SPY"}                              # 4 008 $ de plus
+        self.assertEqual(verify_order(etf, ctx(held_value=D("30000"))).status, OK)        # 34 %
+        self.assertEqual(verify_order(etf, ctx(held_value=D("36500"))).status, REJECTED)  # 40,5 %
+        self.assertEqual(verify_order(buy(), ctx(held_value=D("12000"))).status, REJECTED)  # action : 15 %
+
     def test_max_positions(self):
         self.assertEqual(verify_order(buy(), ctx(position_count=15)).status, REJECTED)
         self.assertEqual(verify_order(buy(), ctx(position_count=15, held_qty=D("1"), held_value=D("100"))).status, OK)

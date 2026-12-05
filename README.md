@@ -36,7 +36,7 @@ Les tokens sont comptés **comme si tu les payais au prix de l'API** : objectif 
 ### Ce que vérifie le script avant chaque ordre (`trading/verify.py`)
 - Montant noté par l'IA = quantité × prix limite (tolérance 0,5 %)
 - Prix limite à ±3 % du dernier cours
-- Achat : cash disponible (hors réserve de 5 % et ordres en attente), 15 % max par ordre et par ligne, 15 lignes max, liquidité suffisante, prix > 5 $
+- Achat : cash disponible (hors réserve de 5 % et ordres en attente), 15 % max par ordre, 15 % max par action et 40 % max par ETF large (SPY, VOO, IVV, VTI, ITOT, QQQ, VT), 15 lignes max, liquidité suffisante, prix > 5 $
 - Vente : jamais plus que ce qui est détenu (pas de vente à découvert)
 - Coupe-circuit : achats bloqués si le portefeuille perd plus de 15 % depuis son plus haut
 - Ton accord est demandé pour tout achat de plus de 5 %, et dès que les achats cumulés d'un réveil dépassent 15 %
