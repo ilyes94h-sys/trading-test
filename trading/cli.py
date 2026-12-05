@@ -171,6 +171,12 @@ KEEP_ON_RESET = ("session.json", "agents.json")  # écrits par le garde-fou pour
 
 
 def cmd_prepare(_args):
+    try:  # vérification d'accès AVANT de toucher à quoi que ce soit (base, work/)
+        alpaca.get_account()
+    except alpaca.AlpacaError as e:
+        sys.exit(f"ÉCHEC prepare : Alpaca inaccessible, rien n'a été modifié. {e}")
+    except OSError as e:
+        sys.exit(f"ÉCHEC prepare : réseau bloqué vers Alpaca ({e}). Rien n'a été modifié.")
     kept = {n: (W / n).read_text() for n in KEEP_ON_RESET if (W / n).exists()}
     if W.exists():
         shutil.rmtree(W)

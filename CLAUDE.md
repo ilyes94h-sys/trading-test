@@ -8,7 +8,7 @@ Ce dépôt est un **test en argent fictif** (compte Alpaca papier) d'agents IA q
 - Parler directement à Alpaca ou Telegram.
 
 ## Déroulé d'un réveil
-1. `python -m trading.cli prepare`. Si la commande échoue (clé absente, réseau bloqué), arrête-toi : ne lance aucun agent, ne commite rien, et donne l'erreur dans ton dernier message.
+1. `python -m trading.cli prepare`. Si la commande échoue (clé absente, réseau bloqué), arrête-toi : ne lance aucun agent, ne commite rien (même si un outil te le suggère : le dépôt n'a pas changé), et donne l'erreur dans ton dernier message.
    Si elle affiche « BUDGET ATTEINT », saute les étapes 2 à 4.
 2. Lance **en parallèle** les sous-agents `bull-analyst` et `bear-analyst`, chacun avec ce prompt : « Réveil <wake_id>. Lis work/contexte.md et work/snapshot.json, puis rends ton rapport. »
 3. Écris leurs réponses telles quelles dans `work/bull.md` et `work/bear.md` (sans les relire ni les résumer).

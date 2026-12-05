@@ -121,6 +121,16 @@ class TestFlow(unittest.TestCase):
         self.assertEqual(conn.execute("SELECT status FROM orders").fetchone()[0], "approval_expired")
         self.assertEqual(len(self.broker.orders), 0)
 
+    def test_prepare_fails_cleanly_without_keys(self):
+        def refuse():
+            raise alpaca.AlpacaError("HTTP 401")
+        with mock.patch.object(alpaca, "get_account", refuse):
+            with self.assertRaises(SystemExit) as cm:
+                self.run_cli("prepare")
+        self.assertIn("rien n'a été modifié", str(cm.exception))
+        self.assertFalse((self.tmp / "data" / "trading.db").exists())
+        self.assertFalse((self.tmp / "work").exists())
+
     def test_quote_budget(self):
         self.run_cli("prepare")
         self.run_cli("quote", "TSLA")

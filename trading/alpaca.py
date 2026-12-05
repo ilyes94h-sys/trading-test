@@ -23,7 +23,8 @@ class AlpacaError(RuntimeError):
 
 def _headers() -> dict:
     h = {"Accept": "application/json", "Content-Type": "application/json"}
-    key, secret = os.environ.get("APCA_API_KEY_ID"), os.environ.get("APCA_API_SECRET_KEY")
+    # tolère les espaces et guillemets collés par erreur dans les variables d'environnement
+    key, secret = ((os.environ.get(n) or "").strip().strip('"\'').strip() for n in ("APCA_API_KEY_ID", "APCA_API_SECRET_KEY"))
     if key and secret:
         h["APCA-API-KEY-ID"] = key
         h["APCA-API-SECRET-KEY"] = secret
@@ -41,7 +42,12 @@ def _request(method: str, url: str, params: dict | None = None, body: dict | Non
         with urllib.request.urlopen(req, timeout=30) as resp:
             raw = resp.read()
     except urllib.error.HTTPError as e:
-        raise AlpacaError(f"{method} {url} -> HTTP {e.code}: {e.read()[:300]!r}") from e
+        hint = ""
+        if e.code in (401, 403) and "paper-api" in url:
+            hint = (" | Clés refusées : vérifie APCA_API_KEY_ID et APCA_API_SECRET_KEY dans l'environnement cloud. "
+                    "Elles doivent venir du compte Paper (pas du compte réel), sans espace ni guillemet."
+                    + ("" if os.environ.get("APCA_API_KEY_ID") else " La variable APCA_API_KEY_ID est absente de cette session."))
+        raise AlpacaError(f"{method} {url} -> HTTP {e.code}: {e.read()[:300]!r}{hint}") from e
     return json.loads(raw) if raw else None
 
 
