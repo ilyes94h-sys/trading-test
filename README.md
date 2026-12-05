@@ -16,7 +16,7 @@ Les tokens sont comptés **comme si tu les payais au prix de l'API** : objectif 
              + prépare la mémoire et calcule le budget IA du réveil
         │
         ▼
-2. Bull ─┐   deux sous-agents isolés sur Haiku 5.5 débattent, avec un compteur
+2. Bull ─┐   deux sous-agents isolés sur Sonnet 5.5 débattent, avec un compteur
    Bear ─┘   de recherches web fixé par le budget (2 à 10 chacun), 300 mots max
         │
         ▼
@@ -49,10 +49,12 @@ Toutes ces valeurs sont dans `trading/config.py`. **Toi seul les modifies**, les
 | Agent | Modèle | Prix API ($ par million de tokens, entrée / sortie) | Coût estimé par réveil |
 |---|---|---|---|
 | Orchestrateur | Haiku 5.5 | 0,10 / 0,50 | ~0,02 € |
-| Bull, Bear | Haiku 5.5 | 0,10 / 0,50 + 0,01 $ par recherche | ~0,01 € + recherches |
+| Bull, Bear | Sonnet 5.5 | 2 / 10 + 0,01 $ par recherche | ~0,05 € + ~0,02 € par recherche |
 | Arbitre | Fable 5.2 | 8 / 40 | ~0,35 € |
 
-Au début de chaque réveil, `prepare` calcule l'enveloppe : (15 € − déjà dépensé) ÷ réveils restants du mois. Il en retire le coût habituel de l'Arbitre (mesuré sur les 10 derniers réveils) et transforme le reste en recherches pour Bull et Bear :
+Sur un mois complet (environ 22 réveils), l'objectif de 15 € laisse environ 4 recherches et 2 lectures de page par analyste et par réveil, soit environ 0,65 € par réveil.
+
+Au début de chaque réveil, `prepare` calcule l'enveloppe : (15 € − déjà dépensé) ÷ réveils restants du mois. Il en retire le coût habituel de l'Arbitre et de l'orchestrateur (mesuré sur les 10 derniers réveils) et la base de chaque analyste et transforme le reste en recherches pour Bull et Bear :
 - **large / normal** : 2 à 10 recherches et jusqu'à 5 lectures de page par analyste ;
 - **économie** (le mois chauffe, au-dessus de l'objectif) : 2 recherches, aucune lecture ;
 - **arrêt** : si le prochain réveil risquait de faire dépasser 20 €, plus aucun agent ne tourne jusqu'au mois suivant (les ordres en attente sont quand même suivis).

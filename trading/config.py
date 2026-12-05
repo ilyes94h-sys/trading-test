@@ -42,8 +42,8 @@ MONTHLY_AI_TARGET_EUR = Decimal("15")   # objectif : les budgets de recherche vi
 MONTHLY_AI_BUDGET_EUR = Decimal("20")   # plafond dur : une fois atteint, plus aucun agent ce mois-ci
 USD_PER_EUR = Decimal("1.16")        # taux approximatif, à ajuster de temps en temps
 WAKES_PER_DAY = 1                    # 1 réveil à 21h13 (Paris), bourse US ouverte
-MODELS = {"orchestrateur": "claude-haiku-5-5", "bull-analyst": "claude-haiku-5-5",
-          "bear-analyst": "claude-haiku-5-5", "arbitre": "claude-fable-5-2"}
+MODELS = {"orchestrateur": "claude-haiku-5-5", "bull-analyst": "claude-sonnet-5-5",
+          "bear-analyst": "claude-sonnet-5-5", "arbitre": "claude-fable-5-2"}
 # Prix publics API en $ par million de tokens : entrée, sortie, lecture cache,
 # écriture cache 5 min (1,25x l'entrée), écriture cache 1 h (2x l'entrée). Vérifiés le 05/12/2026.
 PRICES_USD_PER_MTOK = {
@@ -57,10 +57,11 @@ WEB_SEARCH_USD = Decimal("0.01")             # 10 $ les 1 000 recherches
 
 # --- Budgets adaptatifs (compteurs, appliqués par scripts/budget_hook.py) -------
 # À chaque réveil : (objectif du mois - déjà dépensé) / réveils restants = enveloppe du réveil.
-# L'Arbitre et l'orchestrateur coûtent à peu près pareil à chaque fois (estimé sur les
-# 10 derniers réveils) ; ce qui reste est réparti en recherches pour Bull et Bear.
-DEFAULT_FIXED_COST_USD = Decimal("0.40")     # Arbitre (Fable) + orchestrateur, avant historique
-DEFAULT_COST_PER_SEARCH_USD = Decimal("0.015")  # frais de recherche + tokens lus, avant historique
+# Coût fixe = Arbitre + orchestrateur (médiane des 10 derniers réveils) + la base de chaque
+# analyste (lire le contexte, écrire le rapport). Ce qui reste devient des recherches.
+DEFAULT_FIXED_COST_USD = Decimal("0.40")        # Arbitre (Fable 5.2) + orchestrateur, avant historique
+ANALYST_BASE_COST_USD = Decimal("0.06")         # un analyste Sonnet 5.5 sans aucune recherche
+DEFAULT_COST_PER_SEARCH_USD = Decimal("0.025")  # 0,01 $ de frais + les tokens des résultats, avant historique
 SEARCHES_MIN, SEARCHES_MAX = 2, 10           # par analyste et par réveil
 FETCHES_MAX = 5
 ARBITRE_QUOTE_BUDGET = 2                     # `python -m trading.cli quote` par réveil

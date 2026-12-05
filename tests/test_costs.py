@@ -44,7 +44,7 @@ class TestCosts(unittest.TestCase):
         sub = self.tmp / "sess" / "subagents"
         sub.mkdir(parents=True)
         (sub / "agent-a.jsonl").write_text(line("claude-fable-5-2", "x", i=5000, w=10000, r=50000, o=3000))
-        (sub / "agent-b.jsonl").write_text(line("claude-haiku-5-5", "y", i=8000, o=900))
+        (sub / "agent-b.jsonl").write_text(line("claude-sonnet-5-5", "y", i=8000, o=900))
         (sub / "agent-b.meta.json").write_text('{"agentType": "bull-analyst"}')
         work = self.tmp / "work"
         work.mkdir()
@@ -55,6 +55,7 @@ class TestCosts(unittest.TestCase):
         self.assertEqual(c["orchestrateur"]["input"], 1000)
         self.assertEqual(c["arbitre"]["cost_usd"], D("0.27"))  # 0.04 + 0.10 + 0.01 + 0.12
         self.assertEqual(c["bull-analyst"]["web_searches"], 3)
+        self.assertEqual(c["bull-analyst"]["cost_usd"], D("0.055"))  # 0.016 + 0.009 + 3 x 0.01
         self.assertEqual(c["bear-analyst"]["cost_usd"], D("0.02"))   # recherches seules
 
     def test_adaptive_budget(self):
@@ -63,6 +64,7 @@ class TestCosts(unittest.TestCase):
         b = costs.compute_budget(conn, today)
         self.assertEqual(b["reveils_restants"], 19 * config.WAKES_PER_DAY)
         self.assertIn(b["mode"], ("normal", "large"))
+        self.assertGreaterEqual(b["recherches_par_analyste"], 5)  # 15 € sur 19 réveils : marge confortable
         self.assertTrue(config.SEARCHES_MIN <= b["recherches_par_analyste"] <= config.SEARCHES_MAX)
 
         def spend(eur):
@@ -75,6 +77,13 @@ class TestCosts(unittest.TestCase):
         self.assertEqual(tight["lectures_par_analyste"], 0)
         spend(5.6)  # 19,60 € : un réveil de plus risquerait de dépasser 20 €
         self.assertEqual(costs.compute_budget(conn, today)["mode"], "arrêt")
+        # le coût mesuré par recherche se recale sur l'historique
+        conn3 = db.connect(":memory:")
+        for k in range(3):
+            conn3.execute("INSERT INTO api_costs(wake_id, agent, web_searches, cost_usd) VALUES (?, 'bull-analyst', 4, ?)",
+                          (f"2026-12-0{k + 1}T20:13Z", str(config.ANALYST_BASE_COST_USD + D("0.2"))))  # 0,05 $ par recherche
+        self.assertEqual(costs.compute_budget(conn3, today)["cout_par_recherche_estime_eur"],
+                         float(costs.eur(D("0.05"))))
         # fin de mois avec de la marge : plus de recherches
         self.assertEqual(costs.compute_budget(db.connect(":memory:"), date(2026, 12, 31))["mode"], "large")
 

@@ -165,12 +165,14 @@ def compute_budget(conn, today: date) -> dict:
 
     fixed = _recent(conn, "SELECT SUM(CAST(cost_usd AS REAL)) FROM api_costs WHERE agent NOT IN "
                           "('bull-analyst','bear-analyst') GROUP BY wake_id ORDER BY wake_id DESC LIMIT 10")
-    fixed_est = Decimal(str(sorted(fixed)[len(fixed) // 2])) if len(fixed) >= 3 else config.DEFAULT_FIXED_COST_USD
-    per_search = _recent(conn, "SELECT SUM(CAST(cost_usd AS REAL)) / SUM(web_searches) FROM api_costs "
+    base = config.ANALYST_BASE_COST_USD
+    fixed_est = (Decimal(str(sorted(fixed)[len(fixed) // 2])) if len(fixed) >= 3 else config.DEFAULT_FIXED_COST_USD) \
+        + 2 * base
+    per_search = _recent(conn, "SELECT SUM(CAST(cost_usd AS REAL) - %s) / SUM(web_searches) FROM api_costs "
                                "WHERE agent IN ('bull-analyst','bear-analyst') AND web_searches > 0 "
-                               "GROUP BY wake_id ORDER BY wake_id DESC LIMIT 10")
-    per_search_est = Decimal(str(sum(per_search) / len(per_search))) if len(per_search) >= 3 \
-        else config.DEFAULT_COST_PER_SEARCH_USD
+                               "GROUP BY wake_id ORDER BY wake_id DESC LIMIT 10" % float(base))
+    per_search_est = max(Decimal(str(sum(per_search) / len(per_search))), config.WEB_SEARCH_USD) \
+        if len(per_search) >= 3 else config.DEFAULT_COST_PER_SEARCH_USD
 
     for_analysts = allowance - fixed_est
     raw = (for_analysts / 2 / per_search_est).to_integral_value(ROUND_FLOOR) if for_analysts > 0 else Decimal(0)
