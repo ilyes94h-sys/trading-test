@@ -135,6 +135,15 @@ def get_daily_bars(symbols: list[str], days: int = 30) -> dict:
             return {s: b[-days:] for s, b in out.items()}
 
 
+def get_movers(top: int = 50) -> dict:
+    """Plus fortes hausses et baisses du jour sur tout le marché US (screener Alpaca)."""
+    return data("/v1beta1/screener/stocks/movers", params={"top": top}) or {}
+
+
+def get_most_actives(top: int = 50) -> dict:
+    return data("/v1beta1/screener/stocks/most-actives", params={"by": "volume", "top": top}) or {}
+
+
 def last_price(snap: dict) -> Decimal | None:
     """Dernier prix connu : dernier échange, sinon clôture du jour, sinon de la veille."""
     for path in (("latestTrade", "p"), ("dailyBar", "c"), ("prevDailyBar", "c")):

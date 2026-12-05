@@ -1,7 +1,7 @@
 """Point d'entrée des scripts : python -m trading.cli <commande>
 
   prepare   photo figée du compte et du marché, accords en attente, contexte mémoire
-  quote     cours d'1 à 3 symboles hors watchlist (budget de l'Arbitre : 2 appels)
+  quote     cours d'1 à 3 titres US quelconques (nombre d'appels par agent dans le budget)
   execute   vérifie puis exécute work/intents.json sur Alpaca papier
   finish    enregistre la décision, les résumés, archive le réveil et régénère le carnet
   releve    note les réponses Telegram (toutes les heures, par GitHub)
@@ -73,6 +73,37 @@ def market_info(symbols: list[str]) -> dict:
             "plus_bas_20j": float(min(D(x["l"]) for x in b[-20:])) if b else None,
             "volume_moyen_iex_20j": int(sum(vols) / len(vols)) if vols else None,
         }
+    return out
+
+
+def market_dashboard() -> dict:
+    """Vue d'ensemble : secteurs, petites capitalisations, obligations, or, et ce qui bouge sur tout le marché."""
+    out: dict = {}
+    try:
+        info = market_info(list(config.MARKET_DASHBOARD))
+        out["secteurs_et_actifs"] = [
+            {"symbole": s, "nom": n, **{k: info.get(s, {}).get(k) for k in ("dernier", "var_jour_pct", "var_5j_pct", "var_20j_pct")}}
+            for s, n in config.MARKET_DASHBOARD.items()]
+    except Exception as e:
+        out["secteurs_et_actifs"] = f"indisponible ({str(e)[:100]})"
+
+    def keep(rows, key="price"):  # pas de titres à moins de 5 $ (trop spéculatifs), symboles valides seulement
+        return [r for r in rows if SYMBOL_RE.match(str(r.get("symbol", ""))) and (key is None or (r.get(key) or 0) >= float(config.MIN_PRICE))]
+    try:
+        mv = alpaca.get_movers()
+        for name, k in (("plus_fortes_hausses", "gainers"), ("plus_fortes_baisses", "losers")):
+            out[name] = [{"symbole": r["symbol"], "var_jour_pct": round(r.get("percent_change") or 0, 2), "dernier": r.get("price")}
+                         for r in keep(mv.get(k) or [])][: config.MOVERS_TOP]
+    except Exception as e:
+        out["plus_fortes_hausses"] = f"indisponible ({str(e)[:100]})"
+    try:
+        act = keep(alpaca.get_most_actives().get("most_actives") or [], key=None)[: config.MOVERS_TOP * 2]
+        prices = market_info([r["symbol"] for r in act]) if act else {}
+        out["plus_echanges"] = [{"symbole": r["symbol"], "var_jour_pct": prices.get(r["symbol"], {}).get("var_jour_pct"),
+                                 "dernier": prices.get(r["symbol"], {}).get("dernier")}
+                                for r in act if (prices.get(r["symbol"], {}).get("dernier") or 0) >= float(config.MIN_PRICE)][: config.MOVERS_TOP]
+    except Exception as e:
+        out["plus_echanges"] = f"indisponible ({str(e)[:100]})"
     return out
 
 
@@ -283,6 +314,7 @@ def cmd_prepare(_args):
         "macro": data_sources.macro(),
         "resultats_14_jours": data_sources.earnings_calendar(sorted(set(held) | set(watch))),
     }
+    snapshot["tableau_de_bord"] = market_dashboard()
     _write_json(W / "snapshot.json", snapshot)
     strategy_path = config.MEMORY_DIR / "strategie.md"
     strategy = strategy_path.read_text() if strategy_path.exists() else ""
@@ -333,20 +365,17 @@ def cmd_reddit(args):
 
 
 def cmd_quote(args):
-    w = _wake()
-    limit = (_read_json(W / "budget.json", {}) or {}).get("verifications_arbitre", config.ARBITRE_QUOTE_BUDGET)
-    if w["quotes"] >= limit:
-        sys.exit(f"Budget épuisé : {limit} vérifications de cours pour ce réveil.")
-    symbols = [s.upper() for s in args.symbols][:3]
-    w["quotes"] += 1
-    _write_json(W / "wake.json", w)
+    """Cours de 1 à 3 titres US quelconques. Le nombre d'appels par agent est compté par le garde-fou."""
+    _wake()
+    symbols = [s.upper() for s in args.symbols if SYMBOL_RE.match(s.upper())][:3]
+    if not symbols:
+        sys.exit("Symbole invalide.")
     info = market_info(symbols)
     for s in symbols:
         a = alpaca.get_asset(s) or {}
         info[s]["negociable"] = bool(a.get("tradable")) and a.get("status") == "active"
         info[s]["nom"] = a.get("name")
     print(json.dumps(info, indent=2, ensure_ascii=False))
-    print(f"(vérification {w['quotes']}/{limit})")
 
 
 def cmd_execute(_args):
