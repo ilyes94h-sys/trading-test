@@ -467,8 +467,9 @@ def cmd_execute(_args):
             levels, msg = protections.validate(item, D(info.get(sym, {}).get("dernier")) or None)
             if levels:
                 protections.save_levels(conn, levels, wake_id, str(item.get("raison", "")))
-                msg = (f"{sym} : niveaux enregistrés (stop {levels['stop_loss'] or 'aucun'}, "
-                       f"take profit {levels['take_profit'] or 'aucun'})")
+                row = conn.execute("SELECT stop_loss, take_profit FROM protections WHERE symbol=?", (sym,)).fetchone()
+                msg = (f"{sym} : niveaux enregistrés (stop {row['stop_loss'] or 'aucun'}, "
+                       f"take profit {row['take_profit'] or 'aucun'})")
         prot_results.append(msg)
         print("Protection", msg)
     for line in protections.sync(conn, wake_id):

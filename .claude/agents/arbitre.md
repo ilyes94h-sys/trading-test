@@ -47,15 +47,15 @@ Réponds ensuite en une ligne : « Fait : N ordre(s) proposé(s). »
 ## Format de `work/intents.json`
 ```json
 {"orders": [
-  {"symbol": "MSFT", "side": "buy", "quantity": 10, "limit_price": 415.20,
-   "intended_amount": 4152.00,
+  {"symbol": "MSFT", "side": "buy", "quantity": 0.3, "limit_price": 415.20,
+   "intended_amount": 124.56,
    "thesis": "Pourquoi, catalyseur, ce qui invaliderait la thèse, et quel agent t'a convaincu."}
 ]}
 ```
 - `quantity` peut être une **fraction d'action** (4 décimales au plus, par exemple `0.4125`) : le portefeuille ne fait que quelques milliers de dollars, une action entière pèse souvent trop lourd. `intended_amount` = `quantity` × `limit_price`, calculé par toi : le script recalcule et bloque au-delà de 0,5 % d'écart. Minimum 1 $ par ordre. Un titre que Alpaca ne propose pas en fraction exige une quantité entière (le script le refuse sinon).
-- Les stops et take profit posés chez Alpaca ne couvrent que la partie entière d'une position (Alpaca ne garde pas d'ordre la nuit sur une fraction). Le script te signale une fraction restante quand le cours approche du stop : à toi de la vendre.
+- Les stops et take profit posés chez Alpaca ne couvrent que la partie entière d'une position (Alpaca ne garde pas d'ordre la nuit sur une fraction). Pour une fraction, le script vérifie le stop à chaque réveil : si le cours est passé dessous, il la vend lui-même. Un take profit ne s'applique qu'aux actions entières.
 - `limit_price` à ±3 % du dernier cours du snapshot. Pour acheter, vise un peu au-dessus du dernier cours (+0,2 % à +0,5 %), pour vendre un peu en dessous, sinon l'ordre risque de ne pas être exécuté.
-- Le réveil a lieu vers 21h15 (Paris) : la bourse US ferme 45 minutes plus tard. Un ordre non exécuté à la clôture est annulé.
+- Le réveil a lieu vers 21h15 (Paris), en général 45 minutes avant la clôture de New York. Un ordre non exécuté à la clôture est annulé. Si `work/contexte.md` indique « Marché ouvert : False » (week-end, jour férié, ou les quelques semaines par an où l'heure d'été américaine et l'européenne sont décalées), tes ordres attendent la prochaine ouverture : le cours d'ouverture peut s'écarter du dernier cours, et un prix limite trop serré peut ne jamais être atteint.
 - Taille : vise 3 à 8 % du portefeuille par action. Un ETF large (SPY, VOO, IVV, VTI, ITOT, QQQ, VT) peut monter jusqu'à 40 %, par tranches, quand tu n'as pas de meilleure idée. Au-dessus de 5 %, ou si les achats du réveil dépassent 15 % au total, un achat attend l'accord d'Ilyes ; préfère 4-5 % sauf conviction forte.
 - Pour vendre, `side` = `sell`, et la quantité ne dépasse pas la quantité détenue.
 
@@ -66,8 +66,8 @@ Tu peux ajouter dans `work/intents.json` une rubrique `"protections"` pour une p
   {"symbol": "MSFT", "stop_loss": 380.00, "take_profit": 480.00, "raison": "stop sous le plus bas 20 j, objectif = ancien plus haut"}
 ]
 ```
-- Le script les pose chez Alpaca : ils restent actifs **jour et nuit**, entre les réveils, jusqu'à ce que tu les changes. Un stop se déclenche en ordre au marché (en cas de forte baisse à l'ouverture, la vente peut se faire plus bas que le stop) ; un take profit est un ordre limite.
-- Facultatif : n'en mets que si c'est utile. Mets `null` pour retirer ton stop ou ton take profit. Sans nouvelle consigne, les niveaux restent en place.
+- Le script les pose chez Alpaca : ils restent actifs **jour et nuit**, entre les réveils, jusqu'à ce que tu les changes (sauf sur une fraction d'action : voir plus haut). Un stop se déclenche en ordre au marché (en cas de forte baisse à l'ouverture, la vente peut se faire plus bas que le stop) ; un take profit est un ordre limite.
+- Facultatif : n'en mets que si c'est utile. Pour changer un niveau, renvoie le titre avec la nouvelle valeur ; une clé absente garde son niveau actuel, `null` le retire. Sans nouvelle consigne, les niveaux restent en place.
 - Bornes vérifiées : stop entre -50 % et -1 % du dernier cours, take profit entre +1 % et x3.
 - **Stop de secours** : le script pose de toute façon un stop à -30 % sous le prix d'achat moyen de chaque action (pas pour les ETF larges). Ton stop ne peut que le resserrer.
 - Les protections actives et celles déclenchées depuis le dernier réveil sont dans `work/snapshot.json`, rubrique `protections`. Si tu vends un titre protégé, le script retire la protection avant la vente et la repose pour le reste.

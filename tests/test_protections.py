@@ -22,7 +22,7 @@ class Broker:
         for o in self.orders.values():
             if o["status"] == "new":
                 held[o["symbol"]] = held.get(o["symbol"], 0) + int(o["qty"])
-        return [{**p, "qty_available": str(int(p["qty"]) - held.get(s, 0))} for s, p in self.positions.items()]
+        return [{**p, "qty_available": str(Decimal(p["qty"]) - held.get(s, 0))} for s, p in self.positions.items()]
 
     def get_open_orders(self):
         return [o for o in self.orders.values() if o["status"] == "new"]
@@ -43,6 +43,12 @@ class Broker:
     def get_order(self, oid, nested=False):
         return self.orders[oid]
 
+    def submit_limit_order(self, symbol, side, qty, limit_price, coid):
+        self.n += 1
+        o = {"id": f"s{self.n}", "symbol": symbol, "side": side, "qty": str(qty), "limit": limit_price, "status": "sold"}
+        self.orders[o["id"]] = o
+        return o
+
 
 class TestProtections(unittest.TestCase):
     def setUp(self):
@@ -52,10 +58,16 @@ class TestProtections(unittest.TestCase):
                   mock.patch.object(alpaca, "submit_protection", b.submit_protection),
                   mock.patch.object(alpaca, "cancel_order", b.cancel_order),
                   mock.patch.object(alpaca, "get_order", b.get_order),
+                  mock.patch.object(alpaca, "submit_limit_order", b.submit_limit_order),
+                  mock.patch.object(alpaca, "get_clock", lambda: {"is_open": self.market_open}),
                   mock.patch.dict(os.environ, {"RISK_FILES_SHA256": integrity.current_hash()})):
             p.start()
             self.addCleanup(p.stop)
         self.conn = db.connect(":memory:")
+        self.market_open = False
+
+    def sold(self):
+        return [o for o in self.b.orders.values() if o["status"] == "sold"]
 
     def active(self):
         return {o["symbol"]: o for o in self.b.get_open_orders()}
@@ -109,7 +121,45 @@ class TestProtections(unittest.TestCase):
         self.b.pos("NVDA", 10, 200, 130)                       # déjà -35 % : un stop partirait au marché
         log = protections.sync(self.conn, "w")
         self.assertNotIn("NVDA", self.active())
-        self.assertIn("déjà sous le stop", log[0])
+        self.assertIn("marché fermé", log[0])                  # marché fermé : vendu au prochain réveil
+        self.assertEqual(self.sold(), [])
+        self.market_open = True                                # réveil suivant, marché ouvert : le script vend
+        log = protections.sync(self.conn, "w2")
+        self.assertEqual([(o["symbol"], o["qty"], o["limit"]) for o in self.sold()], [("NVDA", "10", Decimal("128.70"))])
+        self.assertIn("Stop franchi : NVDA 10", " ".join(log))
+        row = self.conn.execute("SELECT side, status, client_order_id FROM orders").fetchone()
+        self.assertEqual((row[0], row[1]), ("sell", "submitted"))
+        self.assertTrue(row[2].startswith("tt-stop-NVDA-"))
+
+    def test_fraction_below_stop_sold_by_script(self):
+        self.market_open = True
+        self.b.positions["MSFT"] = {"symbol": "MSFT", "qty": "0.3", "qty_available": "0.3",
+                                    "avg_entry_price": "480", "current_price": "430"}
+        lv, _ = protections.validate({"symbol": "MSFT", "stop_loss": 440}, Decimal(470))
+        protections.save_levels(self.conn, lv, "w", "r")
+        log = protections.sync(self.conn, "w")
+        self.assertEqual([(o["symbol"], o["qty"]) for o in self.sold()], [("MSFT", "0.3")])
+        self.assertEqual(self.active(), {})                      # aucune protection GTC sur une fraction
+        self.assertIn("Stop franchi", log[0])
+
+    def test_missing_key_keeps_current_level(self):
+        for item in ({"symbol": "MSFT", "stop_loss": 380, "take_profit": 480}, {"symbol": "MSFT", "stop_loss": 390}):
+            lv, _ = protections.validate(item, Decimal(410))
+            protections.save_levels(self.conn, lv, "w", "r")
+        row = self.conn.execute("SELECT stop_loss, take_profit FROM protections").fetchone()
+        self.assertEqual(tuple(row), ("390.00", "480.00"))         # take profit absent : gardé
+        lv, _ = protections.validate({"symbol": "MSFT", "take_profit": None}, Decimal(410))
+        protections.save_levels(self.conn, lv, "w", "r")
+        row = self.conn.execute("SELECT stop_loss, take_profit FROM protections").fetchone()
+        self.assertEqual(tuple(row), ("390.00", None))             # null : retiré
+
+    def test_levels_kept_while_buy_awaits_approval(self):
+        lv, _ = protections.validate({"symbol": "AAPL", "stop_loss": 210}, Decimal(230))
+        protections.save_levels(self.conn, lv, "w", "r")
+        self.conn.execute("INSERT INTO orders(wake_id, created_at, updated_at, symbol, side, qty, limit_price, status) "
+                          "VALUES ('w','x','x','AAPL','buy','1.5','231','pending_approval')")
+        protections.sync(self.conn, "w")
+        self.assertIsNotNone(self.conn.execute("SELECT 1 FROM protections WHERE symbol='AAPL'").fetchone())
 
     def test_alarm_touches_nothing(self):
         self.b.pos("MSFT", 10, 400, 410)
