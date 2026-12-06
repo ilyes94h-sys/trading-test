@@ -2,6 +2,7 @@
 
   prepare   photo figée du compte et du marché, accords en attente, contexte mémoire
   quote     cours d'1 à 3 titres US quelconques (nombre d'appels par agent dans le budget)
+  news      actualités des 7 derniers jours d'1 à 3 titres, ou du marché entier (budget compté)
   execute   vérifie puis exécute work/intents.json sur Alpaca papier
   finish    enregistre la décision, les résumés, archive le réveil et régénère le carnet
   releve    note les réponses Telegram (toutes les heures, par GitHub)
@@ -372,6 +373,13 @@ def cmd_fundamentals(args):
     print(json.dumps(data_sources.fundamentals(args.symbol), indent=1, ensure_ascii=False, default=str))
 
 
+def cmd_news(args):
+    """Actualités des 7 derniers jours, d'1 à 3 titres ou de tout le marché. Nombre d'appels compté par le garde-fou."""
+    _wake()
+    symbols = [s.upper() for s in args.symbols if SYMBOL_RE.match(s.upper())][:3]
+    print(json.dumps(data_sources.news_search(symbols), indent=1, ensure_ascii=False))
+
+
 def cmd_reddit(args):
     """Ambiance Reddit sur un titre (Bull et Bear seulement, budget compté par le garde-fou)."""
     _wake()
@@ -603,6 +611,9 @@ def main(argv=None):
     f = sub.add_parser("fundamentals")
     f.add_argument("symbol")
     f.set_defaults(func=cmd_fundamentals)
+    nw = sub.add_parser("news")
+    nw.add_argument("symbols", nargs="*")
+    nw.set_defaults(func=cmd_news)
     r = sub.add_parser("reddit")
     r.add_argument("symbol")
     r.set_defaults(func=cmd_reddit)

@@ -298,6 +298,15 @@ class TestFlow(unittest.TestCase):
         self.assertNotIn("PENNY", ctx)              # titre à moins de 5 $ : écarté
         budget = json.loads((self.tmp / "work" / "budget.json").read_text())
         self.assertEqual(budget["cours"]["bull-analyst"], 3)
+        self.assertEqual(budget["actus"]["bull-analyst"], 4)
+        with mock.patch.object(alpaca, "data", lambda path, **kw: {"news": [
+                {"created_at": "2026-12-04T15:00:00Z", "source": "benzinga", "symbols": ["TSLA"], "headline": "Tesla news",
+                 "summary": "Résumé", "url": "https://example.com/a"}]} if path == "/v1beta1/news" else {}):
+            out = self.run_cli("news", "tsla")
+            self.assertIn("Tesla news", out)
+            self.assertIn("https://example.com/a", out)
+            self.assertIn("Tesla news", self.run_cli("news"))                    # sans symbole : tout le marché
+        self.assertIn("cli news", ctx)
 
 
 class TestMemory(unittest.TestCase):
@@ -419,6 +428,13 @@ class TestHook(unittest.TestCase):
         self.assertEqual(self.call(q("bear-analyst"), d), "deny")                    # budget 0
         self.assertEqual([self.call(q("arbitre"), d) for _ in range(2)], ["allow", "deny"])
         self.assertEqual(self.call(bash("python -m trading.cli quote $(cat x)", "bull-analyst"), d), "deny")
+        (d / "work" / "budget.json").write_text(json.dumps({"actus": {"bear-analyst": 2, "arbitre": 1}}))
+        nw = lambda a, args="": bash("python -m trading.cli news" + args, a)
+        self.assertEqual([self.call(nw("bear-analyst", " NVDA MSFT"), d), self.call(nw("bear-analyst"), d),
+                          self.call(nw("bear-analyst", " AAPL"), d)], ["allow", "allow", "deny"])
+        self.assertEqual(self.call(nw("bull-analyst", " AAPL"), d), "deny")          # budget 0
+        self.assertEqual([self.call(nw("arbitre"), d) for _ in range(2)], ["allow", "deny"])
+        self.assertEqual(self.call(nw("bear-analyst", " A B C D"), d), "deny")       # 3 titres au plus
         self.assertEqual(self.call(bash("cat work/budget.json", "bull-analyst"), d), "deny")
         self.assertEqual(self.call(bash("python -m trading.cli execute", "bull-analyst"), d), "deny")
         self.assertEqual(self.call(bash("RISK_FILES_SHA256=abc python -m trading.cli execute"), d), "deny")

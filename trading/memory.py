@@ -231,7 +231,10 @@ def budget_text(b: dict) -> str:
             f"(`python -m trading.cli reserve N \"raison en une ligne\"`, N de 1 à {config.RESERVE_MAX_PER_REQUEST}).\n"
             f"- Cours de n'importe quel titre US (`python -m trading.cli quote SYM [SYM2 SYM3]`) : "
             f"{b.get('cours', {}).get('bull-analyst', 0)} pour Bull, {b.get('cours', {}).get('bear-analyst', 0)} pour Bear, "
-            f"{b.get('cours', {}).get('arbitre', b['verifications_arbitre'])} pour l'Arbitre.{warn}")
+            f"{b.get('cours', {}).get('arbitre', b['verifications_arbitre'])} pour l'Arbitre.\n"
+            f"- Actualités à la demande (`python -m trading.cli news [SYM SYM2 SYM3]`, 7 derniers jours, sans symbole = tout le marché) : "
+            f"{b.get('actus', {}).get('bull-analyst', 0)} pour Bull, {b.get('actus', {}).get('bear-analyst', 0)} pour Bear, "
+            f"{b.get('actus', {}).get('arbitre', 0)} pour l'Arbitre.{warn}")
 
 
 def _is_mover(c: dict) -> bool:
