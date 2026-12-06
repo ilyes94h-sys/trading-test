@@ -34,6 +34,7 @@ class MarketContext:
     orders_already_this_wake: int = 0
     wake_buys_value: Decimal = Decimal("0")  # achats déjà envoyés pendant ce réveil
     skip_approval: bool = False        # True quand tu as déjà approuvé l'ordre
+    fractionable: bool = False         # Alpaca accepte les fractions d'action pour ce titre
 
 
 @dataclass
@@ -79,8 +80,13 @@ def verify_order(intent: dict, ctx: MarketContext) -> Verdict:
         intended = _dec(intent.get("intended_amount"), "intended_amount")
     except ValueError as e:
         return reject(str(e))
-    if qty <= 0 or qty != qty.to_integral_value():
-        return reject(f"Quantité invalide : {qty} (entier strictement positif attendu)")
+    if qty <= 0:
+        return reject(f"Quantité invalide : {qty} (strictement positive attendue)")
+    if qty != qty.to_integral_value():  # fraction d'action : titre fractionnable, 4 décimales au plus
+        if -qty.normalize().as_tuple().exponent > config.MAX_QTY_DECIMALS:
+            return reject(f"Quantité {qty} : {config.MAX_QTY_DECIMALS} décimales au plus")
+        if not ctx.fractionable:
+            return reject(f"{symbol} ne s'achète pas en fraction chez Alpaca : quantité entière attendue")
     if limit_price <= 0 or intended <= 0:
         return reject("Prix limite et montant noté doivent être strictement positifs")
     if not str(intent.get("thesis", "")).strip():
@@ -96,6 +102,8 @@ def verify_order(intent: dict, ctx: MarketContext) -> Verdict:
 
     # 1. Recalcul indépendant du montant
     order_value = qty * limit_price
+    if order_value < config.MIN_ORDER_VALUE:
+        return reject(f"Ordre de {order_value:.2f} $ : minimum {config.MIN_ORDER_VALUE} $", order_value)
     if abs(order_value - intended) / intended > config.TOLERANCE_PCT:
         return reject(f"Écart entre montant noté ({intended}) et quantité x prix limite ({order_value})", order_value)
     checks.append("montant")

@@ -123,7 +123,7 @@ def _account_state() -> dict:
 
 
 def _context_for(symbol: str, side: str, state: dict, info: dict, conn, n_orders: int,
-                 tradable: bool = True, skip_approval=False, wake_buys=Decimal(0)) -> MarketContext:
+                 tradable: bool = True, skip_approval=False, wake_buys=Decimal(0), fractionable=False) -> MarketContext:
     pos = {p["symbol"]: p for p in state["positions"]}.get(symbol)
     peak = conn.execute("SELECT MAX(CAST(equity AS REAL)) AS m FROM wakes").fetchone()["m"]
     i = info.get(symbol, {})
@@ -144,6 +144,7 @@ def _context_for(symbol: str, side: str, state: dict, info: dict, conn, n_orders
         orders_already_this_wake=n_orders,
         wake_buys_value=wake_buys,
         skip_approval=skip_approval,
+        fractionable=fractionable,
     )
 
 
@@ -216,10 +217,16 @@ def _sync_orders(conn):
     conn.commit()
 
 
-def _tradable(sym: str) -> bool:
+def _asset_flags(sym: str) -> tuple[bool, bool]:
+    """(négociable, fractionnable) selon Alpaca."""
     asset = alpaca.get_asset(sym) if sym else None
-    return bool(asset and asset.get("tradable") and asset.get("status") == "active"
-                and asset.get("exchange") not in ("OTC", None))
+    tradable = bool(asset and asset.get("tradable") and asset.get("status") == "active"
+                    and asset.get("exchange") not in ("OTC", None))
+    return tradable, bool(tradable and asset.get("fractionable"))
+
+
+def _tradable(sym: str) -> bool:
+    return _asset_flags(sym)[0]
 
 
 def _process_approvals(conn, wake_id: str, state: dict) -> list[str]:
@@ -238,8 +245,9 @@ def _process_approvals(conn, wake_id: str, state: dict) -> list[str]:
         else:
             intent = {"symbol": p["symbol"], "side": p["side"], "quantity": p["qty"], "limit_price": p["limit_price"],
                       "intended_amount": p["intended_amount"], "thesis": p["thesis"]}
-            v = verify_order(intent, _context_for(p["symbol"], p["side"], state, info, conn, 0,
-                                                  tradable=_tradable(p["symbol"]), skip_approval=True))
+            tradable, fractionable = _asset_flags(p["symbol"])
+            v = verify_order(intent, _context_for(p["symbol"], p["side"], state, info, conn, 0, tradable=tradable,
+                                                  skip_approval=True, fractionable=fractionable))
             if v.status != OK:
                 status, reason = "rejected", f"Approuvé mais refusé à la revérification : {v.reason}"
             else:
@@ -415,8 +423,9 @@ def cmd_execute(_args):
         sym = str(intent.get("symbol", "")).upper().strip()
         side = str(intent.get("side", "")).lower().strip()
         intent = {**intent, "symbol": sym, "side": side}
-        tradable = _tradable(sym)
-        v = verify_order(intent, _context_for(sym, side, state, info, conn, n, tradable=tradable, wake_buys=wake_buys))
+        tradable, fractionable = _asset_flags(sym)
+        v = verify_order(intent, _context_for(sym, side, state, info, conn, n, tradable=tradable, wake_buys=wake_buys,
+                                              fractionable=fractionable))
         now = db.now_iso()
         cur = conn.execute(
             "INSERT INTO orders(wake_id, created_at, updated_at, symbol, side, qty, limit_price, intended_amount, "
