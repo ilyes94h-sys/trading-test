@@ -9,8 +9,9 @@
 - Avant une vente décidée par l'IA, la protection du titre est retirée (sinon Alpaca bloque les
   titres), puis reposée pour ce qui reste après la vente.
 - Un stop ou un take profit déclenché est noté dans la table orders, pour le carnet et les métriques.
-- Fractions d'action : Alpaca n'accepte les ordres GTC que sur des actions entières. La protection couvre
-  donc la partie entière ; la fraction restante est signalée à l'Arbitre quand le cours approche du stop.
+- Fractions d'action : Alpaca n'accepte les ordres GTC que sur des actions entières. L'ordre posé couvre
+  donc la partie entière. Pour le reste (fraction, ou stop impossible à poser), le script vérifie le stop
+  à chaque réveil : cours dessous et marché ouvert, il vend lui-même (décision d'Ilyes du 06/12/2026).
 """
 from __future__ import annotations
 
@@ -42,7 +43,8 @@ def validate(item: dict, live_price: Decimal | None) -> tuple[dict | None, str]:
     sym = str(item.get("symbol", "")).upper().strip()
     if not live_price or live_price <= 0:
         return None, f"{sym} : pas de cours fiable, protection ignorée"
-    out = {"symbol": sym, "stop_loss": None, "take_profit": None}
+    out = {"symbol": sym, "stop_loss": None, "take_profit": None,
+           "keep": [k for k in ("stop_loss", "take_profit") if k not in item]}  # clé absente : niveau actuel conservé
     for key in ("stop_loss", "take_profit"):
         v = item.get(key)
         if v in (None, "", 0):
@@ -61,6 +63,8 @@ def validate(item: dict, live_price: Decimal | None) -> tuple[dict | None, str]:
 
 def save_levels(conn, levels: dict, wake_id: str, reason: str) -> None:
     ensure_tables(conn)
+    old = conn.execute("SELECT stop_loss, take_profit FROM protections WHERE symbol=?", (levels["symbol"],)).fetchone()
+    levels = {**levels, **{k: (D(old[k]) if old and old[k] else None) for k in levels.get("keep", [])}}
     conn.execute("INSERT INTO protections(symbol, stop_loss, take_profit, wake_id, reason, updated_at) VALUES (?,?,?,?,?,?) "
                  "ON CONFLICT(symbol) DO UPDATE SET stop_loss=excluded.stop_loss, take_profit=excluded.take_profit, "
                  "wake_id=excluded.wake_id, reason=excluded.reason, updated_at=excluded.updated_at",
@@ -88,15 +92,59 @@ def target(conn, pos: dict) -> dict:
     price = D(pos.get("current_price"))
     note = ""
     if sl is not None and price > 0 and sl >= price:  # déjà sous le stop : un ordre stop partirait au marché
-        note = f"cours {price} déjà sous le stop {sl} : stop non posé, à trancher par l'Arbitre"
+        note = f"cours {price} déjà sous le stop {sl} : pas d'ordre stop chez Alpaca (il partirait au marché)"
         sl = None
     if tp is not None and price > 0 and tp <= price:
         tp = tp  # take profit déjà atteint : l'ordre limite vendra au prix demandé ou mieux
     return {"stop": sl, "take_profit": tp, "source_stop": ("IA" if sl and sl == ai_sl else "secours" if sl else None),
-            "note": note}
+            "note": note, "stop_level": max(stops) if stops else None}
 
 
 # --- Synchronisation avec Alpaca --------------------------------------------------------------
+def _sell_below_stop(conn, wake_id: str, pos: dict, stop: Decimal, prot: dict | None) -> str | None:
+    """Vend au réveil une position passée sous son stop (fractions surtout). Marché fermé : signalé seulement."""
+    sym, price = pos["symbol"], D(pos.get("current_price"))
+    try:
+        is_open = bool(alpaca.get_clock().get("is_open"))
+    except Exception:  # horloge injoignable : prudence, on ne vend pas
+        is_open = False
+    if not is_open:
+        return None  # None : marché fermé ; "" : rien à vendre
+    qty = D(pos.get("qty_available", pos.get("qty")))
+    if prot and not prot.get("stop_price"):  # simple take profit : on le retire pour vendre tout
+        _cancel(prot["alpaca_order_id"])
+        conn.execute("DELETE FROM protection_orders WHERE symbol=?", (sym,))
+        qty += D(prot["qty"])
+    # (un stop déjà posé chez Alpaca sur les actions entières se déclenche seul : on ne vend que le reste)
+    if qty <= 0:  # rien de libre : vente déjà en cours, ou tout est couvert par le stop d'Alpaca
+        return ""
+    limit = (price * Decimal("0.99")).quantize(CENT, ROUND_DOWN)  # 1 % sous le cours : exécution quasi certaine
+    now = db.now_iso()
+    cur = conn.execute(
+        "INSERT INTO orders(wake_id, created_at, updated_at, symbol, side, qty, limit_price, intended_amount, order_value, "
+        "thesis, status, reason) VALUES (?,?,?,?,'sell',?,?,?,?,?,'pending',?)",
+        (wake_id, now, now, sym, str(qty), str(limit), str(qty * limit), str(qty * limit),
+         "Vente automatique : cours sous le stop", f"Stop {stop} franchi (cours {price}), vendu par le script"))
+    row_id = cur.lastrowid
+    coid = f"tt-stop-{sym}-{wake_id.replace(':', '').replace('-', '')}-{row_id}"
+    conn.execute("UPDATE orders SET client_order_id=? WHERE id=?", (coid, row_id))
+    conn.commit()
+    try:
+        res = alpaca.submit_limit_order(sym, "sell", qty, limit, coid)
+    except (alpaca.AlpacaError, integrity.TamperError) as e:
+        conn.execute("UPDATE orders SET status='error', reason=? WHERE id=?", (str(e)[:300], row_id))
+        conn.commit()
+        return f"{sym} : cours {price} sous le stop {stop}, vente automatique impossible ({str(e)[:150]})"
+    except Exception as e:  # réponse perdue : retrouvée au prochain réveil par son identifiant
+        conn.execute("UPDATE orders SET status='submitted', reason=? WHERE id=?",
+                     (f"Réponse d'Alpaca perdue ({type(e).__name__}) : vérifié au prochain réveil", row_id))
+        conn.commit()
+        return f"{sym} : cours {price} sous le stop {stop}, vente de {qty} envoyée (réponse à vérifier)"
+    conn.execute("UPDATE orders SET status='submitted', alpaca_order_id=? WHERE id=?", (res.get("id"), row_id))
+    conn.commit()
+    return f"Stop franchi : {sym} {qty} mis en vente par le script à {limit} $ (cours {price}, stop {stop})"
+
+
 def _open_ids() -> set:
     return {o.get("id") for o in alpaca.get_open_orders()}
 
@@ -185,6 +233,9 @@ def sync(conn, wake_id: str) -> list[str]:
             del current[sym]
     # niveaux de l'IA pour une position fermée : oubliés (sauf achat en attente sur ce titre)
     pending_buys = {o["symbol"] for o in alpaca.get_open_orders() if o.get("side") == "buy"}
+    # achat en attente de l'accord d'Ilyes : les niveaux de l'IA serviront s'il accepte
+    pending_buys |= {r["symbol"] for r in conn.execute(
+        "SELECT symbol FROM orders WHERE status='pending_approval' AND side='buy'")}
     for r in conn.execute("SELECT symbol FROM protections").fetchall():
         if r["symbol"] not in positions and r["symbol"] not in pending_buys:
             conn.execute("DELETE FROM protections WHERE symbol=?", (r["symbol"],))
@@ -192,13 +243,26 @@ def sync(conn, wake_id: str) -> list[str]:
     # 2. Chaque position : la bonne protection, pour la bonne quantité
     for sym, pos in positions.items():
         t = target(conn, pos)
-        if t["note"]:
-            log.append(f"{sym} : {t['note']}")
         frac = D(pos.get("qty")) - D(pos.get("qty")).to_integral_value(ROUND_DOWN)
-        if frac > 0 and t["stop"] and D(pos.get("current_price")) <= t["stop"] * Decimal("1.02"):
-            # Alpaca ne garde pas de stop la nuit sur une fraction : elle est surveillée à chaque réveil
-            log.append(f"{sym} : fraction de {frac} action non couverte par le stop, cours proche ou sous le stop : à vendre par l'Arbitre")
         prot = current.get(sym)
+        if t["stop_level"] and D(pos.get("current_price")) <= t["stop_level"]:
+            # Cours sous le stop alors qu'aucun ordre chez Alpaca ne le couvre (fraction, ou stop non posable) :
+            # le script vend lui-même, comme l'aurait fait le stop (décision d'Ilyes du 06/12/2026)
+            line = _sell_below_stop(conn, wake_id, pos, t["stop_level"], prot)
+            if line:
+                log.append(line)
+                if not conn.execute("SELECT 1 FROM protection_orders WHERE symbol=?", (sym,)).fetchone():
+                    current.pop(sym, None)
+                    continue
+                pos = {**pos, "qty_available": "0"}  # stop d'Alpaca conservé sur les actions entières
+            elif line is None:
+                log.append(f"{sym} : cours {pos.get('current_price')} sous le stop {t['stop_level']} ; "
+                           "marché fermé, le script vendra au prochain réveil si c'est toujours le cas")
+        elif t["note"]:
+            log.append(f"{sym} : {t['note']}")
+        elif frac > 0 and t["stop"] and D(pos.get("current_price")) <= t["stop"] * Decimal("1.02"):
+            log.append(f"{sym} : cours proche du stop {t['stop']} ; la fraction de {frac} action n'est pas couverte "
+                       f"la nuit, le script la vendra au prochain réveil si le cours est passé dessous")
         free = D(pos.get("qty_available", pos.get("qty"))) + (D(prot["qty"]) if prot else 0)
         qty = free.to_integral_value(ROUND_DOWN)
         want = (str(qty), str(t["stop"]) if t["stop"] else None, str(t["take_profit"]) if t["take_profit"] else None)
