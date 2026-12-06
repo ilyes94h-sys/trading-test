@@ -76,7 +76,7 @@ Les estimations de départ sont prudentes et se recalent toutes seules sur les c
 | Source | Ce qu'elle apporte | Clé | Où c'est utilisé |
 |---|---|---|---|
 | Alpaca (cours) | Portefeuille, cours, variations | tes clés Alpaca | photo du marché |
-| Alpaca News | Actualités des 3 derniers jours sur tes positions et les titres qui bougent fort | tes clés Alpaca | photo du marché |
+| Alpaca News + Finnhub | Actualités des 3 derniers jours sur tes positions et les titres qui bougent fort ; à la demande, 7 derniers jours sur n'importe quel titre ou tout le marché (Benzinga, Reuters, CNBC, MarketWatch, Yahoo…) | tes clés Alpaca, `FINNHUB_API_KEY` | photo du marché + `news` (Bull et Bear 4 fois, l'Arbitre 1 fois) |
 | FRED | Taux Fed, taux 2 et 10 ans, inflation, chômage, VIX | `FRED_API_KEY` (gratuite) | photo du marché |
 | Finnhub | Résultats des 14 prochains jours, ratios (PER, marges, dette), avis d'analystes | `FINNHUB_API_KEY` (gratuite) | photo du marché + `fundamentals` |
 | SEC EDGAR | Chiffres officiels des rapports 10-K et 10-Q (CA, résultat, BPA, trésorerie, dette) | aucune, juste `SEC_USER_AGENT` | `fundamentals` |

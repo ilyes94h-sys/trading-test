@@ -44,19 +44,46 @@ def _clean(text, n=200) -> str:
 
 # --- Alpaca News --------------------------------------------------------------------------
 def news_search(symbols: list[str], days: int = 7, limit: int = 15) -> dict:
-    """Actualités à la demande (Alpaca News, fil Benzinga) : d'un à trois titres, ou tout le marché sans symbole."""
-    start = (datetime.now(timezone.utc) - timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    params = {"start": start, "limit": limit, "sort": "desc", "include_content": "false"}
+    """Actualités à la demande, d'un à trois titres ou de tout le marché sans symbole.
+
+    Deux fils gratuits réunis : Alpaca News (Benzinga) et Finnhub (Reuters, CNBC, MarketWatch, Yahoo...)."""
+    start = datetime.now(timezone.utc) - timedelta(days=days)
+    out: list[dict] = []
+    errors = {}
+    params = {"start": start.strftime("%Y-%m-%dT%H:%M:%SZ"), "limit": limit, "sort": "desc", "include_content": "false"}
     if symbols:
         params["symbols"] = ",".join(symbols)
     try:
-        res = alpaca.data("/v1beta1/news", params=params) or {}
+        for a in (alpaca.data("/v1beta1/news", params=params) or {}).get("news", []):
+            out.append({"date": (a.get("created_at") or "")[:16], "source": a.get("source"), "symboles": a.get("symbols", [])[:5],
+                        "titre": _clean(a.get("headline"), 200), "resume": _clean(a.get("summary"), 500), "lien": a.get("url")})
     except Exception as e:
-        return {"indisponible": _clean(e, 150)}
-    return {"_avertissement": UNTRUSTED_NOTE, "articles": [{
-        "date": (a.get("created_at") or "")[:16], "source": a.get("source"), "symboles": a.get("symbols", [])[:5],
-        "titre": _clean(a.get("headline"), 200), "resume": _clean(a.get("summary"), 500), "lien": a.get("url"),
-    } for a in res.get("news", [])]}
+        errors["alpaca"] = _clean(e, 120)
+    try:
+        if symbols:
+            rows = []
+            for sym in symbols:
+                rows += [(sym, r) for r in (_finnhub("/company-news", symbol=sym, **{"from": start.date().isoformat(),
+                                                                                     "to": date.today().isoformat()}) or [])[:limit]]
+        else:
+            rows = [(None, r) for r in (_finnhub("/news", category="general") or [])[:limit]]
+        for sym, r in rows:
+            ts = r.get("datetime")
+            out.append({"date": datetime.fromtimestamp(ts, timezone.utc).strftime("%Y-%m-%dT%H:%M") if ts else "",
+                        "source": r.get("source"), "symboles": [sym] if sym else [],
+                        "titre": _clean(r.get("headline"), 200), "resume": _clean(r.get("summary"), 500), "lien": r.get("url")})
+    except Exception as e:
+        errors["finnhub"] = _clean(e, 120)
+    seen, articles = set(), []
+    for a in sorted(out, key=lambda a: a["date"], reverse=True):  # même titre dans les deux fils : gardé une fois
+        k = (a["titre"] or "").lower()[:80]
+        if k and k not in seen:
+            seen.add(k)
+            articles.append(a)
+    res = {"_avertissement": UNTRUSTED_NOTE, "articles": articles[: limit * 2]}
+    if errors:
+        res["indisponible"] = errors
+    return res
 
 
 def news(symbols: list[str], days: int = 3, per_symbol: int = 3, total: int = 24) -> dict:

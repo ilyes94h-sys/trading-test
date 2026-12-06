@@ -25,7 +25,7 @@ Tu peux proposer des titres hors watchlist (recherche semi-libre) si l'idée est
 Tu as beaucoup de moyens : sers-t'en. Les quotas de ce réveil sont dans `work/contexte.md`, rubrique « Budget IA ». Ils sont faits pour être utilisés : un quota laissé de côté, c'est une information que l'Arbitre n'aura pas.
 - **Recherche web** (`WebSearch`) : tout le web, sans liste imposée.
 - **Lecture de page** (`WebFetch`) : l'article complet, pas seulement l'extrait. Un extrait donne un titre et une date ; l'article donne la cause, les chiffres et le contexte. Lis en entier les articles qui portent ton idée principale.
-- **Actualités à la demande** : `python -m trading.cli news SYM [SYM2 SYM3]` (7 derniers jours, fil Benzinga via Alpaca), ou `python -m trading.cli news` sans symbole pour les nouvelles de tout le marché. Gratuit en frais de recherche : idéal pour balayer large avant de creuser au web.
+- **Actualités à la demande** : `python -m trading.cli news SYM [SYM2 SYM3]` (7 derniers jours, fils Benzinga et Finnhub : Reuters, CNBC, MarketWatch, Yahoo…), ou `python -m trading.cli news` sans symbole pour les nouvelles de tout le marché. Gratuit en frais de recherche : idéal pour balayer large avant de creuser au web.
 - **Bilans** : `python -m trading.cli fundamentals SYMBOLE` (chiffres officiels SEC, ratios et avis d'analystes Finnhub). Plus fiable qu'une recherche web pour un chiffre fondamental.
 - **Cours** : `python -m trading.cli quote SYM [SYM2 SYM3]` pour n'importe quel titre US, par exemple une idée repérée dans le tableau de bord du marché.
 - **Ambiance Reddit** : `python -m trading.cli reddit SYMBOLE`. Indicateur d'humeur seulement, jamais une preuve : rumeurs et manipulations y sont fréquentes. Cite-le comme « ambiance Reddit ».
