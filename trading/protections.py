@@ -9,6 +9,8 @@
 - Avant une vente décidée par l'IA, la protection du titre est retirée (sinon Alpaca bloque les
   titres), puis reposée pour ce qui reste après la vente.
 - Un stop ou un take profit déclenché est noté dans la table orders, pour le carnet et les métriques.
+- Fractions d'action : Alpaca n'accepte les ordres GTC que sur des actions entières. La protection couvre
+  donc la partie entière ; la fraction restante est signalée à l'Arbitre quand le cours approche du stop.
 """
 from __future__ import annotations
 
@@ -192,6 +194,10 @@ def sync(conn, wake_id: str) -> list[str]:
         t = target(conn, pos)
         if t["note"]:
             log.append(f"{sym} : {t['note']}")
+        frac = D(pos.get("qty")) - D(pos.get("qty")).to_integral_value(ROUND_DOWN)
+        if frac > 0 and t["stop"] and D(pos.get("current_price")) <= t["stop"] * Decimal("1.02"):
+            # Alpaca ne garde pas de stop la nuit sur une fraction : elle est surveillée à chaque réveil
+            log.append(f"{sym} : fraction de {frac} action non couverte par le stop, cours proche ou sous le stop : à vendre par l'Arbitre")
         prot = current.get(sym)
         free = D(pos.get("qty_available", pos.get("qty"))) + (D(prot["qty"]) if prot else 0)
         qty = free.to_integral_value(ROUND_DOWN)

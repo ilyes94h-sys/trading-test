@@ -50,6 +50,18 @@ class TestVerify(unittest.TestCase):
             intent = {**buy(), **bad}
             self.assertEqual(verify_order(intent, ctx()).status, REJECTED, bad)
 
+    def test_fractional_shares_on_small_account(self):
+        small = dict(equity=D("3000"), cash=D("3000"), peak_equity=D("3000"))
+        spy = {**buy(qty="0.2", price="730"), "symbol": "SPY"}               # 146 $ = 4,9 %
+        self.assertEqual(verify_order(spy, ctx(live_price=D("729"), fractionable=True, **small)).status, OK)
+        self.assertIn("fraction", verify_order(spy, ctx(live_price=D("729"), **small)).reason)  # titre non fractionnable
+        five = {**buy(qty="0.12345", price="100")}
+        self.assertIn("décimales", verify_order(five, ctx(fractionable=True, **small)).reason)
+        tiny = buy(qty="0.005", price="100")                                 # 0,50 $
+        self.assertIn("minimum", verify_order(tiny, ctx(fractionable=True, **small)).reason)
+        sell = {**buy(qty="0.5", price="99.8"), "side": "sell"}
+        self.assertEqual(verify_order(sell, ctx(held_qty=D("0.5"), fractionable=True, **small)).status, OK)
+
     def test_big_buy_needs_approval(self):
         v = verify_order(buy(qty=80, price="100.10"), ctx())  # 8 008 $ = 8 % > 5 %
         self.assertEqual(v.status, NEEDS_APPROVAL)

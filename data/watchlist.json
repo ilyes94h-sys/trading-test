@@ -1,14 +1,1 @@
-{
-  "symboles": [
-    "SPY",
-    "QQQ",
-    "AAPL",
-    "MSFT",
-    "NVDA",
-    "AMZN",
-    "GOOGL",
-    "JPM",
-    "XOM",
-    "UNH"
-  ]
-}
+{"symboles": ["SPY", "QQQ", "AAPL", "MSFT", "NVDA", "AMZN", "GOOGL", "JPM", "XOM", "UNH"]}

@@ -32,6 +32,9 @@ WAKE_BUYS_APPROVAL_PCT = Decimal("0.15")  # au-delà de 15 % d'achats cumulés d
 APPROVAL_FOR_SELLS = False                # les ventes (qui réduisent le risque) passent sans accord
 CASH_RESERVE_PCT = Decimal("0.05")        # garder 5 % de liquidités
 MAX_POSITIONS = 15
+# Fractions d'action (compte à 3 000 $ depuis le 06/12/2026) : 0,25 action par exemple
+MAX_QTY_DECIMALS = 4
+MIN_ORDER_VALUE = Decimal("1")            # minimum d'Alpaca pour une fraction
 MAX_ORDERS_PER_WAKE = 5
 KILL_SWITCH_DRAWDOWN_PCT = Decimal("0.15")  # -15 % depuis le plus haut : achats bloqués
 # Stop de secours posé chez Alpaca (décision d'Ilyes du 06/12/2026) : toute action est vendue si elle tombe
