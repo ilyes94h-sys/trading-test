@@ -34,6 +34,10 @@ CASH_RESERVE_PCT = Decimal("0.05")        # garder 5 % de liquidités
 MAX_POSITIONS = 15
 MAX_ORDERS_PER_WAKE = 5
 KILL_SWITCH_DRAWDOWN_PCT = Decimal("0.15")  # -15 % depuis le plus haut : achats bloqués
+# Stop de secours posé chez Alpaca (décision d'Ilyes du 06/12/2026) : toute action est vendue si elle tombe
+# 30 % sous son prix d'achat moyen, même la nuit. L'IA peut poser un stop plus serré, jamais plus large.
+SAFETY_STOP_PCT = Decimal("0.30")
+SAFETY_STOP_EXEMPT = BROAD_ETFS             # ETF larges : pas de stop de secours
 
 # --- Liquidité (données gratuites Alpaca = flux IEX, ~2-3 % du volume total) ---
 MIN_PRICE = Decimal("5")

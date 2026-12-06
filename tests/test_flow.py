@@ -244,6 +244,23 @@ class TestFlow(unittest.TestCase):
         self.run_cli("finish", wake="2026-12-08T20:15Z")
         self.assertIn("modifié sans justification", (self.tmp / "carnet_de_bord.md").read_text())
 
+    def test_execute_records_protections(self):
+        self.run_cli("prepare")
+        (self.tmp / "work" / "intents.json").write_text(json.dumps({
+            "orders": [{"symbol": "MSFT", "side": "buy", "quantity": 10, "limit_price": 100, "intended_amount": 1000, "thesis": "a"}],
+            "protections": [{"symbol": "MSFT", "stop_loss": 90, "take_profit": 130, "raison": "test"},
+                            {"symbol": "AAPL", "stop_loss": 90},              # ni détenu ni acheté
+                            {"symbol": "MSFT", "take_profit": 99}]}))          # sous le cours : refusé
+        pending = lambda: [{"id": o["id"], "symbol": o["symbol"], "side": o["side"], "qty": o["qty"], "filled_qty": "0",
+                            "limit_price": o["limit_price"], "status": "new"} for o in self.broker.orders]
+        with mock.patch.object(alpaca, "get_open_orders", pending):     # l'achat MSFT attend son exécution
+            out = self.run_cli("execute")
+        self.assertIn("MSFT : niveaux enregistrés (stop 90.00, take profit 130.00)", out)
+        self.assertIn("AAPL : protection ignorée", out)
+        self.assertIn("take profit 99.00 refusé", out)
+        row = db.connect().execute("SELECT stop_loss, take_profit FROM protections WHERE symbol='MSFT'").fetchone()
+        self.assertEqual(tuple(row), ("90.00", "130.00"))
+
     def test_unanswered_approval_expires(self):
         self.run_cli("prepare")
         work = self.tmp / "work"

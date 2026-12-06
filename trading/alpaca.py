@@ -76,8 +76,29 @@ def get_open_orders() -> list:
     return trading("GET", "/v2/orders", params={"status": "open", "limit": 100})
 
 
-def get_order(order_id: str) -> dict:
-    return trading("GET", f"/v2/orders/{order_id}")
+def get_order(order_id: str, nested: bool = False) -> dict:
+    return trading("GET", f"/v2/orders/{order_id}", params={"nested": "true"} if nested else None)
+
+
+def cancel_order(order_id: str) -> None:
+    trading("DELETE", f"/v2/orders/{order_id}")
+
+
+def submit_protection(symbol: str, qty: Decimal, stop: Decimal | None, take_profit: Decimal | None,
+                      client_order_id: str) -> dict:
+    """Ordre de vente GTC qui protège une position : OCO (take profit + stop), stop seul ou limite seule."""
+    integrity.assert_ok()
+    body = {"symbol": symbol, "qty": str(qty), "side": "sell", "time_in_force": "gtc", "client_order_id": client_order_id}
+    if stop and take_profit:
+        body.update({"type": "limit", "order_class": "oco", "take_profit": {"limit_price": str(take_profit)},
+                     "stop_loss": {"stop_price": str(stop)}})
+    elif stop:
+        body.update({"type": "stop", "stop_price": str(stop)})
+    elif take_profit:
+        body.update({"type": "limit", "limit_price": str(take_profit)})
+    else:
+        raise ValueError("protection sans niveau")
+    return trading("POST", "/v2/orders", body=body)
 
 
 def get_order_by_client_id(client_order_id: str) -> dict | None:

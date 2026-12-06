@@ -20,7 +20,7 @@ import sys
 from datetime import date, datetime, timezone
 from decimal import Decimal
 
-from . import alpaca, config, costs, data_sources, db, integrity, journal, memory, telegram
+from . import alpaca, config, costs, data_sources, db, integrity, journal, memory, protections, telegram
 from .verify import NEEDS_APPROVAL, OK, SYMBOL_RE, MarketContext, verify_order
 
 W = config.WORK_DIR
@@ -132,7 +132,8 @@ def _context_for(symbol: str, side: str, state: dict, info: dict, conn, n_orders
         equity=D(state["account"]["equity"]),
         cash=D(state["account"]["cash"]),
         open_buy_value=state["open_buy"],
-        held_qty=D(pos.get("qty_available", pos.get("qty"))) if pos else Decimal(0),
+        # les titres bloqués par notre propre stop / take profit restent vendables (protection retirée avant)
+        held_qty=(D(pos.get("qty_available", pos.get("qty"))) + protections.reserved_qty(conn, symbol)) if pos else Decimal(0),
         # la ligne compte aussi les achats déjà envoyés mais pas encore exécutés sur ce titre
         held_value=(D(pos["market_value"]) if pos else Decimal(0)) + state["open_buy_by_symbol"].get(symbol, Decimal(0)),
         # les achats en attente sur un nouveau titre comptent déjà comme une ligne
@@ -169,6 +170,8 @@ def _submit(conn, wake_id: str, row_id: int, intent: dict, state: dict) -> str:
         return "rejected"
     conn.execute("UPDATE orders SET client_order_id=?, updated_at=? WHERE id=?", (coid, db.now_iso(), row_id))
     conn.commit()
+    if intent["side"] == "sell":  # libère les titres tenus par le stop / take profit (reposé ensuite pour le reste)
+        protections.release(conn, intent["symbol"])
     try:
         res = alpaca.submit_limit_order(intent["symbol"], intent["side"], D(intent["quantity"]),
                                         D(intent["limit_price"]), coid)
@@ -275,7 +278,8 @@ def cmd_prepare(_args):
     acc = state["account"]
     conn.execute("INSERT OR IGNORE INTO wakes(id, started_at) VALUES (?, ?)", (wake_id, db.now_iso()))
     approvals_log = _process_approvals(conn, wake_id, state)
-    if approvals_log:
+    protections_log = protections.sync(conn, wake_id)
+    if approvals_log or protections_log:
         state = _account_state()
 
     watch = _read_json(config.WATCHLIST_PATH, {"symboles": []})["symboles"][: config.WATCHLIST_MAX]
@@ -305,6 +309,8 @@ def cmd_prepare(_args):
                             "prix_limite": o.get("limit_price"), "statut": o["status"]} for o in state["open_orders"]],
         "cours": info,
         "accords_traites": approvals_log,
+        "protections": {"actives_chez_alpaca": protections.summary(conn), "evenements": protections_log,
+                        "stop_de_secours": f"-{config.SAFETY_STOP_PCT:.0%} sous le prix d'achat moyen (actions ; ETF larges exemptés)"},
     }
     # Sources externes (facultatives : « indisponible » si clé absente ou erreur)
     movers = memory.mover_symbols(snapshot)
@@ -328,7 +334,7 @@ def cmd_prepare(_args):
     _write_json(W / "compteurs.json", {})
 
     print(f"Réveil {wake_id} prêt. Marché ouvert : {clock.get('is_open')}. Portefeuille : {equity} $.")
-    for line in approvals_log:
+    for line in approvals_log + protections_log:
         print(" -", line)
     ok, why = integrity.check()
     if not ok:
@@ -395,7 +401,9 @@ def cmd_execute(_args):
     _write_json(W / "wake.json", w)
     conn = db.connect()
     state = _account_state()
-    symbols = [str(i.get("symbol", "")).upper() for i in intents if isinstance(i, dict) and i.get("symbol")]
+    prot_items = raw.get("protections", []) if isinstance(raw, dict) else []
+    prot_items = [p for p in prot_items if isinstance(p, dict) and p.get("symbol")] if isinstance(prot_items, list) else []
+    symbols = [str(i.get("symbol", "")).upper() for i in intents + prot_items if isinstance(i, dict) and i.get("symbol")]
     info = market_info(symbols) if symbols else {}
     results, n, wake_buys = [], 0, Decimal(0)
     for intent in intents:
@@ -438,6 +446,28 @@ def cmd_execute(_args):
         results.append({"symbol": sym, "side": side, "quantity": intent.get("quantity"),
                         "statut": status, "motif": v.reason, "controles_passes": v.checks})
         print(f"{side} {intent.get('quantity')} {sym} → {status} : {v.reason}")
+    # Stop loss / take profit choisis par l'Arbitre : vérifiés, enregistrés, puis posés chez Alpaca
+    held = {p["symbol"] for p in state["positions"]}
+    bought = {str(i.get("symbol", "")).upper().strip() for i in intents if isinstance(i, dict) and str(i.get("side", "")).lower() == "buy"}
+    prot_results = []
+    for item in prot_items:
+        sym = str(item["symbol"]).upper().strip()
+        if sym not in held | bought:
+            msg = f"{sym} : protection ignorée (ni détenu, ni acheté à ce réveil)"
+        else:
+            levels, msg = protections.validate(item, D(info.get(sym, {}).get("dernier")) or None)
+            if levels:
+                protections.save_levels(conn, levels, wake_id, str(item.get("raison", "")))
+                msg = (f"{sym} : niveaux enregistrés (stop {levels['stop_loss'] or 'aucun'}, "
+                       f"take profit {levels['take_profit'] or 'aucun'})")
+        prot_results.append(msg)
+        print("Protection", msg)
+    for line in protections.sync(conn, wake_id):
+        prot_results.append(line)
+        print("Protection", line)
+    if prot_results:
+        results.append({"symbol": "protections", "side": "-", "quantity": None, "statut": "info",
+                        "motif": " | ".join(prot_results)[:1500], "controles_passes": []})
     _write_json(W / "execution.json", results)
     if not intents:
         print("Aucune intention d'ordre : rien à exécuter.")
@@ -505,6 +535,13 @@ def cmd_finish(_args):
         if f.is_file() and f.name not in ("wake.json", "compteurs.json", "session.json", "agents.json"):
             shutil.copy2(f, dest / f.name)
 
+    try:
+        prot_log = protections.sync(conn, wake_id)
+    except Exception as e:  # une panne ici ne doit pas empêcher d'enregistrer le réveil
+        prot_log = [f"synchronisation des protections impossible ({type(e).__name__})"]
+    for line in prot_log:
+        print("Protection", line)
+
     wake_costs = costs.collect_wake_costs(W)
     total_usd = costs.record(conn, wake_id, wake_costs)
     _write_json(W / "couts.json", {k: {**v, "cost_usd": str(v["cost_usd"])} for k, v in wake_costs.items()})
@@ -524,7 +561,9 @@ def cmd_finish(_args):
     lines = [f"📒 Réveil {snap.get('horodatage_paris', wake_id)} — portefeuille {snap.get('compte', {}).get('valeur_totale')} $",
              cost_line]
     for r in _read_json(W / "execution.json", []):
-        lines.append(f"• {r['side']} {r['quantity']} {r['symbol']} → {r['statut']}")
+        if r["symbol"] != "protections":
+            lines.append(f"• {r['side']} {r['quantity']} {r['symbol']} → {r['statut']}")
+    lines += [f"🛡️ {line}" for line in prot_log]
     lines.append(decision.strip()[:1500])
     telegram.send("\n".join(lines))
     print(cost_line)

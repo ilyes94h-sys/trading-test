@@ -1,0 +1,122 @@
+"""Stop loss / take profit posés chez Alpaca par le script, et stop de secours à -30 %."""
+import os
+import unittest
+from decimal import Decimal
+from unittest import mock
+
+from trading import alpaca, config, db, integrity, protections
+
+
+class Broker:
+    def __init__(self):
+        self.positions = {}
+        self.orders = {}
+        self.n = 0
+
+    def pos(self, sym, qty, avg, price):
+        self.positions[sym] = {"symbol": sym, "qty": str(qty), "qty_available": str(qty),
+                               "avg_entry_price": str(avg), "current_price": str(price)}
+
+    def get_positions(self):
+        held = {}
+        for o in self.orders.values():
+            if o["status"] == "new":
+                held[o["symbol"]] = held.get(o["symbol"], 0) + int(o["qty"])
+        return [{**p, "qty_available": str(int(p["qty"]) - held.get(s, 0))} for s, p in self.positions.items()]
+
+    def get_open_orders(self):
+        return [o for o in self.orders.values() if o["status"] == "new"]
+
+    def submit_protection(self, symbol, qty, stop, tp, coid):
+        held = sum(int(o["qty"]) for o in self.get_open_orders() if o["symbol"] == symbol)
+        if held + int(qty) > int(self.positions[symbol]["qty"]):
+            raise alpaca.AlpacaError("HTTP 403: insufficient qty available for order")
+        self.n += 1
+        o = {"id": f"p{self.n}", "symbol": symbol, "side": "sell", "qty": str(qty), "status": "new",
+             "type": "limit" if tp else "stop", "stop": stop, "tp": tp, "legs": []}
+        self.orders[o["id"]] = o
+        return o
+
+    def cancel_order(self, oid):
+        self.orders[oid]["status"] = "canceled"
+
+    def get_order(self, oid, nested=False):
+        return self.orders[oid]
+
+
+class TestProtections(unittest.TestCase):
+    def setUp(self):
+        self.b = b = Broker()
+        for p in (mock.patch.object(alpaca, "get_positions", b.get_positions),
+                  mock.patch.object(alpaca, "get_open_orders", b.get_open_orders),
+                  mock.patch.object(alpaca, "submit_protection", b.submit_protection),
+                  mock.patch.object(alpaca, "cancel_order", b.cancel_order),
+                  mock.patch.object(alpaca, "get_order", b.get_order),
+                  mock.patch.dict(os.environ, {"RISK_FILES_SHA256": integrity.current_hash()})):
+            p.start()
+            self.addCleanup(p.stop)
+        self.conn = db.connect(":memory:")
+
+    def active(self):
+        return {o["symbol"]: o for o in self.b.get_open_orders()}
+
+    def test_safety_stop_on_stocks_not_broad_etfs(self):
+        self.assertEqual(config.SAFETY_STOP_PCT, Decimal("0.30"))
+        self.b.pos("MSFT", 10, 400, 410)
+        self.b.pos("SPY", 6, 729.67, 730)
+        log = protections.sync(self.conn, "2026-12-07T20:13Z")
+        self.assertEqual(self.active()["MSFT"]["stop"], Decimal("280.00"))   # 400 x 0,7
+        self.assertNotIn("SPY", self.active())                                # ETF large : exempté
+        self.assertIn("secours", log[0])
+        self.assertEqual(protections.sync(self.conn, "2026-12-07T20:13Z"), [])  # rien à changer : pas de churn
+
+    def test_ai_levels_tighten_but_never_loosen(self):
+        self.b.pos("MSFT", 10, 400, 410)
+        lv, _ = protections.validate({"symbol": "MSFT", "stop_loss": 380, "take_profit": 480}, Decimal(410))
+        protections.save_levels(self.conn, lv, "w", "raison")
+        protections.sync(self.conn, "w")
+        o = self.active()["MSFT"]
+        self.assertEqual((o["stop"], o["tp"], o["qty"]), (Decimal("380.00"), Decimal("480.00"), "10"))
+        lv, _ = protections.validate({"symbol": "MSFT", "stop_loss": 210}, Decimal(410))  # plus large que le secours
+        protections.save_levels(self.conn, lv, "w", "")
+        protections.sync(self.conn, "w")
+        self.assertEqual(self.active()["MSFT"]["stop"], Decimal("280.00"))   # le secours reste le plancher
+        self.assertEqual(len(self.b.get_open_orders()), 1)                    # l'ancien ordre a été annulé
+
+    def test_validation_bounds(self):
+        bad = [{"symbol": "X", "stop_loss": 420}, {"symbol": "X", "stop_loss": 100},
+               {"symbol": "X", "take_profit": 405}, {"symbol": "X", "take_profit": 5000}, {"symbol": "X", "stop_loss": "abc"}]
+        for item in bad:
+            self.assertIsNone(protections.validate(item, Decimal(410))[0], item)
+
+    def test_release_before_sell_and_record_trigger(self):
+        self.b.pos("MSFT", 10, 400, 410)
+        protections.sync(self.conn, "w")
+        self.assertEqual(protections.reserved_qty(self.conn, "MSFT"), 10)
+        protections.release(self.conn, "MSFT")                 # avant une vente de l'Arbitre
+        self.assertEqual(self.b.get_positions()[0]["qty_available"], "10")
+        protections.sync(self.conn, "w")
+        # la nuit, le stop se déclenche : position vendue, ordre noté dans l'historique
+        o = next(iter(self.b.get_open_orders()))
+        o.update(status="filled", filled_qty="10", filled_avg_price="279.50")
+        del self.b.positions["MSFT"]
+        log = protections.sync(self.conn, "2026-12-08T20:13Z")
+        self.assertIn("Stop loss déclenché : MSFT 10 vendus à 279.50", log[0])
+        row = self.conn.execute("SELECT side, status, filled_qty FROM orders").fetchone()
+        self.assertEqual(tuple(row), ("sell", "filled", "10"))
+
+    def test_price_already_below_stop(self):
+        self.b.pos("NVDA", 10, 200, 130)                       # déjà -35 % : un stop partirait au marché
+        log = protections.sync(self.conn, "w")
+        self.assertNotIn("NVDA", self.active())
+        self.assertIn("déjà sous le stop", log[0])
+
+    def test_alarm_touches_nothing(self):
+        self.b.pos("MSFT", 10, 400, 410)
+        with mock.patch.dict(os.environ, {"RISK_FILES_SHA256": "0" * 64}):
+            self.assertEqual(protections.sync(self.conn, "w"), [])
+        self.assertEqual(self.b.get_open_orders(), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

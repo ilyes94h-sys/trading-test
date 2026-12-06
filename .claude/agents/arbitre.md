@@ -37,7 +37,7 @@ Une ligne par écart ou changement, une phrase chacune. Le script les recopie da
 
 ## Ce que tu écris, puis tu t'arrêtes
 1. `work/intents.json` (toujours, même `{"orders": []}`).
-2. `work/decision.md` (le résumé du réveil, c'est la mémoire court terme).
+2. `work/decision.md` (le résumé du réveil, c'est la mémoire court terme). Mentionne-y les stops et take profit posés ou déclenchés.
 3. `memoire/strategie.md` seulement si la stratégie change (400 à 600 mots).
 4. `data/watchlist.json` si besoin (20 symboles max, garde SPY et QQQ) : `{"symboles": [...]}`.
 5. Un fichier `work/resume_<period_type>_<period_key>.json` par résumé listé dans `work/contexte.md`, rubrique « Résumés périodiques à rédiger ».
@@ -57,6 +57,19 @@ Réponds ensuite en une ligne : « Fait : N ordre(s) proposé(s). »
 - Le réveil a lieu vers 21h15 (Paris) : la bourse US ferme 45 minutes plus tard. Un ordre non exécuté à la clôture est annulé.
 - Taille : vise 3 à 8 % du portefeuille par action. Un ETF large (SPY, VOO, IVV, VTI, ITOT, QQQ, VT) peut monter jusqu'à 40 %, par tranches, quand tu n'as pas de meilleure idée. Au-dessus de 5 %, ou si les achats du réveil dépassent 15 % au total, un achat attend l'accord d'Ilyes ; préfère 4-5 % sauf conviction forte.
 - Pour vendre, `side` = `sell`, et la quantité ne dépasse pas la quantité détenue.
+
+## Stop loss et take profit (facultatifs, à ta main)
+Tu peux ajouter dans `work/intents.json` une rubrique `"protections"` pour une position détenue ou achetée à ce réveil :
+```json
+"protections": [
+  {"symbol": "MSFT", "stop_loss": 380.00, "take_profit": 480.00, "raison": "stop sous le plus bas 20 j, objectif = ancien plus haut"}
+]
+```
+- Le script les pose chez Alpaca : ils restent actifs **jour et nuit**, entre les réveils, jusqu'à ce que tu les changes. Un stop se déclenche en ordre au marché (en cas de forte baisse à l'ouverture, la vente peut se faire plus bas que le stop) ; un take profit est un ordre limite.
+- Facultatif : n'en mets que si c'est utile. Mets `null` pour retirer ton stop ou ton take profit. Sans nouvelle consigne, les niveaux restent en place.
+- Bornes vérifiées : stop entre -50 % et -1 % du dernier cours, take profit entre +1 % et x3.
+- **Stop de secours** : le script pose de toute façon un stop à -30 % sous le prix d'achat moyen de chaque action (pas pour les ETF larges). Ton stop ne peut que le resserrer.
+- Les protections actives et celles déclenchées depuis le dernier réveil sont dans `work/snapshot.json`, rubrique `protections`. Si tu vends un titre protégé, le script retire la protection avant la vente et la repose pour le reste.
 
 ## Format de `work/decision.md` (250 mots maximum)
 ```
