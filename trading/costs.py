@@ -204,6 +204,7 @@ def compute_budget(conn, today: date) -> dict:
         "reserve_reveil": reserve,
         "verifications_arbitre": 0 if mode == "arrêt" else config.ARBITRE_QUOTE_BUDGET,
         "cours": {a: (0 if mode == "arrêt" else 1 if mode == "économie" else n) for a, n in config.QUOTE_BUDGET.items()},
+        "actus": {a: (0 if mode == "arrêt" else 1 if mode == "économie" else n) for a, n in config.NEWS_BUDGET.items()},
         "reddit": {a: (0 if mode in ("arrêt", "économie") else n) for a, n in config.REDDIT_BUDGET.items()},
         "bilans": {a: (0 if mode == "arrêt" else 1 if mode == "économie" else n)
                    for a, n in config.FUNDAMENTALS_BUDGET.items()},

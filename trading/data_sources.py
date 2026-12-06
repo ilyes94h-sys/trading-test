@@ -43,6 +43,22 @@ def _clean(text, n=200) -> str:
 
 
 # --- Alpaca News --------------------------------------------------------------------------
+def news_search(symbols: list[str], days: int = 7, limit: int = 15) -> dict:
+    """Actualités à la demande (Alpaca News, fil Benzinga) : d'un à trois titres, ou tout le marché sans symbole."""
+    start = (datetime.now(timezone.utc) - timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    params = {"start": start, "limit": limit, "sort": "desc", "include_content": "false"}
+    if symbols:
+        params["symbols"] = ",".join(symbols)
+    try:
+        res = alpaca.data("/v1beta1/news", params=params) or {}
+    except Exception as e:
+        return {"indisponible": _clean(e, 150)}
+    return {"_avertissement": UNTRUSTED_NOTE, "articles": [{
+        "date": (a.get("created_at") or "")[:16], "source": a.get("source"), "symboles": a.get("symbols", [])[:5],
+        "titre": _clean(a.get("headline"), 200), "resume": _clean(a.get("summary"), 500), "lien": a.get("url"),
+    } for a in res.get("news", [])]}
+
+
 def news(symbols: list[str], days: int = 3, per_symbol: int = 3, total: int = 24) -> dict:
     if not symbols:
         return {}

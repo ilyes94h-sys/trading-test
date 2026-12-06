@@ -81,6 +81,7 @@ RESERVE_MAX_PER_WAKE = 5                     # recherches ou lectures en plus, B
 RESERVE_MAX_PER_REQUEST = 3
 ARBITRE_QUOTE_BUDGET = 2                     # `python -m trading.cli quote` par réveil
 QUOTE_BUDGET = {"bull-analyst": 3, "bear-analyst": 3, "arbitre": ARBITRE_QUOTE_BUDGET}  # cours de n'importe quel titre US
+NEWS_BUDGET = {"bull-analyst": 4, "bear-analyst": 4, "arbitre": 1}  # `news` par réveil (Alpaca News, sans frais)
 REDDIT_BUDGET = {"bull-analyst": 2, "bear-analyst": 2}  # `reddit` par réveil (jamais l'Arbitre)
 FUNDAMENTALS_BUDGET = {"bull-analyst": 3, "bear-analyst": 3, "arbitre": 2}  # `fundamentals` par réveil
 WATCHLIST_MAX = 20
