@@ -105,6 +105,11 @@ class TestFlow(unittest.TestCase):
         self.assertIn("Règles de risque", ctx)
         self.assertIn("Aucun résumé périodique à rédiger", ctx)
         self.assertIn("Mouvements à expliquer", ctx)
+        self.assertIn("Pistes : mouvements forts dans la watchlist", ctx)
+        snap2 = {"positions": [{"symbole": "NVDA"}], "cours": {"NVDA": {"var_jour_pct": -9.3}, "MSFT": {"var_20j_pct": -15.9},
+                                                                "AAPL": {"var_jour_pct": 0.4}}}
+        self.assertEqual([l[:10] for l in memory.moves_to_explain(snap2)], ["- **NVDA**"])            # détenu : à expliquer
+        self.assertEqual([l[:10] for l in memory.moves_to_explain(snap2, held_only=False)], ["- **MSFT**"])  # watchlist : piste
 
         (work / "intents.json").write_text(json.dumps({"orders": [
             {"symbol": "MSFT", "side": "buy", "quantity": 40, "limit_price": 100.2, "intended_amount": 4008, "thesis": "a"},
