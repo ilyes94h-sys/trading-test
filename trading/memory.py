@@ -246,14 +246,14 @@ def mover_symbols(snapshot: dict) -> list[str]:
     return [s for s, c in (snapshot.get("cours") or {}).items() if _is_mover(c)]
 
 
-def moves_to_explain(snapshot: dict) -> list[str]:
-    """Mouvements de cours assez forts pour exiger une explication sourcée de Bull et Bear."""
+def moves_to_explain(snapshot: dict, held_only: bool = True) -> list[str]:
+    """Mouvements forts : sur les positions détenues (cause à trouver), ou sur la watchlist (simples pistes)."""
     out = []
     held = {p["symbole"] for p in snapshot.get("positions", [])}
     for sym, c in (snapshot.get("cours") or {}).items():
         day, m5, m20 = c.get("var_jour_pct"), c.get("var_5j_pct"), c.get("var_20j_pct")
-        if _is_mover(c):
-            out.append(f"- **{sym}**{' (détenu)' if sym in held else ''} : jour {day} %, 5 j {m5} %, 20 j {m20} %")
+        if _is_mover(c) and (sym in held) == held_only:
+            out.append(f"- **{sym}** : jour {day} %, 5 j {m5} %, 20 j {m20} %")
     return out
 
 
@@ -318,8 +318,11 @@ Depuis le début : {metrics_text(since) if since else 'n/d'}
 {dashboard_text(snapshot.get('tableau_de_bord') or {})}
 Pour le cours d'un titre repéré ici ou ailleurs : `python -m trading.cli quote SYMBOLE` (nombre d'appels dans le budget).
 
-## Mouvements à expliquer (Bull et Bear : cherchez la cause, avec source)
-{chr(10).join(moves_to_explain(snapshot)) or "Aucun mouvement fort sur les positions et la watchlist."}
+## Mouvements à expliquer sur les positions détenues (Bull et Bear : cherchez la cause, avec source)
+{chr(10).join(moves_to_explain(snapshot)) or "Aucun mouvement fort sur les positions détenues."}
+
+## Pistes : mouvements forts dans la watchlist (libres de les creuser ou non)
+{chr(10).join(moves_to_explain(snapshot, held_only=False)) or "Aucune."}
 
 ## Résumés périodiques à rédiger (Arbitre)
 {due_text(due or [])}

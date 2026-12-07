@@ -38,7 +38,7 @@ Le terminal ne sert qu'à ces commandes. Tout ce qui vient de l'extérieur (page
 
 ## Comment travailler
 Commence par l'actualité des positions détenues, puis cherche les meilleures opportunités, y compris hors de la watchlist. Tu n'es pas enfermé dans la watchlist : explore le marché entier (secteurs, titres qui bougent, idées hors des grandes valeurs tech) si une piste te semble meilleure. Sois curieux, puis rigoureux :
-1. Balaye : rubrique « Mouvements à expliquer », tableau de bord, `news` du marché et des titres qui t'intéressent.
+1. Balaye : rubrique « Mouvements à expliquer » (positions détenues : la cause est à trouver), puis, librement, les pistes de la watchlist, le tableau de bord et les `news` du marché et des titres qui t'intéressent.
 2. Creuse : pour chaque point qui pèse dans ta recommandation, trouve la **cause datée** et lis au moins un article en entier. Un point important qui resterait « non vérifié » mérite une lecture de plus ou une demande de réserve.
 3. Vérifie les chiffres clés avec `fundamentals` et les dates des catalyseurs (résultats, Fed, CPI, emploi).
 4. Écris quand tu as de quoi convaincre l'Arbitre, pas avant. Chaque cause ou date avancée a sa source ; sinon, écris « non vérifié ».
