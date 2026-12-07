@@ -1,29 +1,32 @@
 # Carnet de bord
 
-_Mis à jour le 2026-12-06 11:21 (heure de Paris). Argent fictif : compte Alpaca papier._
+_Mis à jour le 2026-12-07 21:13 (heure de Paris). Argent fictif : compte Alpaca papier._
 
 ## Performance depuis le début
 
-Période 2026-12-06 → 2026-12-06 · 1 réveils · rendement +0.00 % vs SPY n/d (écart n/d) · baisse max 0.0 % · ordres exécutés 0, bloqués 0, proposés 2 · glissement moyen None pb · coût IA simulé 0.53 $ (rendement net de l'IA -0.02 %)
+Période 2026-12-06 → 2026-12-07 · 2 réveils · rendement -0.02 % vs SPY -1.14 % (écart +1.12 pts) · baisse max 0.02 % · ordres exécutés 2, bloqués 0, proposés 3 · glissement moyen -47.6 pb · coût IA simulé 1.28 $ (rendement net de l'IA -0.07 %)
 
 ## 💶 Coût IA simulé (comme si les tokens étaient payés)
 
-Ce mois-ci : **0.46 €** dépensés · objectif 15 €, plafond 20 € · moyenne 0.46 € par réveil · projection fin de mois **9.13 €**
+Ce mois-ci : **1.11 €** dépensés · objectif 15 €, plafond 20 € · moyenne 0.55 € par réveil · projection fin de mois **11.06 €**
 
 | Agent | Modèle | Coût du mois | Tokens lus | Tokens écrits | Recherches |
 |---|---|---:|---:|---:|---:|
-| arbitre | claude-opus-5-5 | 0.20 € | 55 108 | 5 122 | 0 |
-| bear-analyst | claude-sonnet-5-5 | 0.12 € | 93 145 | 3 008 | 4 |
-| bull-analyst | claude-sonnet-5-5 | 0.12 € | 116 414 | 3 105 | 3 |
-| orchestrateur | claude-haiku-5-5 | 0.01 € | 415 987 | 9 349 | 0 |
+| arbitre | claude-opus-5-5 | 0.44 € | 182 511 | 9 673 | 0 |
+| bull-analyst | claude-sonnet-5-5 | 0.35 € | 507 821 | 8 760 | 6 |
+| bear-analyst | claude-sonnet-5-5 | 0.29 € | 289 089 | 7 655 | 7 |
+| orchestrateur | claude-haiku-5-5 | 0.02 € | 760 310 | 15 264 | 0 |
 
 Budget appliqué au dernier réveil : mode large, 10 recherches et 5 lectures par analyste, réserve 5.
 
 ## Positions
 
-Aucune position (100 % cash).
+| Titre | Quantité | Prix moyen | Cours | Poids | +/- latente |
+|---|---:|---:|---:|---:|---:|
+| MSFT | 0.2653 | 452.39 | 453.55 | 4.01 % | +0.25 % |
+| SPY | 0.2 | 724.85 | 719.84 | 4.8 % | -0.69 % |
 
-Valeur totale : **3000.0 $** · cash : 3000.0 $
+Valeur totale : **2999.3 $** · cash : 2735.01 $
 
 ## Stratégie active
 
@@ -67,6 +70,16 @@ Je relis cette stratégie à chaque résumé hebdomadaire. Je la change si deux 
 
 ## Derniers réveils
 
+### 2026-12-07T20:13Z
+
+**Marché** : la tech recule encore (XLK -2,6 %, NVDA -6,1 %, Tesla -10 %), SPY -1,1 %, défensifs stables ; Fed et AVGO le 9/12, CPI et audition de Huang le 10/12.
+**Bull a dit** : acheter une demi-position de LLY (TRIUMPH-5 bat Zepbound, rachat de 30 Md$, bêta 0,32), attendre pour CAT, garder MSFT et SPY. **Bear a dit** : ne rien ajouter avant jeudi à cause des 4 événements en 48 h ; éviter NVDA (10-Q, enquêtes) ; MSFT à 1,7 % de l'invalidation.
+**Décision** : 1 ordre. LLY 0,0634 à 1423,45 (~3 %, 90 $). C'est un catalyseur propre à l'entreprise, avec une source primaire et un faible bêta, qui diversifie hors de l'IA. L'alerte de Bear règle la taille (demi-position réduite), pas le fond. Rien sur CAT (bêta 1,67, lié à l'IA, cause de la baisse non vérifiée), NVDA (règle 3) ni SPY (tranche après le CPI). Cash après l'ordre : environ 88 %.
+**Protections** : stop LLY à 1335 (fraction, vérifiée à chaque réveil). Stop MSFT confirmé à 432. Aucune protection déclenchée.
+**Thèses ouvertes** : SPY : socle indiciel, renforcé par tranches après le 10/12. MSFT : rebond d'un leader rentable survendu ; je sors si clôture sous 446 ou révision d'Azure ou des dépenses IA. LLY : le retatrutide prolonge la croissance de l'obésité, catalyseur dossier FDA T1 2027 ; invalidée sous 1341 ou sur un problème de sécurité.
+**À surveiller au prochain réveil** : exécution de LLY ; MSFT par rapport à 446 (vendre si clôture dessous) ; Fed et AVGO le 9/12 ; CPI, 10-Q NVDA et audition de Huang le 10/12 ; tranche SPY de ~5 % si le marché tient après le CPI ; CAT si XLI se stabilise.
+**Suggestions pour Ilyes** : les stops sur fraction n'apparaissent pas dans `protections` du snapshot ; les y afficher permettrait de vérifier qu'ils sont bien suivis.
+
 ### 2026-12-06T10:21Z
 
 **Marché** : la tech décroche vendredi (XLK -3,8 %, NVDA -9,3 %) alors que les secteurs défensifs montent. Une hausse de taux est attendue à la Fed du 9/12, le 10 ans est à 5,08 % et le VIX reste calme (18,5).
@@ -81,9 +94,19 @@ Je relis cette stratégie à chaque résumé hebdomadaire. Je la change si deux 
 
 | Réveil | Sens | Qté | Titre | Prix limite | Montant | Statut | Motif |
 |---|---|---:|---|---:|---:|---|---|
-| 2026-12-06T10:21Z | buy | 0.2653 | MSFT | 452.4 | 120.02 | envoyé | OK |
-| 2026-12-06T10:21Z | buy | 0.2 | SPY | 731.8 | 146.36 | envoyé | OK |
+| 2026-12-07T20:13Z | buy | 0.0634 | LLY | 1423.45 | 90.25 | envoyé | OK |
+| 2026-12-06T10:21Z | buy | 0.2653 | MSFT | 452.4 | 120.02 | exécuté | OK |
+| 2026-12-06T10:21Z | buy | 0.2 | SPY | 731.8 | 146.36 | exécuté | OK |
 
 ## Mémoire périodique
 
-_Aucun résumé périodique pour l'instant (le premier arrive après une semaine complète)._
+### MÉMOIRE RÉCENTE (HEBDOMADAIRE)
+
+**Semaine 2026-W49** — chiffres verrouillés : Période 2026-11-30 → 2026-12-06 · 1 réveils · rendement +0.00 % vs SPY n/d (écart n/d) · baisse max 0.0 % · ordres exécutés 2, bloqués 0, proposés 2 · glissement moyen -47.6 pb · coût IA simulé 0.53 $ (rendement net de l'IA -0.02 %)
+
+**Régime de marché** : fin de semaine marquée par un décrochage de la tech et de l'IA (XLK -3,8 % vendredi, NVDA -9,3 %) sur fond de taux hauts (10 ans à 5,08 %) et d'une hausse de la Fed attendue le 9/12. Les secteurs défensifs (santé, conso. de base, services publics) et l'industrie ont mieux résisté : c'est une rotation hors IA plus qu'une panique générale, le VIX restant modéré.
+**Bilan des thèses** : un seul réveil (samedi 6/12), donc aucune position fermée. Deux entrées prudentes ont été décidées, pour 9 % du portefeuille, exécutées lundi : SPY (début du socle indiciel) et MSFT (rebond d'un leader rentable survendu, invalidé sous 446, stop à 432). La décision clé a été de ne pas toucher NVDA malgré une baisse marquée, à cause du 10-Q en retard et des enquêtes. Aucun résultat mesurable sur la semaine elle-même.
+**Calibration Bull vs Bear** : Bear a été le plus utile. Son alerte sur NVDA (risque juridique non mesurable) et sa consigne d'attendre la Fed et le CPI ont fixé la taille. Bull a bien repéré la qualité de MSFT, mais l'idée XOM n'était pas étayée et a été écartée à juste titre. Le jugement sur MSFT (« couteau qui tombe » ou survente) reste à trancher.
+**Leçons comportementales** : résister à l'attrait d'une grosse baisse (NVDA) quand le risque n'est pas mesurable ; entrer petit avant un événement macro ; noter qu'un ordre passé le week-end s'exécute à un cours d'ouverture qui peut s'écarter (SPY rempli à 724,85 pour une limite à 731,80).
+
+Leçons : Ne pas acheter un titre pris dans un risque comptable ou juridique ouvert, même après une forte baisse ; avant un événement macro majeur, garder la taille réduite plutôt que renoncer à une thèse solide ; écarter toute idée de Bull non étayée par une source ; fixer l'invalidation et le stop à des niveaux cohérents (MSFT : 446 contre 432) pour ne pas hésiter le moment venu ; tenir compte de l'écart d'ouverture pour les ordres passés marché fermé

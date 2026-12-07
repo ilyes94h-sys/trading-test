@@ -1,0 +1,36 @@
+{
+  "orchestrateur": {
+    "model": "claude-haiku-5-5",
+    "input": 12,
+    "cache_write": 33146,
+    "cache_read": 311165,
+    "output": 5915,
+    "cost_usd": "0.01269955"
+  },
+  "bull-analyst": {
+    "model": "claude-sonnet-5-5",
+    "input": 20,
+    "cache_write": 59690,
+    "cache_read": 331697,
+    "output": 5655,
+    "cost_usd": "0.2689847",
+    "web_searches": 3
+  },
+  "bear-analyst": {
+    "model": "claude-sonnet-5-5",
+    "input": 14,
+    "cache_write": 40638,
+    "cache_read": 155292,
+    "output": 4647,
+    "cost_usd": "0.1936222",
+    "web_searches": 3
+  },
+  "arbitre": {
+    "model": "claude-opus-5-5",
+    "input": 10,
+    "cache_write": 33637,
+    "cache_read": 93756,
+    "output": 4551,
+    "cost_usd": "0.2779962"
+  }
+}
