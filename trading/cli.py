@@ -21,7 +21,7 @@ import shutil
 import string
 import sys
 from datetime import date, datetime, timezone
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 
 from . import alpaca, config, costs, data_sources, db, fiche, integrity, journal, memory, protections, screener, telegram
 from .verify import NEEDS_APPROVAL, OK, SYMBOL_RE, MarketContext, verify_order
@@ -42,6 +42,18 @@ def _write_json(path, obj):
 
 def _read_json(path, default=None):
     return json.loads(path.read_text()) if path.exists() else default
+
+
+def _watchlist_symbols(path) -> list[str] | None:
+    """Symboles valides de la watchlist, ou None si le fichier est illisible (JSON cassé, mauvais format)."""
+    try:
+        wl = _read_json(path, {"symboles": []})
+    except (ValueError, OSError):
+        return None
+    if not isinstance(wl, dict) or not isinstance(wl.get("symboles"), list):
+        return None
+    return list(dict.fromkeys(s for s in (str(x).upper().strip() for x in wl["symboles"])
+                              if SYMBOL_RE.match(s)))[: config.WATCHLIST_MAX]
 
 
 def _wake() -> dict:
@@ -149,6 +161,17 @@ def _context_for(symbol: str, side: str, state: dict, info: dict, conn, n_orders
         skip_approval=skip_approval,
         fractionable=fractionable,
     )
+
+
+def _tick(price):
+    """Prix limite au pas d'Alpaca : 0,01 $ au-dessus de 1 $, 0,0001 $ en dessous (sinon l'ordre est refusé)."""
+    try:
+        p = Decimal(str(price))
+        if not p.is_finite() or p <= 0:
+            return price
+        return p.quantize(Decimal("0.01") if p >= 1 else Decimal("0.0001"), ROUND_HALF_UP)
+    except Exception:  # valeur absurde : laissée telle quelle, la vérification la refusera
+        return price
 
 
 def _coid(order_wake_id: str, row_id: int) -> str:
@@ -296,7 +319,11 @@ def cmd_prepare(_args):
     if approvals_log or protections_log:
         state = _account_state()
 
-    watch = _read_json(config.WATCHLIST_PATH, {"symboles": []})["symboles"][: config.WATCHLIST_MAX]
+    watch = _watchlist_symbols(config.WATCHLIST_PATH)
+    if watch is None:  # fichier abîmé : le réveil continue avec les ETF de référence, et le signale
+        print("ATTENTION : data/watchlist.json illisible, watchlist réduite à SPY et QQQ pour ce réveil.")
+        watch = ["SPY", "QQQ"]
+    _write_json(W / "watchlist_avant.json", {"symboles": watch})  # pour réparer une watchlist abîmée à finish
     held = [p["symbol"] for p in state["positions"]]
     info = market_info([config.BENCHMARK, "QQQ", *held, *watch])
     equity = D(acc["equity"])
@@ -452,7 +479,7 @@ def cmd_execute(_args):
             continue
         sym = str(intent.get("symbol", "")).upper().strip()
         side = str(intent.get("side", "")).lower().strip()
-        intent = {**intent, "symbol": sym, "side": side}
+        intent = {**intent, "symbol": sym, "side": side, "limit_price": _tick(intent.get("limit_price"))}
         tradable, fractionable = _asset_flags(sym)
         v = verify_order(intent, _context_for(sym, side, state, info, conn, n, tradable=tradable, wake_buys=wake_buys,
                                               fractionable=fractionable))
@@ -558,17 +585,24 @@ def cmd_finish(_args):
         db.kv_set(conn, f"strategie:{wake_id}", json.dumps(notes, ensure_ascii=False))
 
     saved = []
-    for item in _read_json(W / "resumes_a_faire.json", []):
+    for item in memory.due_summaries(conn):  # recalculé comme dans prepare : work/ n'en garde qu'une copie
         f = W / f"resume_{item['period_type']}_{item['period_key']}.json"
         if f.exists():
-            r = json.loads(f.read_text())
-            memory.save_summary(conn, item, r.get("qualitative_summary", ""), r.get("lessons_learned", ""))
+            try:
+                r = json.loads(f.read_text())
+                if not isinstance(r, dict) or not str(r.get("qualitative_summary", "")).strip():
+                    raise ValueError("format inattendu")
+            except ValueError as e:
+                print(f"ATTENTION : {f.name} illisible ({e}) : résumé ignoré, il sera redemandé au prochain réveil.")
+                continue
+            memory.save_summary(conn, item, str(r.get("qualitative_summary", "")), str(r.get("lessons_learned", "")))
             saved.append(f"{item['period_type']} {item['period_key']}")
 
-    wl = _read_json(config.WATCHLIST_PATH, {"symboles": []})
-    wl["symboles"] = list(dict.fromkeys(s for s in (str(x).upper().strip() for x in wl.get("symboles", []))
-                                        if SYMBOL_RE.match(s)))[: config.WATCHLIST_MAX]
-    _write_json(config.WATCHLIST_PATH, wl)
+    symbols = _watchlist_symbols(config.WATCHLIST_PATH)
+    if symbols is None:  # l'Arbitre a écrit un fichier illisible : on garde la watchlist du début du réveil
+        symbols = (_read_json(W / "watchlist_avant.json", {}) or {}).get("symboles") or ["SPY", "QQQ"]
+        print("ATTENTION : data/watchlist.json illisible, watchlist du début du réveil remise en place.")
+    _write_json(config.WATCHLIST_PATH, {"symboles": symbols})
 
     day = wake_id[:10]
     dest = config.ARCHIVE_DIR / day[:4] / day[5:7] / wake_id.replace(":", "")

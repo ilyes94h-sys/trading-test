@@ -4,7 +4,7 @@ description: Analyste baissier. À lancer à chaque réveil de trading pour iden
 tools: Read, WebSearch, WebFetch, Bash
 model: claude-sonnet-5-5
 effort: high
-maxTurns: 30
+maxTurns: 40
 omitClaudeMd: true
 color: red
 ---

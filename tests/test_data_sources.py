@@ -17,6 +17,24 @@ FACTS = {"entityName": "Test Corp", "facts": {"us-gaap": {
 
 
 class TestDataSources(unittest.TestCase):
+    def test_finnhub_retries_on_rate_limit(self):
+        import urllib.error
+        calls = []
+
+        def fake(url, *a, **k):
+            calls.append(url)
+            if len(calls) < 3:
+                raise urllib.error.HTTPError(url, 429, "Too Many Requests", {}, None)
+            return {"ok": True}
+        with mock.patch.dict(os.environ, {"FINNHUB_API_KEY": "k"}), mock.patch.object(ds, "_get_json", fake), \
+                mock.patch.object(ds.time, "sleep", lambda s: None):
+            self.assertEqual(ds._finnhub("/stock/metric", symbol="X"), {"ok": True})
+            self.assertEqual(len(calls), 3)
+            calls.clear()
+            with mock.patch.object(ds, "_get_json", mock.Mock(side_effect=urllib.error.HTTPError("u", 403, "x", {}, None))):
+                with self.assertRaises(urllib.error.HTTPError):
+                    ds._finnhub("/stock/metric", symbol="X")              # autre erreur : pas de nouvel essai
+
     def test_edgar_series(self):
         rev = ds._series(FACTS, ds.EDGAR_TAGS["chiffre_affaires"])
         self.assertEqual(rev["annuel"], {"2023": 100, "2024": 120})

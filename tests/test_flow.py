@@ -7,6 +7,7 @@ import tempfile
 import unittest
 from contextlib import redirect_stdout
 from datetime import date
+from decimal import Decimal
 from pathlib import Path
 from unittest import mock
 
@@ -234,6 +235,31 @@ class TestFlow(unittest.TestCase):
         conn = db.connect()
         self.assertIsNotNone(conn.execute("SELECT finished_at FROM wakes").fetchone()[0])
         self.assertEqual(json.loads((self.tmp / "data" / "watchlist.json").read_text())["symboles"], ["MSFT", "BRK.B"])
+
+    def test_agent_files_broken_do_not_break_the_wake(self):
+        (self.tmp / "data" / "watchlist.json").write_text("{pas du json")
+        out = self.run_cli("prepare")
+        self.assertIn("watchlist.json illisible", out)
+        work = self.tmp / "work"
+        snap = json.loads((work / "snapshot.json").read_text())
+        self.assertIn("QQQ", snap["cours"])
+        # l'Arbitre réécrit une watchlist abîmée et un résumé illisible : finish va au bout
+        (self.tmp / "data" / "watchlist.json").write_text('["NVDA"]')
+        (work / "resume_weekly_2026-W50.json").write_text("{oups")
+        (work / "intents.json").write_text(json.dumps({"orders": [
+            {"symbol": "MSFT", "side": "buy", "quantity": 1, "limit_price": 100.054, "intended_amount": 100.05, "thesis": "t"}]}))
+        out = self.run_cli("execute")
+        self.assertIn("MSFT → submitted", out)
+        self.assertEqual(self.broker.orders[0]["limit_price"], "100.05")     # ramené au centime
+        (work / "decision.md").write_text("**Décision** : test.")
+        with mock.patch.object(memory, "paris_today", lambda: date(2026, 12, 14)):   # la semaine 50 est à résumer
+            out = self.run_cli("finish")
+        self.assertIn("resume_weekly_2026-W50.json illisible", out)
+        self.assertIn("watchlist du début du réveil remise en place", out)
+        self.assertIn("terminé", out)
+        self.assertEqual(json.loads((self.tmp / "data" / "watchlist.json").read_text()), {"symboles": ["SPY", "QQQ"]})
+        self.assertEqual(cli._tick("0.12345"), Decimal("0.1235"))
+        self.assertEqual(cli._tick("abc"), "abc")
 
     def test_finish_archives_tool_usage(self):
         self.run_cli("prepare")
@@ -490,6 +516,9 @@ class TestHook(unittest.TestCase):
         self.assertEqual(self.call(w("/work/intents.json", "arbitre"), d), "allow")
         self.assertEqual(self.call(w("/work/budget.json", "arbitre"), d), "deny")
         self.assertEqual(self.call(w("/work/strategie_avant.md", "arbitre"), d), "deny")
+        for name in ("resumes_a_faire.json", "contexte.md", "watchlist_avant.json", "wake.json"):
+            self.assertEqual(self.call(w("/work/" + name, "arbitre"), d), "deny", name)
+        self.assertEqual(self.call(w("/work/resume_weekly_2026-W49.json", "arbitre"), d), "allow")
         self.assertEqual(self.call(w("/memoire/strategie.md", "arbitre"), d), "allow")
         self.assertEqual(self.call(w("/work/intents.json"), d), "deny")         # l'orchestrateur ne décide pas
         self.assertEqual(self.call(w("/work/bull.md"), d), "allow")

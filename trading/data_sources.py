@@ -158,7 +158,14 @@ def _finnhub(path: str, **params):
     if not key:
         raise RuntimeError("FINNHUB_API_KEY absente")
     params["token"] = key
-    return _get_json(f"https://finnhub.io/api/v1{path}?" + urllib.parse.urlencode(params))
+    url = f"https://finnhub.io/api/v1{path}?" + urllib.parse.urlencode(params)
+    for attempt in range(3):  # offre gratuite : 60 appels par minute ; au-delà, Finnhub répond 429
+        try:
+            return _get_json(url)
+        except urllib.error.HTTPError as e:
+            if e.code != 429 or attempt == 2:
+                raise
+            time.sleep(2 * (attempt + 1))
 
 
 def earnings_calendar(symbols: list[str], days: int = 14) -> dict:

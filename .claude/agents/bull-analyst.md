@@ -4,7 +4,7 @@ description: Analyste haussier. À lancer à chaque réveil de trading pour déf
 tools: Read, WebSearch, WebFetch, Bash
 model: claude-sonnet-5-5
 effort: high
-maxTurns: 30
+maxTurns: 40
 omitClaudeMd: true
 color: green
 ---
