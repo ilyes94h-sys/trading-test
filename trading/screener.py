@@ -1,7 +1,7 @@
 """Screener : trier et filtrer un large univers de titres US sur les cours.
 
 Univers : les actions des indices S&P 500, S&P 400 (moyennes capitalisations) et S&P 600 (petites),
-avec leur secteur GICS, plus une liste d'ETF de toutes les classes d'actifs (indices, secteurs,
+avec leur secteur GICS, environ 75 grandes valeurs étrangères cotées aux États-Unis (Europe, Asie, Amériques), plus une liste d'ETF de toutes les classes d'actifs (indices, secteurs,
 obligations, matières premières, international, crypto...).
 - La composition des indices vient de Wikipedia, relue au plus une fois par mois et gardée dans
   data/univers.json (si Wikipedia ne répond pas, la dernière version gardée sert).
@@ -63,6 +63,48 @@ ETFS = {
                       "EWT": "Taïwan", "EWY": "Corée du Sud", "EWC": "Canada", "EWW": "Mexique"},
     "crypto": {"IBIT": "Bitcoin iShares", "FBTC": "Bitcoin Fidelity", "ETHA": "Ethereum iShares"},
 }
+# Grandes valeurs étrangères cotées sur une bourse américaine (ADR ou cotation directe), achetables chez Alpaca.
+# Les titres seulement cotés hors bourse (OTC : LVMH, L'Oréal, Nestlé, Roche, Siemens...) ne le sont pas.
+FOREIGN = {
+    # Europe
+    "ASML": ("ASML", "tech", "pays_bas"), "SAP": ("SAP", "tech", "allemagne"), "ARM": ("Arm Holdings", "tech", "royaume_uni"),
+    "STM": ("STMicroelectronics", "tech", "suisse"), "ERIC": ("Ericsson", "tech", "suede"), "NOK": ("Nokia", "tech", "finlande"),
+    "LOGI": ("Logitech", "tech", "suisse"), "NVO": ("Novo Nordisk", "sante", "danemark"), "AZN": ("AstraZeneca", "sante", "royaume_uni"),
+    "GSK": ("GSK", "sante", "royaume_uni"), "SNY": ("Sanofi", "sante", "france"), "NVS": ("Novartis", "sante", "suisse"),
+    "ALC": ("Alcon", "sante", "suisse"), "PHG": ("Philips", "sante", "pays_bas"), "ARGX": ("argenx", "sante", "belgique"),
+    "SHEL": ("Shell", "energie", "royaume_uni"), "BP": ("BP", "energie", "royaume_uni"), "TTE": ("TotalEnergies", "energie", "france"),
+    "EQNR": ("Equinor", "energie", "norvege"), "E": ("Eni", "energie", "italie"), "TS": ("Tenaris", "energie", "italie"),
+    "UL": ("Unilever", "conso_base", "royaume_uni"), "DEO": ("Diageo", "conso_base", "royaume_uni"),
+    "BTI": ("British American Tobacco", "conso_base", "royaume_uni"), "BUD": ("AB InBev", "conso_base", "belgique"),
+    "CCEP": ("Coca-Cola Europacific", "conso_base", "royaume_uni"), "HSBC": ("HSBC", "finance", "royaume_uni"),
+    "BCS": ("Barclays", "finance", "royaume_uni"), "LYG": ("Lloyds", "finance", "royaume_uni"), "SAN": ("Banco Santander", "finance", "espagne"),
+    "BBVA": ("BBVA", "finance", "espagne"), "ING": ("ING", "finance", "pays_bas"), "UBS": ("UBS", "finance", "suisse"),
+    "RELX": ("RELX", "industrie", "royaume_uni"), "RIO": ("Rio Tinto", "materiaux", "royaume_uni"),
+    "STLA": ("Stellantis", "conso_discretionnaire", "pays_bas"), "RACE": ("Ferrari", "conso_discretionnaire", "italie"),
+    "SPOT": ("Spotify", "communication", "suede"), "VOD": ("Vodafone", "communication", "royaume_uni"),
+    "TEF": ("Telefonica", "communication", "espagne"), "NGG": ("National Grid", "services_publics", "royaume_uni"),
+    # Asie et Océanie
+    "TSM": ("TSMC", "tech", "taiwan"), "INFY": ("Infosys", "tech", "inde"), "SONY": ("Sony", "conso_discretionnaire", "japon"),
+    "TM": ("Toyota", "conso_discretionnaire", "japon"), "HMC": ("Honda", "conso_discretionnaire", "japon"),
+    "MUFG": ("Mitsubishi UFJ", "finance", "japon"), "SMFG": ("Sumitomo Mitsui", "finance", "japon"),
+    "BABA": ("Alibaba", "conso_discretionnaire", "chine"), "PDD": ("PDD (Temu)", "conso_discretionnaire", "chine"),
+    "JD": ("JD.com", "conso_discretionnaire", "chine"), "TCOM": ("Trip.com", "conso_discretionnaire", "chine"),
+    "BIDU": ("Baidu", "communication", "chine"), "NTES": ("NetEase", "communication", "chine"),
+    "IBN": ("ICICI Bank", "finance", "inde"), "HDB": ("HDFC Bank", "finance", "inde"), "SE": ("Sea Ltd", "conso_discretionnaire", "singapour"),
+    "BHP": ("BHP", "materiaux", "australie"), "TEVA": ("Teva", "sante", "israel"), "CHKP": ("Check Point", "tech", "israel"),
+    # Amériques
+    "SHOP": ("Shopify", "tech", "canada"), "RY": ("Royal Bank of Canada", "finance", "canada"), "TD": ("Toronto-Dominion", "finance", "canada"),
+    "BN": ("Brookfield", "finance", "canada"), "ENB": ("Enbridge", "energie", "canada"), "CNQ": ("Canadian Natural", "energie", "canada"),
+    "CP": ("Canadian Pacific Kansas City", "industrie", "canada"), "CNI": ("Canadian National", "industrie", "canada"),
+    "MELI": ("MercadoLibre", "conso_discretionnaire", "argentine"), "NU": ("Nu Holdings", "finance", "bresil"),
+    "VALE": ("Vale", "materiaux", "bresil"), "PBR": ("Petrobras", "energie", "bresil"), "ITUB": ("Itau Unibanco", "finance", "bresil"),
+}
+REGIONS = {
+    "europe": {"pays_bas", "allemagne", "royaume_uni", "suisse", "suede", "finlande", "danemark", "france", "belgique",
+               "norvege", "italie", "espagne"},
+    "asie": {"taiwan", "inde", "japon", "chine", "singapour", "australie", "israel"},
+    "ameriques": {"canada", "argentine", "bresil", "etats_unis"},
+}
 METRICS = {  # clé : description (toutes en %, sauf prix et volume)
     "prix": "dernier cours ($)", "jour": "variation du jour", "5j": "variation 5 séances", "20j": "variation 20 séances",
     "3m": "variation 3 mois", "6m": "variation 6 mois", "1a": "variation 1 an", "ytd": "depuis le 1er janvier",
@@ -72,8 +114,8 @@ METRICS = {  # clé : description (toutes en %, sauf prix et volume)
 DEFAULTS = {"type": "tout", "tri": "20j", "sens": "haut", "n": "15"}
 MAX_ROWS = 30
 SYNTAX = ("Syntaxe : python -m trading.cli screener [clé=valeur ...]. Clés : type=actions|etf|tout ; "
-          f"indice=sp500,sp400,sp600 ; secteur={','.join(sorted(set(SECTORS.values())))} ; "
-          f"categorie={','.join(ETFS)} ; nom=texte ; tri={'|'.join(METRICS)} ; sens=haut|bas ; n=1-{MAX_ROWS} ; "
+          f"indice=sp500,sp400,sp600,etranger ; secteur={','.join(sorted(set(SECTORS.values())))} ; "
+          f"categorie={','.join(ETFS)} ; pays=france,japon... ; region={','.join(REGIONS)} ; nom=texte ; tri={'|'.join(METRICS)} ; sens=haut|bas ; n=1-{MAX_ROWS} ; "
           "<mesure>_min=X et <mesure>_max=X pour chaque mesure (ex. 20j_max=-10 haut52_max=-25 prix_min=10).")
 ARG_RE = re.compile(r"^([a-z0-9_]+)=([A-Za-z0-9_.,\-]{1,60})$")
 
@@ -216,26 +258,36 @@ def metrics(price: float | None, bars: list[dict], year: int) -> dict:
     }
 
 
+def _fetch_prices(part: list[str]) -> tuple[dict, dict, list]:
+    """Cours d'un lot ; si Alpaca refuse le lot (un symbole disparu), on le coupe en deux pour ne perdre que le fautif."""
+    try:
+        return alpaca.get_snapshots(part), alpaca.get_daily_bars(part, days=260, calendar_days=380), []
+    except Exception:
+        if len(part) == 1:
+            return {}, {}, part
+        half = len(part) // 2
+        s1, b1, l1 = _fetch_prices(part[:half])
+        s2, b2, l2 = _fetch_prices(part[half:])
+        return {**s1, **s2}, {**b1, **b2}, l1 + l2
+
+
 def build_cache(work_dir: Path, today: date | None = None, chunk: int = 100) -> str:
     """Calcule les mesures de tout l'univers et les garde dans work/screener.json. Renvoie un résumé."""
     today = today or date.today()
     stocks, note = load_universe(today)
-    rows: dict[str, dict] = {s: {"type": "actions", "nom": i["nom"], "secteur": i["secteur"], "indice": i["indice"]}
-                             for s, i in stocks.items()}
+    rows: dict[str, dict] = {s: {"type": "actions", "nom": i["nom"], "secteur": i["secteur"], "indice": i["indice"],
+                                 "pays": "etats_unis"} for s, i in stocks.items()}
+    for s, (n, sect, country) in FOREIGN.items():
+        rows.setdefault(s, {"type": "actions", "nom": n, "secteur": sect, "indice": "etranger", "pays": country})
     for cat, items in ETFS.items():
         for s, n in items.items():
             rows[s] = {"type": "etf", "nom": n, "categorie": cat}
     symbols = sorted(rows)
     failed_chunks = 0
     for i in range(0, len(symbols), chunk):
-        part = symbols[i:i + chunk]
-        try:
-            snaps = alpaca.get_snapshots(part)
-            bars = alpaca.get_daily_bars(part, days=260, calendar_days=380)
-        except Exception:  # un lot en erreur ne doit pas priver les agents de tout le reste
-            failed_chunks += 1
-            continue
-        for s in part:
+        snaps, bars, lost = _fetch_prices(symbols[i:i + chunk])
+        failed_chunks += bool(lost)
+        for s in symbols[i:i + chunk]:
             price = alpaca.last_price(snaps.get(s) or {})
             rows[s].update(metrics(float(price) if price else None, bars.get(s) or [], today.year))
     rows = {s: r for s, r in rows.items() if r.get("prix")}
@@ -262,7 +314,7 @@ def run(cache: dict, args: list[str]) -> str:
     for k, v in opts.items():
         if k in ("type", "tri", "sens", "n", "nom"):
             continue
-        if k in ("indice", "secteur", "categorie"):
+        if k in ("indice", "secteur", "categorie", "pays", "region"):
             wanted[k] = set(v.lower().split(","))
             continue
         m = re.fullmatch(r"(.+)_(min|max)", k)
@@ -292,7 +344,9 @@ def run(cache: dict, args: list[str]) -> str:
     for s, r in rows.items():
         if opts["type"] != "tout" and r.get("type") != opts["type"]:
             continue
-        if any(k in wanted and str(r.get(k, "")).lower() not in wanted[k] for k in ("indice", "secteur", "categorie")):
+        if any(k in wanted and str(r.get(k, "")).lower() not in wanted[k] for k in ("indice", "secteur", "categorie", "pays")):
+            continue
+        if "region" in wanted and not any(r.get("pays") in REGIONS.get(g, ()) for g in wanted["region"]):
             continue
         if "nom" in opts and opts["nom"].lower() not in (r.get("nom", "") + " " + s).lower():
             continue
@@ -310,6 +364,8 @@ def run(cache: dict, args: list[str]) -> str:
              "symbole | nom | secteur ou catégorie | " + " | ".join(cols)]
     for s, r in found[:n]:
         group = r.get("secteur") or r.get("categorie") or ""
+        if r.get("pays") and r["pays"] != "etats_unis":
+            group += f" ({r['pays']})"
         vals = ["-" if r.get(c) is None else (f"{r[c]:g}" if c in ("prix", "volume") else f"{r[c]:+g}") for c in cols]
         lines.append(f"{s} | {r.get('nom', '')[:26]} | {group} | " + " | ".join(vals))
     if not found:

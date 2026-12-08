@@ -115,6 +115,16 @@ class TestMetricsAndQuery(unittest.TestCase):
         self.assertIn("1 affichés", screener.run(self.cache(), ["n=1"]))
         self.assertNotIn("CCC |", screener.run(self.cache(), ["tri=vol20"]))   # sans la mesure : écarté du tri
         self.assertIn("Aucun titre", screener.run(self.cache(), ["20j_min=99"]))
+        c = self.cache()
+        c["titres"]["ASML"] = {"type": "actions", "nom": "ASML", "secteur": "tech", "indice": "etranger", "pays": "pays_bas",
+                               "prix": 700, "20j": 5.0, "haut52": -15.0}
+        c["titres"]["TM"] = {"type": "actions", "nom": "Toyota", "secteur": "conso_discretionnaire", "indice": "etranger",
+                             "pays": "japon", "prix": 180, "20j": 1.0, "haut52": -5.0}
+        out = screener.run(c, ["region=europe"])
+        self.assertIn("ASML | ASML | tech (pays_bas) |", out)
+        self.assertNotIn("TM |", out)
+        self.assertIn("TM | Toyota", screener.run(c, ["pays=japon,france"]))
+        self.assertIn("2 titres sur 6", screener.run(c, ["indice=etranger"]))
 
     def test_bad_arguments_explain_syntax(self):
         for bad in (["tri=pe"], ["couleur=bleu"], ["20j_min=beaucoup"], ["n=dix"], ["sens=milieu"], ["juste"]):
@@ -126,7 +136,11 @@ class TestMetricsAndQuery(unittest.TestCase):
         tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, tmp)
         stocks = {"AAA": {"nom": "Alpha", "secteur": "sante", "indice": "sp500"}}
-        snaps = lambda syms: {s: {"latestTrade": {"p": 120.0}} for s in syms if s != "ETHA"}
+        def snaps(syms):
+            if "BADX" in syms:  # symbole disparu : Alpaca refuse tout le lot
+                raise alpaca.AlpacaError("invalid symbol")
+            return {s: {"latestTrade": {"p": 120.0}} for s in syms if s != "ETHA"}
+        stocks["BADX"] = {"nom": "Disparu", "secteur": "tech", "indice": "sp600"}
         bar = lambda syms, days=30, calendar_days=None: {s: bars(100, 0.1, 260) for s in syms if s != "ETHA"}
         with mock.patch.object(screener, "load_universe", lambda today: (stocks, "note")), \
                 mock.patch.object(alpaca, "get_snapshots", snaps), mock.patch.object(alpaca, "get_daily_bars", bar):
@@ -136,6 +150,9 @@ class TestMetricsAndQuery(unittest.TestCase):
         self.assertEqual(cache["titres"]["TLT"]["categorie"], "obligations")
         self.assertNotIn("ETHA", cache["titres"])                # pas de cours : écarté
         self.assertIn("Screener prêt", msg)
+        self.assertNotIn("BADX", cache["titres"])                # seul le fautif est perdu, pas son lot
+        self.assertEqual(cache["titres"]["ASML"]["pays"], "pays_bas")
+        self.assertEqual(cache["titres"]["AAA"]["pays"], "etats_unis")
 
 
 if __name__ == "__main__":
