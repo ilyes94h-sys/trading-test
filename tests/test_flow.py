@@ -24,7 +24,7 @@ class FakeBroker:
         return {s: {"latestTrade": {"p": 100.0}, "prevDailyBar": {"c": 99.0}} for s in symbols}
 
     def bars(self, symbols, days=30, calendar_days=None):
-        return {s: [{"t": f"d{i}", "o": 99, "h": 101, "l": 98, "c": 99 + i / 20, "v": 100000} for i in range(21)]
+        return {s: [{"t": f"2026-11-{i + 1:02d}T05:00:00Z", "o": 99, "h": 101, "l": 98, "c": 99 + i / 20, "v": 100000} for i in range(21)]
                 for s in symbols}
 
     def submit(self, symbol, side, qty, limit_price, client_order_id):
@@ -320,7 +320,9 @@ class TestFlow(unittest.TestCase):
         out = self.run_cli("quote", "TSLA", "amd")
         self.assertIn('"TSLA"', out)
         self.assertIn('"AMD"', out)
+        self.assertIn('"courbe_1an": "4 clôtures hebdo du 01/11/2026 au 21/11/2026 : 99 99.35 99.7 100"', out)
         ctx = (self.tmp / "work" / "contexte.md").read_text()
+        self.assertIn("## Courbes des positions détenues", ctx)
         self.assertIn("Tableau de bord du marché", ctx)
         self.assertIn("| Énergie (XLE) |", ctx)
         self.assertIn("SMCI +12.5 %", ctx)
@@ -328,7 +330,8 @@ class TestFlow(unittest.TestCase):
         self.assertIn("Plus échangés du jour** : NVDA", ctx)
         self.assertNotIn("PENNY", ctx)              # titre à moins de 5 $ : écarté
         budget = json.loads((self.tmp / "work" / "budget.json").read_text())
-        self.assertEqual(budget["cours"]["bull-analyst"], 3)
+        self.assertEqual(budget["cours"]["bull-analyst"], 6)
+        self.assertEqual(budget["cours"]["arbitre"], 4)
         self.assertEqual(budget["actus"]["bull-analyst"], 4)
         with mock.patch.object(alpaca, "data", lambda path, **kw: {"news": [
                 {"created_at": "2026-12-04T15:00:00Z", "source": "benzinga", "symbols": ["TSLA"], "headline": "Tesla news",

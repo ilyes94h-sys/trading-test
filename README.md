@@ -20,7 +20,7 @@ Les tokens sont comptés **comme si tu les payais au prix de l'API** : objectif 
    Bear ─┘   de recherches web fixé par le budget (2 à 10 chacun), 300 mots max
         │
         ▼
-3. Arbitre   sous-agent sur Opus 5.5 : tranche (2 vérifications de cours max)
+3. Arbitre   sous-agent sur Opus 5.5 : tranche (4 vérifications de cours max, avec courbe sur un an)
              et écrit des INTENTIONS d'ordre + le résumé du réveil
         │
         ▼

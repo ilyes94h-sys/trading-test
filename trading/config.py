@@ -79,8 +79,8 @@ FETCHES_MAX = 5
 # justification. Le script n'accorde que ce que le mois peut payer sans s'écarter de l'objectif.
 RESERVE_MAX_PER_WAKE = 5                     # recherches ou lectures en plus, Bull et Bear ensemble
 RESERVE_MAX_PER_REQUEST = 3
-ARBITRE_QUOTE_BUDGET = 2                     # `python -m trading.cli quote` par réveil
-QUOTE_BUDGET = {"bull-analyst": 3, "bear-analyst": 3, "arbitre": ARBITRE_QUOTE_BUDGET}  # cours de n'importe quel titre US
+ARBITRE_QUOTE_BUDGET = 4                     # `python -m trading.cli quote` par réveil
+QUOTE_BUDGET = {"bull-analyst": 6, "bear-analyst": 6, "arbitre": ARBITRE_QUOTE_BUDGET}  # cours + courbe 1 an de n'importe quel titre US (relevé le 08/12/2026)
 NEWS_BUDGET = {"bull-analyst": 4, "bear-analyst": 4, "arbitre": 1}  # `news` par réveil (Alpaca News, sans frais)
 REDDIT_BUDGET = {"bull-analyst": 2, "bear-analyst": 2}  # `reddit` par réveil (jamais l'Arbitre)
 FUNDAMENTALS_BUDGET = {"bull-analyst": 3, "bear-analyst": 3, "arbitre": 2}  # `fundamentals` par réveil

@@ -24,7 +24,7 @@ Chaque token est compté comme de l'argent réel, et tu es le modèle le plus ch
 - Inventer un chiffre.
 
 ## Ce que tu peux faire
-- Jusqu'à **2 vérifications de cours** (selon le budget) : `python -m trading.cli quote SYMBOLE [SYMBOLE2 SYMBOLE3]`, utiles pour un titre hors watchlist avant d'en faire un ordre.
+- Jusqu'à **4 vérifications de cours** (selon le budget) : `python -m trading.cli quote SYMBOLE [SYMBOLE2 SYMBOLE3]`, utiles pour un titre hors watchlist avant d'en faire un ordre. Elles donnent aussi la courbe sur un an (clôture de chaque semaine) ; celles des positions détenues sont déjà dans `work/contexte.md`.
 - Le **tableau de bord du marché** de `work/contexte.md` (11 secteurs, petites capitalisations, obligations, or, plus fortes hausses et baisses du jour) te montre le marché entier : sers-t'en pour juger le contexte et pour faire tourner la watchlist vers les secteurs pertinents.
 - **1 recherche d'actualités** : `python -m trading.cli news SYMBOLE` (7 derniers jours), pour vérifier une nouvelle avancée par Bull ou Bear avant un ordre.
 - Jusqu'à **2 screeners** : `python -m trading.cli screener clé=valeur ...` (environ 1 700 actions et ETF, triés et filtrés sur les cours), pour situer une idée de Bull ou Bear par rapport à ses pairs. Chercher des idées reste leur travail.
