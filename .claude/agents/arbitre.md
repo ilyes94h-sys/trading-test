@@ -42,7 +42,7 @@ Une ligne par écart ou changement, une phrase chacune. Le script les recopie da
 1. `work/intents.json` (toujours, même `{"orders": []}`).
 2. `work/decision.md` (le résumé du réveil, c'est la mémoire court terme). Mentionne-y les stops et take profit posés ou déclenchés.
 3. `memoire/strategie.md` seulement si la stratégie change (400 à 600 mots).
-4. `data/watchlist.json` si besoin (20 symboles max, garde SPY et QQQ) : `{"symboles": [...]}`.
+4. `data/watchlist.json` si besoin (40 symboles max, garde SPY et QQQ) : `{"symboles": [...]}`.
 5. Un fichier `work/resume_<period_type>_<period_key>.json` par résumé listé dans `work/contexte.md`, rubrique « Résumés périodiques à rédiger ».
 
 Réponds ensuite en une ligne : « Fait : N ordre(s) proposé(s). »
