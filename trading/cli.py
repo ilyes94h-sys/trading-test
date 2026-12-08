@@ -77,6 +77,31 @@ def market_info(symbols: list[str]) -> dict:
     return out
 
 
+def _num(x: float) -> str:
+    return f"{x:.4g}" if abs(x) < 10000 else f"{x:.0f}"
+
+
+def weekly_curves(symbols: list[str], weeks: int = 52) -> dict:
+    """Courbe en texte : clôture de chaque semaine sur environ un an (semaine en cours comprise)."""
+    symbols = sorted({s.upper() for s in symbols})
+    if not symbols:
+        return {}
+    bars = alpaca.get_daily_bars(symbols, days=260, calendar_days=380)
+    out = {}
+    for s in symbols:
+        last: dict = {}
+        for b in bars.get(s) or []:
+            day = date.fromisoformat(str(b["t"])[:10])
+            last[day.isocalendar()[:2]] = (day, float(b["c"]))
+        points = [last[k] for k in sorted(last)][-weeks:]
+        if len(points) >= 2:
+            out[s] = (f"{len(points)} clôtures hebdo du {points[0][0]:%d/%m/%Y} au {points[-1][0]:%d/%m/%Y} : "
+                      + " ".join(_num(c) for _, c in points))
+        else:
+            out[s] = "historique indisponible"
+    return out
+
+
 def market_dashboard() -> dict:
     """Vue d'ensemble : secteurs, petites capitalisations, obligations, or, et ce qui bouge sur tout le marché."""
     out: dict = {}
@@ -330,6 +355,10 @@ def cmd_prepare(_args):
         "resultats_14_jours": data_sources.earnings_calendar(sorted(set(held) | set(watch))),
     }
     snapshot["tableau_de_bord"] = market_dashboard()
+    try:
+        snapshot["courbes_positions"] = weekly_curves(held)
+    except Exception:
+        snapshot["courbes_positions"] = {}
     _write_json(W / "snapshot.json", snapshot)
     strategy_path = config.MEMORY_DIR / "strategie.md"
     strategy = strategy_path.read_text() if strategy_path.exists() else ""
@@ -415,6 +444,12 @@ def cmd_quote(args):
         a = alpaca.get_asset(s) or {}
         info[s]["negociable"] = bool(a.get("tradable")) and a.get("status") == "active"
         info[s]["nom"] = a.get("name")
+    try:
+        curves = weekly_curves(symbols)
+    except Exception:  # la courbe est un plus : jamais bloquante
+        curves = {}
+    for s in symbols:
+        info[s]["courbe_1an"] = curves.get(s, "indisponible")
     print(json.dumps(info, indent=2, ensure_ascii=False))
 
 

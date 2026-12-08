@@ -229,7 +229,7 @@ def budget_text(b: dict) -> str:
             f"- Réserve : {b.get('reserve_reveil', 0)} recherches ou lectures en plus pour Bull et Bear ensemble, "
             f"seulement après avoir épuisé ton quota et pour une question importante "
             f"(`python -m trading.cli reserve N \"raison en une ligne\"`, N de 1 à {config.RESERVE_MAX_PER_REQUEST}).\n"
-            f"- Cours de n'importe quel titre US (`python -m trading.cli quote SYM [SYM2 SYM3]`) : "
+            f"- Cours et courbe sur un an (52 clôtures hebdo) de n'importe quel titre US (`python -m trading.cli quote SYM [SYM2 SYM3]`) : "
             f"{b.get('cours', {}).get('bull-analyst', 0)} pour Bull, {b.get('cours', {}).get('bear-analyst', 0)} pour Bear, "
             f"{b.get('cours', {}).get('arbitre', b['verifications_arbitre'])} pour l'Arbitre.\n"
             f"- Actualités à la demande (`python -m trading.cli news [SYM SYM2 SYM3]`, 7 derniers jours, sans symbole = tout le marché) : "
@@ -284,6 +284,10 @@ def dashboard_text(tb: dict) -> str:
     return "\n".join(lines) or "_Indisponible._"
 
 
+def curves_text(curves: dict) -> str:
+    return "\n".join(f"- {s} : {c}" for s, c in sorted(curves.items())) or "Aucune position."
+
+
 def due_text(due: list[dict]) -> str:
     if not due:
         return "Aucun résumé périodique à rédiger à ce réveil."
@@ -320,7 +324,10 @@ Depuis le début : {metrics_text(since) if since else 'n/d'}
 
 ## Tableau de bord du marché (tout le marché US, pas seulement la watchlist)
 {dashboard_text(snapshot.get('tableau_de_bord') or {})}
-Pour le cours d'un titre repéré ici ou ailleurs : `python -m trading.cli quote SYMBOLE` (nombre d'appels dans le budget).
+Pour le cours et la courbe sur un an d'un titre repéré ici ou ailleurs : `python -m trading.cli quote SYMBOLE` (nombre d'appels dans le budget).
+
+## Courbes des positions détenues (clôture de chaque semaine sur un an, de la plus ancienne à la plus récente)
+{curves_text(snapshot.get('courbes_positions') or {})}
 
 ## Mouvements à expliquer sur les positions détenues (Bull et Bear : cherchez la cause, avec source)
 {chr(10).join(moves_to_explain(snapshot)) or "Aucun mouvement fort sur les positions détenues."}
