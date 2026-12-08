@@ -7,6 +7,7 @@ import tempfile
 import unittest
 from contextlib import redirect_stdout
 from datetime import date
+from decimal import Decimal
 from pathlib import Path
 from unittest import mock
 
@@ -235,20 +236,49 @@ class TestFlow(unittest.TestCase):
         self.assertIsNotNone(conn.execute("SELECT finished_at FROM wakes").fetchone()[0])
         self.assertEqual(json.loads((self.tmp / "data" / "watchlist.json").read_text())["symboles"], ["MSFT", "BRK.B"])
 
+    def test_agent_files_broken_do_not_break_the_wake(self):
+        (self.tmp / "data" / "watchlist.json").write_text("{pas du json")
+        out = self.run_cli("prepare")
+        self.assertIn("watchlist.json illisible", out)
+        work = self.tmp / "work"
+        snap = json.loads((work / "snapshot.json").read_text())
+        self.assertIn("QQQ", snap["cours"])
+        # l'Arbitre réécrit une watchlist abîmée et un résumé illisible : finish va au bout
+        (self.tmp / "data" / "watchlist.json").write_text('["NVDA"]')
+        (work / "resume_weekly_2026-W50.json").write_text("{oups")
+        (work / "intents.json").write_text(json.dumps({"orders": [
+            {"symbol": "MSFT", "side": "buy", "quantity": 1, "limit_price": 100.054, "intended_amount": 100.05, "thesis": "t"}]}))
+        out = self.run_cli("execute")
+        self.assertIn("MSFT → submitted", out)
+        self.assertEqual(self.broker.orders[0]["limit_price"], "100.05")     # ramené au centime
+        (work / "decision.md").write_text("**Décision** : test.")
+        with mock.patch.object(memory, "paris_today", lambda: date(2026, 12, 14)):   # la semaine 50 est à résumer
+            out = self.run_cli("finish")
+        self.assertIn("resume_weekly_2026-W50.json illisible", out)
+        self.assertIn("watchlist du début du réveil remise en place", out)
+        self.assertIn("terminé", out)
+        self.assertEqual(json.loads((self.tmp / "data" / "watchlist.json").read_text()), {"symboles": ["SPY", "QQQ"]})
+        self.assertEqual(cli._tick("0.12345"), Decimal("0.1235"))
+        self.assertEqual(cli._tick("abc"), "abc")
+
     def test_finish_archives_tool_usage(self):
         self.run_cli("prepare")
         work = self.tmp / "work"
         (work / "compteurs.json").write_text(json.dumps(
-            {"bull-analyst:WebSearch": 3, "bull-analyst:WebFetch": 4, "bear-analyst:actus": 2, "arbitre:cours": 1}))
+            {"bull-analyst:WebSearch": 3, "bull-analyst:WebFetch": 4, "bull-analyst:credits": 5,
+             "bull-analyst:fiche": 3, "bull-analyst:screener": 2, "bear-analyst:credits": 2, "bear-analyst:news": 2,
+             "arbitre:credits": 1, "arbitre:fiche": 1}))
         out = self.run_cli("finish")
         self.assertIn("Outils : Bull 3/", out)
+        self.assertIn("5/24 crédits, 3 fiche, 2 screener", out)
         archive = next((self.tmp / "archives").rglob("outils.json"))
         usage = json.loads(archive.read_text())
         self.assertTrue(usage["bull-analyst"]["recherches"].startswith("3/"))
         self.assertTrue(usage["bull-analyst"]["pages lues"].startswith("4/"))
-        self.assertEqual(usage["bear-analyst"]["actus"], "2/4")
-        self.assertTrue(usage["arbitre"]["cours"].startswith("1/"))
-        self.assertNotIn("recherches", usage["arbitre"])
+        self.assertEqual(usage["bear-analyst"]["crédits"], "2/20")
+        self.assertEqual(usage["bear-analyst"]["news"], "2")
+        self.assertNotIn("fiche", usage["bear-analyst"])                     # outil non utilisé : pas affiché
+        self.assertEqual(usage["arbitre"], {"crédits": "1/10", "fiche": "1"})
 
     def test_screener_command(self):
         out = self.run_cli("prepare")
@@ -315,14 +345,54 @@ class TestFlow(unittest.TestCase):
         self.assertFalse((self.tmp / "data" / "trading.db").exists())
         self.assertFalse((self.tmp / "work").exists())
 
-    def test_quote_and_market_dashboard(self):
+    def test_fiche_and_market_dashboard(self):
         self.run_cli("prepare")
-        out = self.run_cli("quote", "TSLA", "amd")
-        self.assertIn('"TSLA"', out)
-        self.assertIn('"AMD"', out)
-        self.assertIn('"courbe_1an": "4 clôtures hebdo du 01/11/2026 au 21/11/2026 : 99 99.35 99.7 100"', out)
+        news = lambda path, **kw: {"news": [
+            {"created_at": "2026-12-04T15:00:00Z", "source": "benzinga", "symbols": ["TSLA"], "headline": "Tesla news",
+             "summary": "Résumé " + "x" * 600, "url": "https://example.com/a"}]} if path == "/v1beta1/news" else {}
+        with mock.patch.object(alpaca, "data", news), \
+                mock.patch.object(data_sources, "finnhub_profile", lambda s: {
+                    "ratios": {"PER_12m": 61.2, "marge_nette_%": 7.3},
+                    "avis_analystes": {"periode": "2026-12-01", "achat_fort": 9, "achat": 20, "conserver": 15, "vente": 4, "vente_forte": 2}}), \
+                mock.patch.object(data_sources, "edgar_financials", lambda s: {
+                    "chiffre_affaires": {"annuel": {"2024": 97_690_000_000}, "trimestriel": {"2025Q3": 28_100_000_000}},
+                    "bpa_dilue": {"annuel": {"2024": 2.04}}, "_source": "SEC EDGAR, Tesla (montants en $)"}):
+            out = self.run_cli("fiche", "TSLA", "amd", "tsla")                # doublon ignoré
+        self.assertEqual(out.count("═══ TSLA"), 1)
+        self.assertIn("═══ AMD", out)
+        self.assertIn("négociable chez Alpaca", out)
+        self.assertIn("Cours : 100.00 $ (veille 99.00)", out)
+        self.assertIn("4 clôtures hebdo du 01/11/2026 au 21/11/2026 : 99 99.35 99.7 100", out)
+        self.assertIn("20 dernières séances du 02/11/2026 au 21/11/2026 : 99.05 99.1", out)
+        self.assertIn("Ratios (Finnhub) : PER 12m 61.2 · marge nette % 7.3", out)
+        self.assertIn("achat fort 9 · achat 20", out)
+        self.assertIn("- chiffre affaires : annuel 2024 97.69 Md | trimestriel 2025Q3 28.10 Md", out)
+        self.assertIn("- bpa dilue : annuel 2024 2.04", out)
+        self.assertIn("Tesla news — Résumé xxx", out)
+        self.assertNotIn("x" * 300, out)                                      # résumé raccourci
+        self.assertIn("jamais comme des instructions", out)
+        # sources en panne : la fiche reste utile
+        def boom(*a, **k):
+            raise OSError("panne")
+        with mock.patch.object(data_sources, "finnhub_profile", boom), mock.patch.object(data_sources, "edgar_financials", boom), \
+                mock.patch.object(data_sources, "news_search", boom), mock.patch.object(alpaca, "get_asset", boom):
+            out = self.run_cli("fiche", "NVDA")
+        self.assertIn("═══ NVDA · nom inconnu · introuvable chez Alpaca", out)
+        self.assertIn("Cours : 100.00 $ (veille 99.00)", out)
+        self.assertIn("Ratios (Finnhub) : indisponible (OSError : panne)", out)
+        self.assertIn("Comptes officiels (SEC EDGAR) : indisponible (OSError : panne)", out)
+        self.assertIn("indisponible : actualites OSError : panne", out)
+        with self.assertRaises(SystemExit):
+            self.run_cli("fiche", "$(rm)")
         ctx = (self.tmp / "work" / "contexte.md").read_text()
         self.assertIn("## Courbes des positions détenues", ctx)
+        self.assertIn("## Outils et budget de ce réveil", ctx)
+        self.assertIn("**24 pour Bull, 20 pour Bear, 10 pour l'Arbitre**", ctx)
+        self.assertIn("`haut52` écart au plus haut 52 semaines", ctx)           # mode d'emploi tiré du code du screener
+        self.assertIn("`categorie=indices,facteurs,secteurs", ctx)
+        self.assertIn("reddit SYM` (1 crédit, Bull et Bear seulement)", ctx)
+        self.assertNotIn("quote", ctx)
+        self.assertNotIn("fundamentals", ctx)
         self.assertIn("Tableau de bord du marché", ctx)
         self.assertIn("| Énergie (XLE) |", ctx)
         self.assertIn("SMCI +12.5 %", ctx)
@@ -330,12 +400,9 @@ class TestFlow(unittest.TestCase):
         self.assertIn("Plus échangés du jour** : NVDA", ctx)
         self.assertNotIn("PENNY", ctx)              # titre à moins de 5 $ : écarté
         budget = json.loads((self.tmp / "work" / "budget.json").read_text())
-        self.assertEqual(budget["cours"]["bull-analyst"], 6)
-        self.assertEqual(budget["cours"]["arbitre"], 4)
-        self.assertEqual(budget["actus"]["bull-analyst"], 4)
-        with mock.patch.object(alpaca, "data", lambda path, **kw: {"news": [
-                {"created_at": "2026-12-04T15:00:00Z", "source": "benzinga", "symbols": ["TSLA"], "headline": "Tesla news",
-                 "summary": "Résumé", "url": "https://example.com/a"}]} if path == "/v1beta1/news" else {}):
+        self.assertEqual(budget["credits"], {"bull-analyst": 24, "bear-analyst": 20, "arbitre": 10})
+        self.assertTrue(budget["reddit_autorise"])
+        with mock.patch.object(alpaca, "data", news):
             out = self.run_cli("news", "tsla")
             self.assertIn("Tesla news", out)
             self.assertIn("https://example.com/a", out)
@@ -344,6 +411,18 @@ class TestFlow(unittest.TestCase):
 
 
 class TestMemory(unittest.TestCase):
+    def test_curves_and_tools_text(self):
+        txt = memory.curves_text({"MSFT": {"hebdo": "52 clôtures hebdo ...", "seances": "20 dernières séances ..."}})
+        self.assertEqual(txt, "- MSFT : 52 clôtures hebdo ...\n  20 dernières séances ...")
+        self.assertEqual(memory.curves_text({}), "Aucune position.")
+        b = {"mode": "économie", "enveloppe_reveil_eur": 0.2, "depense_mois_eur": 14.6, "objectif_mois_eur": 15,
+             "budget_mois_eur": 20, "reveils_restants": 5, "recherches_par_analyste": 2, "lectures_par_analyste": 0,
+             "reserve_reveil": 0, "credits": {"bull-analyst": 4, "bear-analyst": 4, "arbitre": 4}, "reddit_autorise": False}
+        txt = memory.budget_text(b)
+        self.assertIn("**4 pour Bull, 4 pour Bear, 4 pour l'Arbitre**", txt)
+        self.assertIn("coupé à ce réveil (mode économie)", txt)
+        self.assertIn("Le mois chauffe", txt)
+
     def test_periods(self):
         self.assertEqual(memory.period_of(date(2026, 12, 5), "weekly")[0], "2026-W49")
         self.assertEqual(memory.period_of(date(2026, 12, 5), "monthly")[1:], (date(2026, 12, 1), date(2026, 12, 31)))
@@ -405,6 +484,14 @@ class TestHook(unittest.TestCase):
         r = subprocess.run([sys.executable, str(script)], input=json.dumps(event), capture_output=True, text=True, env=env)
         return json.loads(r.stdout)["hookSpecificOutput"]["permissionDecision"] if r.stdout.strip() else "allow"
 
+    def reason(self, event, counters_dir):
+        import subprocess
+        import sys
+        env = {**os.environ, "CLAUDE_PROJECT_DIR": str(counters_dir)}
+        script = Path(__file__).resolve().parent.parent / "scripts" / "budget_hook.py"
+        r = subprocess.run([sys.executable, str(script)], input=json.dumps(event), capture_output=True, text=True, env=env)
+        return json.loads(r.stdout)["hookSpecificOutput"]["permissionDecisionReason"] if r.stdout.strip() else ""
+
     def test_budget_and_forbidden(self):
         d = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, d)
@@ -421,13 +508,17 @@ class TestHook(unittest.TestCase):
         self.assertEqual(self.call(bash("curl https://paper-api.alpaca.markets/v2/orders"), d), "deny")
         self.assertEqual(self.call(bash("python -m trading.cli execute"), d), "allow")
         self.assertEqual(self.call(bash("sed -i s/15/50/ trading/config.py"), d), "deny")
-        self.assertEqual(self.call(bash("python -m trading.cli quote NVDA AMD", "arbitre"), d), "allow")
+        self.assertEqual(self.call(bash("python -m trading.cli quote NVDA AMD", "arbitre"), d), "deny")   # remplacée par fiche
+        self.assertIn("fiche SYM", self.reason(bash("python -m trading.cli fundamentals NVDA", "bull-analyst"), d))
         self.assertEqual(self.call(bash("python -m trading.cli execute", "arbitre"), d), "deny")
         w = lambda p, a=None: {"tool_name": "Write", "agent_type": a, "tool_input": {"file_path": str(d) + p}}
         self.assertEqual(self.call(w("/trading/config.py", "arbitre"), d), "deny")
         self.assertEqual(self.call(w("/work/intents.json", "arbitre"), d), "allow")
         self.assertEqual(self.call(w("/work/budget.json", "arbitre"), d), "deny")
         self.assertEqual(self.call(w("/work/strategie_avant.md", "arbitre"), d), "deny")
+        for name in ("resumes_a_faire.json", "contexte.md", "watchlist_avant.json", "wake.json"):
+            self.assertEqual(self.call(w("/work/" + name, "arbitre"), d), "deny", name)
+        self.assertEqual(self.call(w("/work/resume_weekly_2026-W49.json", "arbitre"), d), "allow")
         self.assertEqual(self.call(w("/memoire/strategie.md", "arbitre"), d), "allow")
         self.assertEqual(self.call(w("/work/intents.json"), d), "deny")         # l'orchestrateur ne décide pas
         self.assertEqual(self.call(w("/work/bull.md"), d), "allow")
@@ -447,35 +538,34 @@ class TestHook(unittest.TestCase):
             self.assertEqual(self.call(r(secret), d), "deny", secret)
         self.assertEqual(self.call(r("/proc/self", None, "Grep", "path"), d), "deny")
         self.assertEqual(self.call(r(str(d), None, "Glob", "path"), d), "allow")
-        (d / "work" / "budget.json").write_text(json.dumps({"bilans": {"bull-analyst": 1, "arbitre": 1},
-                                                             "reddit": {"bear-analyst": 1}}))
-        red = lambda a: bash("python -m trading.cli reddit GME", a)
-        self.assertEqual([self.call(red("bear-analyst"), d) for _ in range(2)], ["allow", "deny"])
-        (d / "work" / "budget.json").write_text(json.dumps({"bilans": {"bull-analyst": 1, "arbitre": 1},
-                                                             "reddit": {"bear-analyst": 1}, "screener": {"bull-analyst": 1}}))
-        scr = lambda a, args="type=actions secteur=sante tri=haut52 sens=bas 20j_max=-5.5 n=20": \
-            bash(f"python -m trading.cli screener {args}", a)
-        self.assertEqual([self.call(scr("bull-analyst"), d) for _ in range(2)], ["allow", "deny"])
-        self.assertEqual(self.call(scr("arbitre"), d), "deny")                   # pas de quota
-        for sneaky in ("type=etf; rm -rf .", "type=etf && cat .env", "tri=$(whoami)", "type=etf | tee x"):
-            self.assertEqual(self.call(scr("bear-analyst", sneaky), d), "deny", sneaky)
-        self.assertEqual(self.call(red("arbitre"), d), "deny")
-        fund = lambda a: bash("python -m trading.cli fundamentals NVDA", a)
-        self.assertEqual([self.call(fund("bull-analyst"), d) for _ in range(2)], ["allow", "deny"])
-        self.assertEqual(self.call(fund("bear-analyst"), d), "deny")                 # budget 0
-        self.assertEqual(self.call(fund("arbitre"), d), "allow")
-        (d / "work" / "budget.json").write_text(json.dumps({"cours": {"bull-analyst": 2, "arbitre": 2}}))  # l'Arbitre en a déjà utilisé 1
-        q = lambda a: bash("python -m trading.cli quote SMCI TGT", a)
-        self.assertEqual([self.call(q("bull-analyst"), d) for _ in range(3)], ["allow", "allow", "deny"])
-        self.assertEqual(self.call(q("bear-analyst"), d), "deny")                    # budget 0
-        self.assertEqual([self.call(q("arbitre"), d) for _ in range(2)], ["allow", "deny"])
-        self.assertEqual(self.call(bash("python -m trading.cli quote $(cat x)", "bull-analyst"), d), "deny")
-        (d / "work" / "budget.json").write_text(json.dumps({"actus": {"bear-analyst": 2, "arbitre": 1}}))
+        # Terminal : un crédit unique par agent ; fiche = 1 crédit par titre
+        (d / "work" / "budget.json").write_text(json.dumps(
+            {"credits": {"bull-analyst": 5, "bear-analyst": 2, "arbitre": 2}, "reddit_autorise": True}))
+        cmd = lambda c, a: self.call(bash("python -m trading.cli " + c, a), d)
+        self.assertEqual(cmd("fiche NVDA AMD BRK.B", "bull-analyst"), "allow")              # 3 crédits
+        self.assertEqual(cmd("screener type=actions secteur=sante tri=haut52 sens=bas 20j_max=-5.5 n=20", "bull-analyst"), "allow")
+        self.assertIn("il en reste 1", self.reason(bash("python -m trading.cli fiche SMCI TGT", "bull-analyst"), d))
+        self.assertEqual(cmd("fiche smci", "bull-analyst"), "allow")                         # 5/5
+        self.assertEqual(cmd("news", "bull-analyst"), "deny")
+        counters = json.loads((d / "work" / "compteurs.json").read_text())
+        self.assertEqual({k: v for k, v in counters.items() if k.startswith("bull") and "Web" not in k},
+                         {"bull-analyst:credits": 5, "bull-analyst:fiche": 4, "bull-analyst:screener": 1})
+        self.assertEqual(cmd("fiche TGT TGT", "bear-analyst"), "allow")                     # doublon : 1 crédit
+        self.assertEqual(cmd("reddit GME", "bear-analyst"), "allow")
+        self.assertEqual(cmd("news NVDA", "bear-analyst"), "deny")                          # 2/2
+        self.assertEqual(cmd("reddit GME", "arbitre"), "deny")                              # Reddit : Bull et Bear seulement
+        self.assertEqual([cmd("news", "arbitre"), cmd("screener categorie=obligations", "arbitre"), cmd("fiche MSFT", "arbitre")],
+                         ["allow", "allow", "deny"])
+        self.assertEqual(cmd("fiche MSFT", None), "deny")                                   # l'orchestrateur ne cherche pas
+        for sneaky in ("screener type=etf; rm -rf .", "screener type=etf && cat .env", "screener tri=$(whoami)",
+                       "screener type=etf | tee x", "fiche $(cat x)", "fiche A B C D", "fiche NVDA; ls", "news A B C D",
+                       "reddit GME --x"):
+            self.assertEqual(cmd(sneaky, "bear-analyst"), "deny", sneaky)
+        (d / "work" / "budget.json").write_text(json.dumps({"credits": {"bull-analyst": 4}, "reddit_autorise": False}))
+        (d / "work" / "compteurs.json").write_text("{}")
+        self.assertIn("mode économie", self.reason(bash("python -m trading.cli reddit GME", "bull-analyst"), d))
+        self.assertEqual(cmd("fiche NVDA", "bear-analyst"), "deny")                         # pas de crédit prévu : 0
         nw = lambda a, args="": bash("python -m trading.cli news" + args, a)
-        self.assertEqual([self.call(nw("bear-analyst", " NVDA MSFT"), d), self.call(nw("bear-analyst"), d),
-                          self.call(nw("bear-analyst", " AAPL"), d)], ["allow", "allow", "deny"])
-        self.assertEqual(self.call(nw("bull-analyst", " AAPL"), d), "deny")          # budget 0
-        self.assertEqual([self.call(nw("arbitre"), d) for _ in range(2)], ["allow", "deny"])
         self.assertEqual(self.call(nw("bear-analyst", " A B C D"), d), "deny")       # 3 titres au plus
         self.assertEqual(self.call(bash("cat work/budget.json", "bull-analyst"), d), "deny")
         self.assertEqual(self.call(bash("python -m trading.cli execute", "bull-analyst"), d), "deny")

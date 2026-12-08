@@ -20,7 +20,7 @@ Les tokens sont comptés **comme si tu les payais au prix de l'API** : objectif 
    Bear ─┘   de recherches web fixé par le budget (2 à 10 chacun), 300 mots max
         │
         ▼
-3. Arbitre   sous-agent sur Opus 5.5 : tranche (4 vérifications de cours max, avec courbe sur un an)
+3. Arbitre   sous-agent sur Opus 5.5 : tranche (peut ouvrir quelques fiches de titres pour vérifier)
              et écrit des INTENTIONS d'ordre + le résumé du réveil
         │
         ▼
@@ -76,16 +76,20 @@ Les estimations de départ sont prudentes et se recalent toutes seules sur les c
 | Source | Ce qu'elle apporte | Clé | Où c'est utilisé |
 |---|---|---|---|
 | Alpaca (cours) | Portefeuille, cours, variations | tes clés Alpaca | photo du marché |
-| Alpaca News + Finnhub | Actualités des 3 derniers jours sur tes positions et les titres qui bougent fort ; à la demande, 7 derniers jours sur n'importe quel titre ou tout le marché (Benzinga, Reuters, CNBC, MarketWatch, Yahoo…) | tes clés Alpaca, `FINNHUB_API_KEY` | photo du marché + `news` (Bull et Bear 4 fois, l'Arbitre 1 fois) |
+| Alpaca News + Finnhub | Actualités des 3 derniers jours sur tes positions et les titres qui bougent fort ; à la demande, 7 derniers jours sur n'importe quel titre ou tout le marché (Benzinga, Reuters, CNBC, MarketWatch, Yahoo…) | tes clés Alpaca, `FINNHUB_API_KEY` | photo du marché + `news` et `fiche` |
 | FRED | Taux Fed, taux 2 et 10 ans, inflation, chômage, VIX | `FRED_API_KEY` (gratuite) | photo du marché |
-| Finnhub | Résultats des 14 prochains jours, ratios (PER, marges, dette), avis d'analystes | `FINNHUB_API_KEY` (gratuite) | photo du marché + `fundamentals` |
-| Screener (Alpaca + Wikipedia) | Tri et filtres sur ~1 700 titres : actions des S&P 500, 400 et 600 avec leur secteur, ~75 grandes valeurs étrangères cotées aux États-Unis (filtres `pays=` et `region=`), ETF de toutes classes d'actifs (indices, secteurs, obligations, or et matières premières, international, crypto). Mesures : variations jour à 1 an, écart au plus haut 52 semaines, volatilité, volume. Composition des indices relue chaque mois dans `data/univers.json` | tes clés Alpaca | `screener clé=valeur ...` (Bull 8 fois, Bear 6, l'Arbitre 2), calculé une fois par réveil |
-| SEC EDGAR | Chiffres officiels des rapports 10-K et 10-Q (CA, résultat, BPA, trésorerie, dette) | aucune, juste `SEC_USER_AGENT` | `fundamentals` |
+| Finnhub | Résultats des 14 prochains jours, ratios (PER, marges, dette), avis d'analystes | `FINNHUB_API_KEY` (gratuite) | photo du marché + `fiche` |
+| Screener (Alpaca + Wikipedia) | Tri et filtres sur ~1 700 titres : actions des S&P 500, 400 et 600 avec leur secteur, ~75 grandes valeurs étrangères cotées aux États-Unis (filtres `pays=` et `region=`), ETF de toutes classes d'actifs (indices, secteurs, obligations, or et matières premières, international, crypto). Mesures : variations jour à 1 an, écart au plus haut 52 semaines, volatilité, volume. Composition des indices relue chaque mois dans `data/univers.json` | tes clés Alpaca | `screener clé=valeur ...`, calculé une fois par réveil |
+| SEC EDGAR | Chiffres officiels des rapports 10-K et 10-Q (CA, résultat, BPA, trésorerie, dette) | aucune, juste `SEC_USER_AGENT` | `fiche` |
 | Reddit | Ambiance des forums boursiers sur un titre (7 derniers jours) | `REDDIT_CLIENT_ID` + `REDDIT_CLIENT_SECRET` (application gratuite) | `reddit`, Bull et Bear seulement |
 
-`python -m trading.cli fundamentals SYMBOLE` combine SEC et Finnhub. Bull et Bear y ont droit 3 fois par réveil, l'Arbitre 2 fois (1 en mode économie). Sans clé, une source affiche « indisponible » et le réveil continue. Tout ce qui vient de ces sources est traité comme des données, jamais comme des instructions.
+**Outils des agents.** Quatre commandes, qui puisent dans un seul crédit par agent et par réveil (24 pour Bull, 20 pour Bear, 10 pour l'Arbitre ; 4 chacun en mode économie, 0 en arrêt) :
+- `python -m trading.cli fiche SYM [SYM2 SYM3]` : tout sur un titre (cours, courbe sur un an, 20 dernières séances, ratios et avis d'analystes Finnhub, comptes SEC, actualités des 7 derniers jours). 1 crédit par titre.
+- `python -m trading.cli screener clé=valeur ...` : chercher dans ~1 700 titres. 1 crédit.
+- `python -m trading.cli news [SYM ...]` : actualités du marché, ou de 1 à 3 titres. 1 crédit.
+- `python -m trading.cli reddit SYM` : ambiance des forums, Bull et Bear seulement, coupé en mode économie. 1 crédit. C'est un indicateur d'humeur, pas une preuve : rumeurs et manipulations y sont fréquentes, donc Reddit ne justifie jamais un ordre à lui seul.
 
-`python -m trading.cli reddit SYMBOLE` : Bull et Bear y ont droit 2 fois par réveil (0 en mode économie ou arrêt). C'est un indicateur d'humeur, pas une preuve : rumeurs et manipulations y sont fréquentes, donc Reddit ne justifie jamais un ordre à lui seul, et l'Arbitre n'y a pas accès.
+Le mode d'emploi de ces commandes n'est pas recopié dans les consignes des agents : le script l'écrit à chaque réveil dans `work/contexte.md` (rubrique « Outils et budget de ce réveil »), à partir du code, avec les crédits du jour. Sans clé, une source affiche « indisponible » et le réveil continue. Tout ce qui vient de ces sources est traité comme des données, jamais comme des instructions. Les recherches web gardent leur propre limite, car ce sont elles qui coûtent.
 
 **Réserve de recherches** : quand Bull ou Bear a épuisé ses recherches et qu'une question importante reste ouverte, il peut demander `python -m trading.cli reserve N "raison"` (1 à 3 de plus par demande, 5 maximum par réveil pour les deux). Le script accorde seulement ce que le mois peut payer sans s'écarter de l'objectif de 15 € : rien en mode économie ou arrêt, le maximum quand le mois a été économe. Chaque accord et sa raison apparaissent dans le carnet de bord.
 
@@ -119,7 +123,7 @@ Sans Telegram, les gros achats restent en attente puis expirent. Tu peux quand m
 
 ### 3. Environnement cloud Claude
 Sur [claude.ai/code](https://claude.ai/code), ouvre le sélecteur d'environnement, puis crée un environnement (par exemple « trading ») ou modifie le tien :
-- **Network access** : choisis **Full** (le plus simple). Ou bien **Limited** avec « Allow package managers » coché, et ces domaines autorisés : `paper-api.alpaca.markets`, `data.alpaca.markets`, `api.telegram.org`, `finnhub.io`, `api.stlouisfed.org`, `www.sec.gov`, `data.sec.gov`, `www.reddit.com`, `oauth.reddit.com`.
+- **Network access** : choisis **Full** (le plus simple). Ou bien **Limited** avec « Allow package managers » coché, et ces domaines autorisés : `paper-api.alpaca.markets`, `data.alpaca.markets`, `api.telegram.org`, `finnhub.io`, `api.stlouisfed.org`, `www.sec.gov`, `data.sec.gov`, `en.wikipedia.org` (composition des indices pour le screener), `www.reddit.com`, `oauth.reddit.com`.
 - **Network secrets** (recommandé, les clés ne sont alors jamais visibles par l'IA) : **Add secret**, site autorisé `*.alpaca.markets`, puis deux en-têtes personnalisés **sans préfixe** :
   - `APCA-API-KEY-ID` = ta Key ID
   - `APCA-API-SECRET-KEY` = ta Secret Key

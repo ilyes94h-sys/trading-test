@@ -8,7 +8,7 @@ obligations, matières premières, international, crypto...).
 - Les cours viennent d'Alpaca (flux IEX, clôtures ajustées). Ils sont calculés une fois par réveil
   (pendant `prepare`) et gardés dans work/screener.json : chaque appel des agents ne coûte que la lecture.
 Pas de ratios (PER...) : les sources gratuites n'en donnent pas en masse. Pour un titre repéré, les
-agents utilisent ensuite `quote`, `fundamentals` et `news`.
+agents ouvrent ensuite sa `fiche`.
 """
 from __future__ import annotations
 
@@ -371,5 +371,5 @@ def run(cache: dict, args: list[str]) -> str:
     if not found:
         lines.append("Aucun titre ne correspond : élargis les critères.")
     lines.append("Mesures en % sauf prix ($) et volume (k$, flux IEX partiel) ; haut52 = écart au plus haut 52 semaines, "
-                 "vol20 = volatilité annualisée. Pour creuser un titre : quote, fundamentals, news.")
+                 "vol20 = volatilité annualisée. Pour creuser un titre : fiche SYMBOLE.")
     return "\n".join(lines)

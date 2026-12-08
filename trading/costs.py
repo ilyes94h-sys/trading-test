@@ -202,13 +202,9 @@ def compute_budget(conn, today: date) -> dict:
         "recherches_par_analyste": searches,
         "lectures_par_analyste": fetches,
         "reserve_reveil": reserve,
-        "verifications_arbitre": 0 if mode == "arrêt" else config.ARBITRE_QUOTE_BUDGET,
-        "cours": {a: (0 if mode == "arrêt" else 1 if mode == "économie" else n) for a, n in config.QUOTE_BUDGET.items()},
-        "actus": {a: (0 if mode == "arrêt" else 1 if mode == "économie" else n) for a, n in config.NEWS_BUDGET.items()},
-        "screener": {a: (0 if mode == "arrêt" else min(1, n) if mode == "économie" else n) for a, n in config.SCREENER_BUDGET.items()},
-        "reddit": {a: (0 if mode in ("arrêt", "économie") else n) for a, n in config.REDDIT_BUDGET.items()},
-        "bilans": {a: (0 if mode == "arrêt" else 1 if mode == "économie" else n)
-                   for a, n in config.FUNDAMENTALS_BUDGET.items()},
+        "credits": {a: (0 if mode == "arrêt" else min(n, config.TERMINAL_CREDITS_ECONOMY) if mode == "économie" else n)
+                    for a, n in config.TERMINAL_CREDITS.items()},
+        "reddit_autorise": mode in ("normal", "large"),
     }
 
 

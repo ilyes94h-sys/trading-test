@@ -66,6 +66,8 @@ class TestCosts(unittest.TestCase):
         self.assertIn(b["mode"], ("normal", "large"))
         self.assertGreaterEqual(b["recherches_par_analyste"], 5)  # 15 € sur 19 réveils : marge confortable
         self.assertTrue(config.SEARCHES_MIN <= b["recherches_par_analyste"] <= config.SEARCHES_MAX)
+        self.assertEqual(b["credits"], config.TERMINAL_CREDITS)
+        self.assertTrue(b["reddit_autorise"])
 
         def spend(eur):
             conn.execute("INSERT INTO api_costs(wake_id, agent, cost_usd) VALUES ('2026-12-01T14:13Z','x',?)",
@@ -76,8 +78,12 @@ class TestCosts(unittest.TestCase):
         self.assertEqual(tight["recherches_par_analyste"], config.SEARCHES_MIN)
         self.assertEqual(tight["lectures_par_analyste"], 0)
         self.assertEqual(tight["reserve_reveil"], 0)
+        self.assertEqual(set(tight["credits"].values()), {config.TERMINAL_CREDITS_ECONOMY})
+        self.assertFalse(tight["reddit_autorise"])
         spend(5.6)  # 19,60 € : un réveil de plus risquerait de dépasser 20 €
-        self.assertEqual(costs.compute_budget(conn, today)["mode"], "arrêt")
+        stop = costs.compute_budget(conn, today)
+        self.assertEqual(stop["mode"], "arrêt")
+        self.assertEqual(set(stop["credits"].values()), {0})
         # le coût mesuré par recherche se recale sur l'historique
         conn3 = db.connect(":memory:")
         for k in range(3):
