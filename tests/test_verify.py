@@ -63,13 +63,14 @@ class TestVerify(unittest.TestCase):
         self.assertEqual(verify_order(sell, ctx(held_qty=D("0.5"), fractionable=True, **small)).status, OK)
 
     def test_big_buy_needs_approval(self):
-        v = verify_order(buy(qty=80, price="100.10"), ctx())  # 8 008 $ = 8 % > 5 %
+        self.assertEqual(verify_order(buy(qty=80, price="100.10"), ctx()).status, OK)  # 8 008 $ = 8 % < 10 %
+        v = verify_order(buy(qty=110, price="100.10"), ctx())  # 11 011 $ = 11 % > 10 %
         self.assertEqual(v.status, NEEDS_APPROVAL)
-        self.assertEqual(verify_order(buy(qty=80, price="100.10"), ctx(skip_approval=True)).status, OK)
+        self.assertEqual(verify_order(buy(qty=110, price="100.10"), ctx(skip_approval=True)).status, OK)
 
     def test_wake_cumulative_buys_need_approval(self):
-        self.assertEqual(verify_order(buy(), ctx(wake_buys_value=D("10000"))).status, OK)        # 14 %
-        self.assertEqual(verify_order(buy(), ctx(wake_buys_value=D("11500"))).status, NEEDS_APPROVAL)  # 15,5 %
+        self.assertEqual(verify_order(buy(), ctx(wake_buys_value=D("20000"))).status, OK)        # 24 %
+        self.assertEqual(verify_order(buy(), ctx(wake_buys_value=D("21500"))).status, NEEDS_APPROVAL)  # 25,5 %
         sell = {**buy(qty=10, price="99.80"), "side": "sell"}
         self.assertEqual(verify_order(sell, ctx(held_qty=D("10"), wake_buys_value=D("50000"))).status, OK)
 

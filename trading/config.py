@@ -27,8 +27,8 @@ MAX_POSITION_PCT = Decimal("0.15")        # une action ne dépasse jamais 15 % d
 # ETF larges et diversifiés : jusqu'à 40 % par ligne (décision d'Ilyes du 05/12/2026)
 BROAD_ETFS = frozenset({"SPY", "VOO", "IVV", "VTI", "ITOT", "QQQ", "VT"})
 BROAD_ETF_MAX_POSITION_PCT = Decimal("0.40")
-APPROVAL_THRESHOLD_PCT = Decimal("0.05")  # au-dessus de 5 % : ton accord sur Telegram
-WAKE_BUYS_APPROVAL_PCT = Decimal("0.15")  # au-delà de 15 % d'achats cumulés dans un réveil : ton accord
+APPROVAL_THRESHOLD_PCT = Decimal("0.10")  # au-dessus de 10 % : ton accord sur Telegram
+WAKE_BUYS_APPROVAL_PCT = Decimal("0.25")  # au-delà de 25 % d'achats cumulés dans un réveil : ton accord
 APPROVAL_FOR_SELLS = False                # les ventes (qui réduisent le risque) passent sans accord
 CASH_RESERVE_PCT = Decimal("0.05")        # garder 5 % de liquidités
 MAX_POSITIONS = 15
