@@ -21,7 +21,7 @@ import sys
 from datetime import date, datetime, timezone
 from decimal import Decimal
 
-from . import alpaca, config, costs, data_sources, db, integrity, journal, memory, protections, telegram
+from . import alpaca, config, costs, data_sources, db, integrity, journal, memory, protections, screener, telegram
 from .verify import NEEDS_APPROVAL, OK, SYMBOL_RE, MarketContext, verify_order
 
 W = config.WORK_DIR
@@ -360,6 +360,11 @@ def cmd_prepare(_args):
         (W / "decision.md").write_text("**Décision** : plafond du budget IA du mois atteint, aucun agent lancé. "
                                        "Positions conservées sans changement.")
         print("BUDGET ATTEINT : ne lance aucun agent, passe directement à execute puis finish.")
+    if ok and budget["mode"] != "arrêt":
+        try:  # calcul une fois par réveil ; une panne ici n'empêche pas le réveil
+            print(screener.build_cache(W, memory.paris_today()))
+        except Exception as e:
+            print(f"Screener indisponible ce réveil ({type(e).__name__}) : les agents le recalculeront s'ils l'appellent.")
     print(f"Budget IA : mode {budget['mode']}, enveloppe {budget['enveloppe_reveil_eur']} € "
           f"({budget['depense_mois_eur']} € dépensés ce mois-ci, objectif {budget['objectif_mois_eur']} €, plafond {budget['budget_mois_eur']} €). "
           f"Recherches par analyste : {budget['recherches_par_analyste']}, lectures : {budget['lectures_par_analyste']}.")
@@ -378,6 +383,19 @@ def cmd_news(args):
     _wake()
     symbols = [s.upper() for s in args.symbols if SYMBOL_RE.match(s.upper())][:3]
     print(json.dumps(data_sources.news_search(symbols), indent=1, ensure_ascii=False))
+
+
+def cmd_screener(args):
+    """Trie et filtre l'univers (S&P 500/400/600 et ETF) sur les cours. Nombre d'appels compté par le garde-fou."""
+    _wake()
+    cache = _read_json(W / "screener.json")
+    if not cache:
+        try:
+            print(screener.build_cache(W, memory.paris_today()))
+        except Exception as e:
+            sys.exit(f"Screener indisponible ({type(e).__name__} : {str(e)[:150]}).")
+        cache = _read_json(W / "screener.json", {})
+    print(screener.run(cache, args.criteres))
 
 
 def cmd_reddit(args):
@@ -552,7 +570,7 @@ def cmd_finish(_args):
     dest = config.ARCHIVE_DIR / day[:4] / day[5:7] / wake_id.replace(":", "")
     dest.mkdir(parents=True, exist_ok=True)
     for f in W.iterdir():
-        if f.is_file() and f.name not in ("wake.json", "compteurs.json", "session.json", "agents.json"):
+        if f.is_file() and f.name not in ("wake.json", "compteurs.json", "session.json", "agents.json", "screener.json"):
             shutil.copy2(f, dest / f.name)
 
     try:
@@ -606,7 +624,7 @@ def _tool_usage(work_dir) -> dict[str, dict[str, str]]:
         if agent != "arbitre":
             row["recherches"] = f"{counters.get(f'{agent}:WebSearch', 0)}/{budget.get('recherches_par_analyste', 0)}"
             row["pages lues"] = f"{counters.get(f'{agent}:WebFetch', 0)}/{budget.get('lectures_par_analyste', 0)}"
-        for kind in ("actus", "bilans", "cours", "reddit"):
+        for kind in ("screener", "actus", "bilans", "cours", "reddit"):
             limit = budget.get(kind, {}).get(agent)
             if kind == "cours" and agent == "arbitre" and limit is None:
                 limit = budget.get("verifications_arbitre", 0)
@@ -643,6 +661,9 @@ def main(argv=None):
     nw = sub.add_parser("news")
     nw.add_argument("symbols", nargs="*")
     nw.set_defaults(func=cmd_news)
+    sc = sub.add_parser("screener")
+    sc.add_argument("criteres", nargs="*")
+    sc.set_defaults(func=cmd_screener)
     r = sub.add_parser("reddit")
     r.add_argument("symbol")
     r.set_defaults(func=cmd_reddit)

@@ -138,10 +138,10 @@ def get_snapshots(symbols: list[str]) -> dict:
     return data("/v2/stocks/snapshots", params={"symbols": ",".join(symbols), "feed": config.ALPACA_FEED}) or {}
 
 
-def get_daily_bars(symbols: list[str], days: int = 30) -> dict:
+def get_daily_bars(symbols: list[str], days: int = 30, calendar_days: int | None = None) -> dict:
     if not symbols:
         return {}
-    start = (datetime.now(timezone.utc) - timedelta(days=days * 2)).strftime("%Y-%m-%d")
+    start = (datetime.now(timezone.utc) - timedelta(days=calendar_days or days * 2)).strftime("%Y-%m-%d")
     out: dict = {}
     token = None
     while True:

@@ -84,7 +84,8 @@ QUOTE_BUDGET = {"bull-analyst": 3, "bear-analyst": 3, "arbitre": ARBITRE_QUOTE_B
 NEWS_BUDGET = {"bull-analyst": 4, "bear-analyst": 4, "arbitre": 1}  # `news` par réveil (Alpaca News, sans frais)
 REDDIT_BUDGET = {"bull-analyst": 2, "bear-analyst": 2}  # `reddit` par réveil (jamais l'Arbitre)
 FUNDAMENTALS_BUDGET = {"bull-analyst": 3, "bear-analyst": 3, "arbitre": 2}  # `fundamentals` par réveil
-WATCHLIST_MAX = 20
+SCREENER_BUDGET = {"bull-analyst": 8, "bear-analyst": 6, "arbitre": 2}  # `screener` par réveil (calcul fait une fois, sans frais)
+WATCHLIST_MAX = 40
 
 # --- Tableau de bord du marché (dans le contexte de chaque réveil) ---------------
 MARKET_DASHBOARD = {
