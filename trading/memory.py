@@ -361,7 +361,7 @@ Pour tout savoir d'un titre repéré ici ou ailleurs : `python -m trading.cli fi
 ## Règles de risque (codées en Python, non modifiables par les agents)
 {risk_rules_text()}
 
-## Stratégie active
+## Stratégie active (écrite par l'Arbitre)
 {strategy.strip() or '_Pas encore de stratégie : à définir lors de ce réveil._'}
 
 ## Mémoire périodique
