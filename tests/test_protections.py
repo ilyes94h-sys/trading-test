@@ -142,6 +142,18 @@ class TestProtections(unittest.TestCase):
         self.assertEqual(self.active(), {})                      # aucune protection GTC sur une fraction
         self.assertIn("Stop franchi", log[0])
 
+    def test_summary_shows_fraction_levels(self):
+        self.market_open = True
+        self.b.positions["MSFT"] = {"symbol": "MSFT", "qty": "0.2653", "qty_available": "0.2653",
+                                    "avg_entry_price": "452", "current_price": "453"}
+        lv, _ = protections.validate({"symbol": "MSFT", "stop_loss": 432}, Decimal(453))
+        protections.save_levels(self.conn, lv, "w", "r")
+        protections.sync(self.conn, "w")
+        s = protections.summary(self.conn)
+        self.assertEqual(s["MSFT"]["stop_choisi_par_ia"], "432.00")
+        self.assertIsNone(s["MSFT"]["stop_actif"])               # pas d'ordre chez Alpaca sur une fraction
+        self.assertIn("chaque réveil", s["MSFT"]["suivi"])
+
     def test_missing_key_keeps_current_level(self):
         for item in ({"symbol": "MSFT", "stop_loss": 380, "take_profit": 480}, {"symbol": "MSFT", "stop_loss": 390}):
             lv, _ = protections.validate(item, Decimal(410))
