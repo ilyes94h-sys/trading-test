@@ -155,7 +155,7 @@ Clique ensuite sur **Run now** pour un premier réveil de test, puis regarde `ca
 ## Suivre le test
 - **`carnet_de_bord.md`** : la page à lire. Performance vs SPY, positions, stratégie, derniers réveils, contrôle des montants de chaque ordre.
 - **Telegram** : un récapitulatif à chaque réveil, et les demandes d'accord avec deux boutons.
-- **`archives/AAAA/MM/<réveil>/`** : tout ce qu'ont vu et écrit les agents à chaque réveil (photo du marché, rapports Bull et Bear, décision, ordres, résultat des vérifications).
+- **`archives/AAAA/MM/<réveil>/`** : tout ce qu'ont vu et écrit les agents à chaque réveil (photo du marché, rapports Bull et Bear, décision, ordres, résultat des vérifications). `terminal.md` y liste chaque commande du terminal (fiche, screener, news, reddit), chaque recherche web et page lue, avec ce que l'agent a reçu : résultats complets gardés 30 jours, puis seules les commandes restent.
 - **`data/trading.db`** : la base SQLite complète (ouvrable avec [DB Browser for SQLite](https://sqlitebrowser.org)).
 
 ## Limites à garder en tête
