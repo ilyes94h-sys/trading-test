@@ -1,0 +1,4 @@
+{"orders": [],
+ "protections": [
+  {"symbol": "MSFT", "stop_loss": 444.00, "raison": "stop remonté de 432 à 444, juste sous le plus bas 20 j (446,22) et l'invalidation (446) : on aligne stop et invalidation, et la perte maximale passe à -1,9 % du prix d'entrée"}
+ ]}

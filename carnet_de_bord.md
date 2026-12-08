@@ -1,21 +1,21 @@
 # Carnet de bord
 
-_Mis à jour le 2026-12-07 21:13 (heure de Paris). Argent fictif : compte Alpaca papier._
+_Mis à jour le 2026-12-08 21:13 (heure de Paris). Argent fictif : compte Alpaca papier._
 
 ## Performance depuis le début
 
-Période 2026-12-06 → 2026-12-07 · 2 réveils · rendement -0.02 % vs SPY -1.14 % (écart +1.12 pts) · baisse max 0.02 % · ordres exécutés 2, bloqués 0, proposés 3 · glissement moyen -47.6 pb · coût IA simulé 1.28 $ (rendement net de l'IA -0.07 %)
+Période 2026-12-06 → 2026-12-08 · 3 réveils · rendement +0.23 % vs SPY -0.44 % (écart +0.67 pts) · baisse max 0.02 % · ordres exécutés 3, bloqués 0, proposés 3 · glissement moyen -38.3 pb · coût IA simulé 2.07 $ (rendement net de l'IA +0.16 %)
 
 ## 💶 Coût IA simulé (comme si les tokens étaient payés)
 
-Ce mois-ci : **1.11 €** dépensés · objectif 15 €, plafond 20 € · moyenne 0.55 € par réveil · projection fin de mois **11.06 €**
+Ce mois-ci : **1.78 €** dépensés · objectif 15 €, plafond 20 € · moyenne 0.59 € par réveil · projection fin de mois **11.89 €**
 
 | Agent | Modèle | Coût du mois | Tokens lus | Tokens écrits | Recherches |
 |---|---|---:|---:|---:|---:|
-| arbitre | claude-opus-5-5 | 0.44 € | 182 511 | 9 673 | 0 |
-| bull-analyst | claude-sonnet-5-5 | 0.35 € | 507 821 | 8 760 | 6 |
-| bear-analyst | claude-sonnet-5-5 | 0.29 € | 289 089 | 7 655 | 7 |
-| orchestrateur | claude-haiku-5-5 | 0.02 € | 760 310 | 15 264 | 0 |
+| arbitre | claude-opus-5-5 | 0.64 € | 261 758 | 11 856 | 0 |
+| bull-analyst | claude-sonnet-5-5 | 0.59 € | 884 969 | 13 641 | 10 |
+| bear-analyst | claude-sonnet-5-5 | 0.52 € | 559 064 | 12 614 | 12 |
+| orchestrateur | claude-haiku-5-5 | 0.04 € | 1 116 846 | 22 167 | 0 |
 
 Budget appliqué au dernier réveil : mode large, 10 recherches et 5 lectures par analyste, réserve 5.
 
@@ -23,10 +23,11 @@ Budget appliqué au dernier réveil : mode large, 10 recherches et 5 lectures pa
 
 | Titre | Quantité | Prix moyen | Cours | Poids | +/- latente |
 |---|---:|---:|---:|---:|---:|
-| MSFT | 0.2653 | 452.39 | 453.55 | 4.01 % | +0.25 % |
-| SPY | 0.2 | 724.85 | 719.84 | 4.8 % | -0.69 % |
+| LLY | 0.0634 | 1420.65 | 1427.06 | 3.01 % | +0.45 % |
+| MSFT | 0.2653 | 452.39 | 476.86 | 4.21 % | +5.41 % |
+| SPY | 0.2 | 724.85 | 725.02 | 4.82 % | +0.02 % |
 
-Valeur totale : **2999.3 $** · cash : 2735.01 $
+Valeur totale : **3006.93 $** · cash : 2644.94 $
 
 ## Stratégie active
 
@@ -70,6 +71,16 @@ Je relis cette stratégie à chaque résumé hebdomadaire. Je la change si deux 
 
 ## Derniers réveils
 
+### 2026-12-08T20:13Z
+
+**Marché** : rebond avant la Fed (SPY +0,5 %, XLK +1,5 %, MSFT +3,9 % sans cause identifiée) ; VIX autour de 22-23, 10 ans à 5,0 %. Fed et AVGO le 9/12, CPI et audition de Huang le 10/12.
+**Bull a dit** : conserver MSFT, LLY et SPY ; tranche SPY après le CPI ; AMGN en petite ligne de diversification (catalyseur non vérifié). **Bear a dit** : rien ajouter avant jeudi (Fed, vote budgétaire, CPI) ; NVDA à éviter (NT 10-Q, DOJ, plainte) ; AVGO binaire ; MSFT : ne pas renforcer, un stop suiveur se défend.
+**Décision** : aucun ordre. Bull et Bear s'accordent : attendre jeudi. AMGN est écartée pour l'instant, car son catalyseur n'est pas vérifié et la dette est lourde : à revoir après la Fed. NVDA reste exclue (règle 3).
+**Protections** : stop MSFT remonté de 432 à 444 (sous le plus bas 20 j de 446,22 et sous l'invalidation à 446), ce qui rend le stop cohérent avec l'invalidation (leçon W49). Stop LLY maintenu à 1335. Aucune protection déclenchée.
+**Thèses ouvertes** : SPY : socle indiciel, renforcé par tranches après le 10/12. MSFT : rebond d'un leader rentable survendu ; sortie sous 444/446 ou sur une révision d'Azure ou des dépenses IA. LLY : le retatrutide prolonge la croissance de l'obésité (dépôt FDA T1 2027) ; invalidée sous 1341 ou sur un problème de sécurité (taux d'arrêts 7,9 % à suivre).
+**À surveiller au prochain réveil** : réaction à la Fed et au dot plot ; résultats d'AVGO (thermomètre IA pour MSFT) ; 10-Q de NVDA ; CPI le 10/12 puis tranche SPY d'environ 5 % si le marché tient ; AMGN avec un catalyseur vérifié.
+**Suggestions pour Ilyes** : aucune.
+
 ### 2026-12-07T20:13Z
 
 **Marché** : la tech recule encore (XLK -2,6 %, NVDA -6,1 %, Tesla -10 %), SPY -1,1 %, défensifs stables ; Fed et AVGO le 9/12, CPI et audition de Huang le 10/12.
@@ -94,7 +105,7 @@ Je relis cette stratégie à chaque résumé hebdomadaire. Je la change si deux 
 
 | Réveil | Sens | Qté | Titre | Prix limite | Montant | Statut | Motif |
 |---|---|---:|---|---:|---:|---|---|
-| 2026-12-07T20:13Z | buy | 0.0634 | LLY | 1423.45 | 90.25 | envoyé | OK |
+| 2026-12-07T20:13Z | buy | 0.0634 | LLY | 1423.45 | 90.25 | exécuté | OK |
 | 2026-12-06T10:21Z | buy | 0.2653 | MSFT | 452.4 | 120.02 | exécuté | OK |
 | 2026-12-06T10:21Z | buy | 0.2 | SPY | 731.8 | 146.36 | exécuté | OK |
 

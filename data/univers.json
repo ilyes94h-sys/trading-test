@@ -1,0 +1,7511 @@
+{
+"maj": "2026-12-08",
+"source": "Wikipedia (listes S&P 500, 400, 600)",
+"titres": {
+"A": {
+"indice": "sp500",
+"nom": "Agilent Technologies",
+"secteur": "sante"
+},
+"AA": {
+"indice": "sp400",
+"nom": "Alcoa",
+"secteur": "materiaux"
+},
+"AAL": {
+"indice": "sp400",
+"nom": "American Airlines Group",
+"secteur": "industrie"
+},
+"AAMI": {
+"indice": "sp600",
+"nom": "Acadian Asset Management Inc.",
+"secteur": "finance"
+},
+"AAON": {
+"indice": "sp400",
+"nom": "AAON",
+"secteur": "industrie"
+},
+"AAP": {
+"indice": "sp600",
+"nom": "Advance Auto Parts, Inc.",
+"secteur": "conso_discretionnaire"
+},
+"AAPL": {
+"indice": "sp500",
+"nom": "Apple Inc.",
+"secteur": "tech"
+},
+"AAT": {
+"indice": "sp600",
+"nom": "American Assets Trust",
+"secteur": "immobilier"
+},
+"ABBV": {
+"indice": "sp500",
+"nom": "AbbVie",
+"secteur": "sante"
+},
+"ABCB": {
+"indice": "sp600",
+"nom": "Ameris Bancorp",
+"secteur": "finance"
+},
+"ABG": {
+"indice": "sp600",
+"nom": "Asbury Automotive Group",
+"secteur": "conso_discretionnaire"
+},
+"ABM": {
+"indice": "sp600",
+"nom": "ABM Industries, Inc.",
+"secteur": "industrie"
+},
+"ABNB": {
+"indice": "sp500",
+"nom": "Airbnb",
+"secteur": "conso_discretionnaire"
+},
+"ABR": {
+"indice": "sp600",
+"nom": "Arbor Realty Trust",
+"secteur": "finance"
+},
+"ABT": {
+"indice": "sp500",
+"nom": "Abbott Laboratories",
+"secteur": "sante"
+},
+"ACA": {
+"indice": "sp600",
+"nom": "Arcosa, Inc.",
+"secteur": "industrie"
+},
+"ACAD": {
+"indice": "sp600",
+"nom": "Acadia Pharmaceuticals",
+"secteur": "sante"
+},
+"ACGL": {
+"indice": "sp500",
+"nom": "Arch Capital Group",
+"secteur": "finance"
+},
+"ACHC": {
+"indice": "sp600",
+"nom": "Acadia Healthcare",
+"secteur": "sante"
+},
+"ACI": {
+"indice": "sp400",
+"nom": "Albertsons",
+"secteur": "conso_base"
+},
+"ACIW": {
+"indice": "sp600",
+"nom": "ACI Worldwide",
+"secteur": "tech"
+},
+"ACLS": {
+"indice": "sp600",
+"nom": "Axcelis Technologies, Inc.",
+"secteur": "tech"
+},
+"ACM": {
+"indice": "sp400",
+"nom": "AECOM",
+"secteur": "industrie"
+},
+"ACMR": {
+"indice": "sp600",
+"nom": "ACM Research, Inc.",
+"secteur": "tech"
+},
+"ACN": {
+"indice": "sp500",
+"nom": "Accenture",
+"secteur": "tech"
+},
+"ACT": {
+"indice": "sp600",
+"nom": "Enact Holdings, Inc.",
+"secteur": "finance"
+},
+"ADAM": {
+"indice": "sp600",
+"nom": "Adamas Trust, Inc.",
+"secteur": "immobilier"
+},
+"ADBE": {
+"indice": "sp500",
+"nom": "Adobe Inc.",
+"secteur": "tech"
+},
+"ADC": {
+"indice": "sp400",
+"nom": "Agree Realty",
+"secteur": "immobilier"
+},
+"ADEA": {
+"indice": "sp600",
+"nom": "Adeia, Inc.",
+"secteur": "tech"
+},
+"ADI": {
+"indice": "sp500",
+"nom": "Analog Devices",
+"secteur": "tech"
+},
+"ADIG": {
+"indice": "sp600",
+"nom": "ADI Global Distribution",
+"secteur": "tech"
+},
+"ADM": {
+"indice": "sp500",
+"nom": "Archer Daniels Midland",
+"secteur": "conso_base"
+},
+"ADMA": {
+"indice": "sp600",
+"nom": "ADMA Biologics, Inc.",
+"secteur": "sante"
+},
+"ADNT": {
+"indice": "sp600",
+"nom": "Adient",
+"secteur": "conso_discretionnaire"
+},
+"ADP": {
+"indice": "sp500",
+"nom": "Automatic Data Processing",
+"secteur": "industrie"
+},
+"ADSK": {
+"indice": "sp500",
+"nom": "Autodesk",
+"secteur": "tech"
+},
+"ADT": {
+"indice": "sp600",
+"nom": "ADT Inc.",
+"secteur": "conso_discretionnaire"
+},
+"ADUS": {
+"indice": "sp600",
+"nom": "Addus HomeCare Corp.",
+"secteur": "sante"
+},
+"AEE": {
+"indice": "sp500",
+"nom": "Ameren",
+"secteur": "services_publics"
+},
+"AEIS": {
+"indice": "sp400",
+"nom": "Advanced Energy",
+"secteur": "tech"
+},
+"AEO": {
+"indice": "sp600",
+"nom": "American Eagle Outfitters",
+"secteur": "conso_discretionnaire"
+},
+"AEP": {
+"indice": "sp500",
+"nom": "American Electric Power",
+"secteur": "services_publics"
+},
+"AESI": {
+"indice": "sp600",
+"nom": "Atlas Energy Solutions, Inc.",
+"secteur": "energie"
+},
+"AFG": {
+"indice": "sp400",
+"nom": "American Financial Group",
+"secteur": "finance"
+},
+"AFL": {
+"indice": "sp500",
+"nom": "Aflac",
+"secteur": "finance"
+},
+"AGCO": {
+"indice": "sp400",
+"nom": "AGCO",
+"secteur": "industrie"
+},
+"AGNC": {
+"indice": "sp400",
+"nom": "AGNC Investment",
+"secteur": "finance"
+},
+"AGNT": {
+"indice": "sp600",
+"nom": "eXp World Holdings, Inc.",
+"secteur": "immobilier"
+},
+"AGO": {
+"indice": "sp600",
+"nom": "Assured Guaranty Ltd.",
+"secteur": "finance"
+},
+"AGX": {
+"indice": "sp600",
+"nom": "Argan, Inc.",
+"secteur": "industrie"
+},
+"AGYS": {
+"indice": "sp600",
+"nom": "Agilysys, Inc.",
+"secteur": "tech"
+},
+"AHCO": {
+"indice": "sp600",
+"nom": "AdaptHealth Corp.",
+"secteur": "sante"
+},
+"AHR": {
+"indice": "sp400",
+"nom": "American Healthcare REIT",
+"secteur": "immobilier"
+},
+"AIG": {
+"indice": "sp500",
+"nom": "American International Group",
+"secteur": "finance"
+},
+"AIN": {
+"indice": "sp600",
+"nom": "Albany International Corp.",
+"secteur": "industrie"
+},
+"AIR": {
+"indice": "sp600",
+"nom": "AAR Corp.",
+"secteur": "industrie"
+},
+"AIT": {
+"indice": "sp400",
+"nom": "Applied Industrial Technologies",
+"secteur": "industrie"
+},
+"AIZ": {
+"indice": "sp500",
+"nom": "Assurant",
+"secteur": "finance"
+},
+"AJG": {
+"indice": "sp500",
+"nom": "Arthur J. Gallagher & Co.",
+"secteur": "finance"
+},
+"AKAM": {
+"indice": "sp500",
+"nom": "Akamai Technologies",
+"secteur": "tech"
+},
+"AKR": {
+"indice": "sp600",
+"nom": "Acadia Realty Trust",
+"secteur": "immobilier"
+},
+"ALB": {
+"indice": "sp500",
+"nom": "Albemarle Corporation",
+"secteur": "materiaux"
+},
+"ALG": {
+"indice": "sp600",
+"nom": "Alamo Group",
+"secteur": "industrie"
+},
+"ALGM": {
+"indice": "sp400",
+"nom": "Allegro MicroSystems",
+"secteur": "tech"
+},
+"ALGN": {
+"indice": "sp500",
+"nom": "Align Technology",
+"secteur": "sante"
+},
+"ALGT": {
+"indice": "sp600",
+"nom": "Allegiant Travel Company",
+"secteur": "industrie"
+},
+"ALHC": {
+"indice": "sp600",
+"nom": "Alignment Healthcare, Inc.",
+"secteur": "sante"
+},
+"ALK": {
+"indice": "sp400",
+"nom": "Alaska Air Group",
+"secteur": "industrie"
+},
+"ALKS": {
+"indice": "sp600",
+"nom": "Alkermes plc",
+"secteur": "sante"
+},
+"ALL": {
+"indice": "sp500",
+"nom": "Allstate",
+"secteur": "finance"
+},
+"ALLE": {
+"indice": "sp500",
+"nom": "Allegion",
+"secteur": "industrie"
+},
+"ALLY": {
+"indice": "sp400",
+"nom": "Ally Financial",
+"secteur": "finance"
+},
+"ALRM": {
+"indice": "sp600",
+"nom": "Alarm.Com, Inc.",
+"secteur": "finance"
+},
+"ALSN": {
+"indice": "sp400",
+"nom": "Allison Transmission",
+"secteur": "industrie"
+},
+"ALV": {
+"indice": "sp400",
+"nom": "Autoliv",
+"secteur": "conso_discretionnaire"
+},
+"AM": {
+"indice": "sp400",
+"nom": "Antero Midstream",
+"secteur": "energie"
+},
+"AMAT": {
+"indice": "sp500",
+"nom": "Applied Materials",
+"secteur": "tech"
+},
+"AMCR": {
+"indice": "sp500",
+"nom": "Amcor",
+"secteur": "materiaux"
+},
+"AMD": {
+"indice": "sp500",
+"nom": "Advanced Micro Devices",
+"secteur": "tech"
+},
+"AME": {
+"indice": "sp500",
+"nom": "Ametek",
+"secteur": "industrie"
+},
+"AMG": {
+"indice": "sp400",
+"nom": "Affiliated Managers Group",
+"secteur": "finance"
+},
+"AMGN": {
+"indice": "sp500",
+"nom": "Amgen",
+"secteur": "sante"
+},
+"AMH": {
+"indice": "sp400",
+"nom": "American Homes 4 Rent",
+"secteur": "immobilier"
+},
+"AMKR": {
+"indice": "sp400",
+"nom": "Amkor Technology",
+"secteur": "tech"
+},
+"AMN": {
+"indice": "sp600",
+"nom": "Amn Healthcare Services, Inc.",
+"secteur": "sante"
+},
+"AMP": {
+"indice": "sp500",
+"nom": "Ameriprise Financial",
+"secteur": "finance"
+},
+"AMPH": {
+"indice": "sp600",
+"nom": "Amphstar Pharmaceuticals, Inc.",
+"secteur": "sante"
+},
+"AMR": {
+"indice": "sp600",
+"nom": "Alpha Metallurgical Resources, Inc.",
+"secteur": "materiaux"
+},
+"AMRX": {
+"indice": "sp600",
+"nom": "Amneal Pharmaceuticals",
+"secteur": "sante"
+},
+"AMSF": {
+"indice": "sp600",
+"nom": "Amerisafe, Inc.",
+"secteur": "finance"
+},
+"AMT": {
+"indice": "sp500",
+"nom": "American Tower",
+"secteur": "immobilier"
+},
+"AMTM": {
+"indice": "sp600",
+"nom": "Amentum",
+"secteur": "industrie"
+},
+"AMZN": {
+"indice": "sp500",
+"nom": "Amazon",
+"secteur": "conso_discretionnaire"
+},
+"AN": {
+"indice": "sp400",
+"nom": "AutoNation",
+"secteur": "conso_discretionnaire"
+},
+"ANDE": {
+"indice": "sp600",
+"nom": "The Andersons, Inc.",
+"secteur": "conso_base"
+},
+"ANET": {
+"indice": "sp500",
+"nom": "Arista Networks",
+"secteur": "tech"
+},
+"ANF": {
+"indice": "sp400",
+"nom": "Abercrombie & Fitch",
+"secteur": "conso_discretionnaire"
+},
+"ANIP": {
+"indice": "sp600",
+"nom": "ANI Pharmaceuticals, Inc.",
+"secteur": "sante"
+},
+"AON": {
+"indice": "sp500",
+"nom": "Aon plc",
+"secteur": "finance"
+},
+"AORT": {
+"indice": "sp600",
+"nom": "Artivion",
+"secteur": "sante"
+},
+"AOS": {
+"indice": "sp500",
+"nom": "A. O. Smith",
+"secteur": "industrie"
+},
+"AOSL": {
+"indice": "sp600",
+"nom": "Alpha and Omega Semiconductor, Ltd.",
+"secteur": "tech"
+},
+"APA": {
+"indice": "sp500",
+"nom": "APA Corporation",
+"secteur": "energie"
+},
+"APAM": {
+"indice": "sp600",
+"nom": "Artisan Partners Asset Management, Inc.",
+"secteur": "finance"
+},
+"APD": {
+"indice": "sp500",
+"nom": "Air Products",
+"secteur": "materiaux"
+},
+"APG": {
+"indice": "sp400",
+"nom": "APi Group",
+"secteur": "industrie"
+},
+"APH": {
+"indice": "sp500",
+"nom": "Amphenol",
+"secteur": "tech"
+},
+"APLE": {
+"indice": "sp600",
+"nom": "Apple Hospitality REIT, Inc.",
+"secteur": "immobilier"
+},
+"APO": {
+"indice": "sp500",
+"nom": "Apollo Global Management",
+"secteur": "finance"
+},
+"APOG": {
+"indice": "sp600",
+"nom": "Apogee Enterprises, Inc.",
+"secteur": "industrie"
+},
+"APP": {
+"indice": "sp500",
+"nom": "AppLovin",
+"secteur": "communication"
+},
+"APPF": {
+"indice": "sp400",
+"nom": "AppFolio",
+"secteur": "tech"
+},
+"APTV": {
+"indice": "sp500",
+"nom": "Aptiv",
+"secteur": "conso_discretionnaire"
+},
+"AR": {
+"indice": "sp400",
+"nom": "Antero Resources",
+"secteur": "energie"
+},
+"ARCB": {
+"indice": "sp600",
+"nom": "ArcBest Corp.",
+"secteur": "industrie"
+},
+"ARE": {
+"indice": "sp500",
+"nom": "Alexandria Real Estate Equities",
+"secteur": "immobilier"
+},
+"ARES": {
+"indice": "sp500",
+"nom": "Ares Management",
+"secteur": "finance"
+},
+"ARLO": {
+"indice": "sp600",
+"nom": "Arlo Technologies",
+"secteur": "tech"
+},
+"ARMK": {
+"indice": "sp400",
+"nom": "Aramark",
+"secteur": "conso_discretionnaire"
+},
+"AROC": {
+"indice": "sp600",
+"nom": "Archrock, Inc.",
+"secteur": "energie"
+},
+"ARR": {
+"indice": "sp600",
+"nom": "Armour Residential REIT",
+"secteur": "immobilier"
+},
+"ARW": {
+"indice": "sp400",
+"nom": "Arrow Electronics",
+"secteur": "tech"
+},
+"ARWR": {
+"indice": "sp400",
+"nom": "Arrowhead Pharmaceuticals",
+"secteur": "sante"
+},
+"ASB": {
+"indice": "sp400",
+"nom": "Associated Bank",
+"secteur": "finance"
+},
+"ASH": {
+"indice": "sp400",
+"nom": "Ashland Inc.",
+"secteur": "materiaux"
+},
+"ASO": {
+"indice": "sp600",
+"nom": "Academy Sports + Outdoors",
+"secteur": "conso_discretionnaire"
+},
+"ASTE": {
+"indice": "sp600",
+"nom": "Astec Industries, Inc.",
+"secteur": "industrie"
+},
+"ASTH": {
+"indice": "sp600",
+"nom": "Astrana Health, Inc.",
+"secteur": "sante"
+},
+"ATEN": {
+"indice": "sp600",
+"nom": "A10 Networks, Inc.",
+"secteur": "tech"
+},
+"ATI": {
+"indice": "sp400",
+"nom": "ATI Inc.",
+"secteur": "industrie"
+},
+"ATMU": {
+"indice": "sp600",
+"nom": "Atmus Filtration Technologies Inc.",
+"secteur": "industrie"
+},
+"ATO": {
+"indice": "sp500",
+"nom": "Atmos Energy",
+"secteur": "services_publics"
+},
+"ATR": {
+"indice": "sp400",
+"nom": "AptarGroup",
+"secteur": "materiaux"
+},
+"AUB": {
+"indice": "sp600",
+"nom": "Atlantic Union Bankshares, Corp.",
+"secteur": "finance"
+},
+"AVA": {
+"indice": "sp600",
+"nom": "Avista Corporation",
+"secteur": "services_publics"
+},
+"AVAV": {
+"indice": "sp400",
+"nom": "AeroVironment",
+"secteur": "industrie"
+},
+"AVGO": {
+"indice": "sp500",
+"nom": "Broadcom",
+"secteur": "tech"
+},
+"AVNT": {
+"indice": "sp400",
+"nom": "Avient",
+"secteur": "materiaux"
+},
+"AVT": {
+"indice": "sp400",
+"nom": "Avnet",
+"secteur": "tech"
+},
+"AVTR": {
+"indice": "sp400",
+"nom": "Avantor",
+"secteur": "sante"
+},
+"AVY": {
+"indice": "sp500",
+"nom": "Avery Dennison",
+"secteur": "materiaux"
+},
+"AWI": {
+"indice": "sp600",
+"nom": "Armstrong World Industries, Inc.",
+"secteur": "industrie"
+},
+"AWK": {
+"indice": "sp500",
+"nom": "American Water Works",
+"secteur": "services_publics"
+},
+"AWR": {
+"indice": "sp600",
+"nom": "American States Water Company",
+"secteur": "services_publics"
+},
+"AX": {
+"indice": "sp600",
+"nom": "Axos Financial, Inc.",
+"secteur": "finance"
+},
+"AXON": {
+"indice": "sp500",
+"nom": "Axon Enterprise",
+"secteur": "industrie"
+},
+"AXP": {
+"indice": "sp500",
+"nom": "American Express",
+"secteur": "finance"
+},
+"AXTA": {
+"indice": "sp400",
+"nom": "Axalta",
+"secteur": "materiaux"
+},
+"AYI": {
+"indice": "sp400",
+"nom": "Acuity Inc.",
+"secteur": "industrie"
+},
+"AZO": {
+"indice": "sp500",
+"nom": "AutoZone",
+"secteur": "conso_discretionnaire"
+},
+"AZTA": {
+"indice": "sp600",
+"nom": "Azenta, Inc.",
+"secteur": "sante"
+},
+"AZZ": {
+"indice": "sp600",
+"nom": "AZZ, Inc.",
+"secteur": "industrie"
+},
+"BA": {
+"indice": "sp500",
+"nom": "Boeing",
+"secteur": "industrie"
+},
+"BAC": {
+"indice": "sp500",
+"nom": "Bank of America",
+"secteur": "finance"
+},
+"BAH": {
+"indice": "sp400",
+"nom": "Booz Allen Hamilton",
+"secteur": "industrie"
+},
+"BALL": {
+"indice": "sp500",
+"nom": "Ball Corporation",
+"secteur": "materiaux"
+},
+"BANC": {
+"indice": "sp600",
+"nom": "Banc Of California, Inc.",
+"secteur": "finance"
+},
+"BANF": {
+"indice": "sp600",
+"nom": "Bancfirst Corp",
+"secteur": "finance"
+},
+"BANR": {
+"indice": "sp600",
+"nom": "Banner Corporation",
+"secteur": "finance"
+},
+"BAX": {
+"indice": "sp500",
+"nom": "Baxter International",
+"secteur": "sante"
+},
+"BBT": {
+"indice": "sp600",
+"nom": "Beacon Financial Corp.",
+"secteur": "finance"
+},
+"BBWI": {
+"indice": "sp400",
+"nom": "Bath & Body Works, Inc.",
+"secteur": "conso_discretionnaire"
+},
+"BBY": {
+"indice": "sp500",
+"nom": "Best Buy",
+"secteur": "conso_discretionnaire"
+},
+"BC": {
+"indice": "sp400",
+"nom": "Brunswick",
+"secteur": "conso_discretionnaire"
+},
+"BCC": {
+"indice": "sp600",
+"nom": "Boise Cascade",
+"secteur": "industrie"
+},
+"BCO": {
+"indice": "sp400",
+"nom": "Brink's",
+"secteur": "industrie"
+},
+"BCPC": {
+"indice": "sp600",
+"nom": "Balchem Corporation",
+"secteur": "materiaux"
+},
+"BDC": {
+"indice": "sp400",
+"nom": "Belden Inc.",
+"secteur": "tech"
+},
+"BDX": {
+"indice": "sp500",
+"nom": "Becton Dickinson",
+"secteur": "sante"
+},
+"BE": {
+"indice": "sp500",
+"nom": "Bloom Energy",
+"secteur": "industrie"
+},
+"BEN": {
+"indice": "sp500",
+"nom": "Franklin Resources",
+"secteur": "finance"
+},
+"BF.B": {
+"indice": "sp500",
+"nom": "Brown–Forman",
+"secteur": "conso_base"
+},
+"BFAM": {
+"indice": "sp600",
+"nom": "Bright Horizons Family Solutions Inc.",
+"secteur": "conso_discretionnaire"
+},
+"BFH": {
+"indice": "sp600",
+"nom": "Bread Financial Holdings, Inc.",
+"secteur": "finance"
+},
+"BFS": {
+"indice": "sp600",
+"nom": "Saul Centers, Inc.",
+"secteur": "immobilier"
+},
+"BG": {
+"indice": "sp500",
+"nom": "Bunge Global",
+"secteur": "conso_base"
+},
+"BGC": {
+"indice": "sp600",
+"nom": "BGC Group, Inc.",
+"secteur": "finance"
+},
+"BHE": {
+"indice": "sp600",
+"nom": "Benchmark Electronics, Inc.",
+"secteur": "tech"
+},
+"BHF": {
+"indice": "sp400",
+"nom": "Brighthouse Financial",
+"secteur": "finance"
+},
+"BIIB": {
+"indice": "sp500",
+"nom": "Biogen",
+"secteur": "sante"
+},
+"BILL": {
+"indice": "sp400",
+"nom": "Bill Holdings",
+"secteur": "tech"
+},
+"BIO": {
+"indice": "sp400",
+"nom": "Bio-Rad Laboratories",
+"secteur": "sante"
+},
+"BJ": {
+"indice": "sp400",
+"nom": "BJ's Wholesale Club",
+"secteur": "conso_base"
+},
+"BJRI": {
+"indice": "sp600",
+"nom": "BJ's Restaurants, Inc.",
+"secteur": "conso_discretionnaire"
+},
+"BKE": {
+"indice": "sp600",
+"nom": "The Buckle, Inc.",
+"secteur": "conso_discretionnaire"
+},
+"BKNG": {
+"indice": "sp500",
+"nom": "Booking Holdings",
+"secteur": "conso_discretionnaire"
+},
+"BKR": {
+"indice": "sp500",
+"nom": "Baker Hughes",
+"secteur": "energie"
+},
+"BKU": {
+"indice": "sp600",
+"nom": "BankUnited, Inc.",
+"secteur": "finance"
+},
+"BL": {
+"indice": "sp600",
+"nom": "BlackLine Systems, Inc.",
+"secteur": "tech"
+},
+"BLFS": {
+"indice": "sp600",
+"nom": "BioLife Solutions, Inc.",
+"secteur": "sante"
+},
+"BLK": {
+"indice": "sp500",
+"nom": "BlackRock",
+"secteur": "finance"
+},
+"BLKB": {
+"indice": "sp600",
+"nom": "Blackbaud",
+"secteur": "tech"
+},
+"BMI": {
+"indice": "sp600",
+"nom": "Badger Meter, Inc.",
+"secteur": "tech"
+},
+"BMRN": {
+"indice": "sp400",
+"nom": "BioMarin Pharmaceutical",
+"secteur": "sante"
+},
+"BMY": {
+"indice": "sp500",
+"nom": "Bristol Myers Squibb",
+"secteur": "sante"
+},
+"BNL": {
+"indice": "sp600",
+"nom": "Broadstone Net Lease, Inc.",
+"secteur": "immobilier"
+},
+"BNY": {
+"indice": "sp500",
+"nom": "BNY Mellon",
+"secteur": "finance"
+},
+"BOH": {
+"indice": "sp600",
+"nom": "Bank of Hawaii",
+"secteur": "finance"
+},
+"BOOT": {
+"indice": "sp600",
+"nom": "Boot Barn Holdings, Inc.",
+"secteur": "conso_discretionnaire"
+},
+"BOX": {
+"indice": "sp600",
+"nom": "Box, Inc.",
+"secteur": "tech"
+},
+"BR": {
+"indice": "sp500",
+"nom": "Broadridge Financial Solutions",
+"secteur": "industrie"
+},
+"BRC": {
+"indice": "sp600",
+"nom": "Brady Corporation",
+"secteur": "industrie"
+},
+"BRK.B": {
+"indice": "sp500",
+"nom": "Berkshire Hathaway",
+"secteur": "finance"
+},
+"BRKR": {
+"indice": "sp400",
+"nom": "Bruker",
+"secteur": "sante"
+},
+"BRO": {
+"indice": "sp500",
+"nom": "Brown & Brown",
+"secteur": "finance"
+},
+"BROS": {
+"indice": "sp400",
+"nom": "Dutch Bros Inc.",
+"secteur": "conso_discretionnaire"
+},
+"BRX": {
+"indice": "sp400",
+"nom": "Brixmor Property Group",
+"secteur": "immobilier"
+},
+"BSX": {
+"indice": "sp500",
+"nom": "Boston Scientific",
+"secteur": "sante"
+},
+"BSY": {
+"indice": "sp400",
+"nom": "Bentley Systems",
+"secteur": "tech"
+},
+"BTSG": {
+"indice": "sp400",
+"nom": "BrightSpring Health Services",
+"secteur": "sante"
+},
+"BTU": {
+"indice": "sp600",
+"nom": "Peabody Energy, Inc.",
+"secteur": "energie"
+},
+"BURL": {
+"indice": "sp400",
+"nom": "Burlington Stores",
+"secteur": "conso_discretionnaire"
+},
+"BWA": {
+"indice": "sp400",
+"nom": "BorgWarner",
+"secteur": "conso_discretionnaire"
+},
+"BWXT": {
+"indice": "sp400",
+"nom": "BWX Technologies",
+"secteur": "industrie"
+},
+"BX": {
+"indice": "sp500",
+"nom": "Blackstone Inc.",
+"secteur": "finance"
+},
+"BXMT": {
+"indice": "sp600",
+"nom": "Blackstone Mortgage Trust, Inc.",
+"secteur": "finance"
+},
+"BXP": {
+"indice": "sp500",
+"nom": "BXP, Inc.",
+"secteur": "immobilier"
+},
+"BYD": {
+"indice": "sp400",
+"nom": "Boyd Gaming",
+"secteur": "conso_discretionnaire"
+},
+"C": {
+"indice": "sp500",
+"nom": "Citigroup",
+"secteur": "finance"
+},
+"CACC": {
+"indice": "sp600",
+"nom": "Credit Acceptance",
+"secteur": "finance"
+},
+"CACI": {
+"indice": "sp400",
+"nom": "CACI International",
+"secteur": "industrie"
+},
+"CAG": {
+"indice": "sp600",
+"nom": "Conagra Brands",
+"secteur": "conso_base"
+},
+"CAH": {
+"indice": "sp500",
+"nom": "Cardinal Health",
+"secteur": "sante"
+},
+"CAKE": {
+"indice": "sp600",
+"nom": "The Cheesecake Factory, Inc.",
+"secteur": "conso_discretionnaire"
+},
+"CALM": {
+"indice": "sp600",
+"nom": "Cal-Maine Foods, Inc.",
+"secteur": "conso_base"
+},
+"CALX": {
+"indice": "sp600",
+"nom": "Calix",
+"secteur": "tech"
+},
+"CALY": {
+"indice": "sp600",
+"nom": "Callaway Golf Company",
+"secteur": "conso_discretionnaire"
+},
+"CAR": {
+"indice": "sp400",
+"nom": "Avis Budget Group",
+"secteur": "industrie"
+},
+"CARG": {
+"indice": "sp600",
+"nom": "CarGurus",
+"secteur": "communication"
+},
+"CARR": {
+"indice": "sp500",
+"nom": "Carrier Global",
+"secteur": "industrie"
+},
+"CART": {
+"indice": "sp400",
+"nom": "Maplebear Inc.",
+"secteur": "conso_base"
+},
+"CASH": {
+"indice": "sp600",
+"nom": "Pathward Financial, Inc.",
+"secteur": "finance"
+},
+"CASY": {
+"indice": "sp500",
+"nom": "Casey's",
+"secteur": "conso_base"
+},
+"CAT": {
+"indice": "sp500",
+"nom": "Caterpillar Inc.",
+"secteur": "industrie"
+},
+"CATY": {
+"indice": "sp600",
+"nom": "Cathay General Bancorp",
+"secteur": "finance"
+},
+"CAVA": {
+"indice": "sp400",
+"nom": "Cava Group",
+"secteur": "conso_discretionnaire"
+},
+"CB": {
+"indice": "sp500",
+"nom": "Chubb Limited",
+"secteur": "finance"
+},
+"CBOE": {
+"indice": "sp500",
+"nom": "Cboe Global Markets",
+"secteur": "finance"
+},
+"CBRE": {
+"indice": "sp500",
+"nom": "CBRE Group",
+"secteur": "immobilier"
+},
+"CBRL": {
+"indice": "sp600",
+"nom": "Cracker Barrel",
+"secteur": "conso_discretionnaire"
+},
+"CBSH": {
+"indice": "sp400",
+"nom": "Commerce Bancshares",
+"secteur": "finance"
+},
+"CBT": {
+"indice": "sp400",
+"nom": "Cabot Corp",
+"secteur": "materiaux"
+},
+"CBU": {
+"indice": "sp600",
+"nom": "Community Bank System, Inc.",
+"secteur": "finance"
+},
+"CC": {
+"indice": "sp600",
+"nom": "Chemours",
+"secteur": "materiaux"
+},
+"CCI": {
+"indice": "sp500",
+"nom": "Crown Castle",
+"secteur": "immobilier"
+},
+"CCK": {
+"indice": "sp400",
+"nom": "Crown Holdings",
+"secteur": "materiaux"
+},
+"CCL": {
+"indice": "sp500",
+"nom": "Carnival Corporation",
+"secteur": "conso_discretionnaire"
+},
+"CCOI": {
+"indice": "sp600",
+"nom": "Cogent Communications Holdings, Inc.",
+"secteur": "communication"
+},
+"CCS": {
+"indice": "sp600",
+"nom": "Century Communities, Inc.",
+"secteur": "conso_discretionnaire"
+},
+"CDE": {
+"indice": "sp400",
+"nom": "Coeur Mining",
+"secteur": "materiaux"
+},
+"CDNS": {
+"indice": "sp500",
+"nom": "Cadence Design Systems",
+"secteur": "tech"
+},
+"CDP": {
+"indice": "sp400",
+"nom": "COPT Defense Properties",
+"secteur": "immobilier"
+},
+"CDW": {
+"indice": "sp500",
+"nom": "CDW Corporation",
+"secteur": "tech"
+},
+"CE": {
+"indice": "sp600",
+"nom": "Celanese",
+"secteur": "materiaux"
+},
+"CEG": {
+"indice": "sp500",
+"nom": "Constellation Energy",
+"secteur": "services_publics"
+},
+"CELH": {
+"indice": "sp400",
+"nom": "Celsius Holdings",
+"secteur": "conso_base"
+},
+"CENT": {
+"indice": "sp600",
+"nom": "Central Garden & Pet Company",
+"secteur": "conso_base"
+},
+"CENTA": {
+"indice": "sp600",
+"nom": "Central Garden & Pet Company (Class A)",
+"secteur": "conso_base"
+},
+"CENX": {
+"indice": "sp600",
+"nom": "Century Aluminum Company",
+"secteur": "materiaux"
+},
+"CERT": {
+"indice": "sp600",
+"nom": "Certara, Inc.",
+"secteur": "sante"
+},
+"CF": {
+"indice": "sp500",
+"nom": "CF Industries",
+"secteur": "materiaux"
+},
+"CFFN": {
+"indice": "sp600",
+"nom": "Capitol Federal Savings Bank",
+"secteur": "finance"
+},
+"CFG": {
+"indice": "sp500",
+"nom": "Citizens Financial Group",
+"secteur": "finance"
+},
+"CFR": {
+"indice": "sp400",
+"nom": "Frost Bank",
+"secteur": "finance"
+},
+"CG": {
+"indice": "sp400",
+"nom": "Carlyle Group (The)",
+"secteur": "finance"
+},
+"CGNX": {
+"indice": "sp400",
+"nom": "Cognex",
+"secteur": "tech"
+},
+"CHCO": {
+"indice": "sp600",
+"nom": "City Holding Company",
+"secteur": "finance"
+},
+"CHD": {
+"indice": "sp500",
+"nom": "Church & Dwight",
+"secteur": "conso_base"
+},
+"CHDN": {
+"indice": "sp400",
+"nom": "Churchill Downs Inc.",
+"secteur": "conso_discretionnaire"
+},
+"CHE": {
+"indice": "sp400",
+"nom": "Chemed Corp.",
+"secteur": "sante"
+},
+"CHEF": {
+"indice": "sp600",
+"nom": "Chefs' Warehouse, Inc.",
+"secteur": "conso_base"
+},
+"CHH": {
+"indice": "sp400",
+"nom": "Choice Hotels",
+"secteur": "conso_discretionnaire"
+},
+"CHRD": {
+"indice": "sp400",
+"nom": "Chord Energy",
+"secteur": "energie"
+},
+"CHRW": {
+"indice": "sp500",
+"nom": "C.H. Robinson",
+"secteur": "industrie"
+},
+"CHTR": {
+"indice": "sp500",
+"nom": "Charter Communications",
+"secteur": "communication"
+},
+"CHWY": {
+"indice": "sp400",
+"nom": "Chewy",
+"secteur": "conso_discretionnaire"
+},
+"CHYM": {
+"indice": "sp400",
+"nom": "Chime Financial",
+"secteur": "finance"
+},
+"CI": {
+"indice": "sp500",
+"nom": "Cigna",
+"secteur": "sante"
+},
+"CIEN": {
+"indice": "sp500",
+"nom": "Ciena",
+"secteur": "tech"
+},
+"CINF": {
+"indice": "sp500",
+"nom": "Cincinnati Financial",
+"secteur": "finance"
+},
+"CL": {
+"indice": "sp500",
+"nom": "Colgate-Palmolive",
+"secteur": "conso_base"
+},
+"CLF": {
+"indice": "sp400",
+"nom": "Cleveland-Cliffs",
+"secteur": "materiaux"
+},
+"CLH": {
+"indice": "sp400",
+"nom": "Clean Harbors",
+"secteur": "industrie"
+},
+"CLSK": {
+"indice": "sp600",
+"nom": "CleanSpark, Inc.",
+"secteur": "tech"
+},
+"CLX": {
+"indice": "sp500",
+"nom": "Clorox",
+"secteur": "conso_base"
+},
+"CMC": {
+"indice": "sp400",
+"nom": "Commercial Metals",
+"secteur": "materiaux"
+},
+"CMCSA": {
+"indice": "sp500",
+"nom": "Comcast",
+"secteur": "communication"
+},
+"CME": {
+"indice": "sp500",
+"nom": "CME Group",
+"secteur": "finance"
+},
+"CMG": {
+"indice": "sp500",
+"nom": "Chipotle Mexican Grill",
+"secteur": "conso_discretionnaire"
+},
+"CMI": {
+"indice": "sp500",
+"nom": "Cummins",
+"secteur": "industrie"
+},
+"CMS": {
+"indice": "sp500",
+"nom": "CMS Energy",
+"secteur": "services_publics"
+},
+"CNC": {
+"indice": "sp500",
+"nom": "Centene Corporation",
+"secteur": "sante"
+},
+"CNH": {
+"indice": "sp400",
+"nom": "CNH Industrial",
+"secteur": "industrie"
+},
+"CNK": {
+"indice": "sp600",
+"nom": "Cinemark Holdings, Inc.",
+"secteur": "communication"
+},
+"CNM": {
+"indice": "sp400",
+"nom": "Core & Main",
+"secteur": "industrie"
+},
+"CNMD": {
+"indice": "sp600",
+"nom": "CONMED Corporation",
+"secteur": "sante"
+},
+"CNO": {
+"indice": "sp400",
+"nom": "CNO Financial Group",
+"secteur": "finance"
+},
+"CNP": {
+"indice": "sp500",
+"nom": "CenterPoint Energy",
+"secteur": "services_publics"
+},
+"CNR": {
+"indice": "sp600",
+"nom": "Core Natural Resources, Inc.",
+"secteur": "energie"
+},
+"CNS": {
+"indice": "sp600",
+"nom": "Cohen & Steers, Inc.",
+"secteur": "finance"
+},
+"CNX": {
+"indice": "sp400",
+"nom": "CNX Resources",
+"secteur": "energie"
+},
+"CNXC": {
+"indice": "sp600",
+"nom": "Concentrix",
+"secteur": "industrie"
+},
+"CNXN": {
+"indice": "sp600",
+"nom": "PC Connection, Inc.",
+"secteur": "tech"
+},
+"COCO": {
+"indice": "sp600",
+"nom": "The Vita Coco Company",
+"secteur": "conso_base"
+},
+"COF": {
+"indice": "sp500",
+"nom": "Capital One",
+"secteur": "finance"
+},
+"COHR": {
+"indice": "sp500",
+"nom": "Coherent Corp.",
+"secteur": "tech"
+},
+"COHU": {
+"indice": "sp600",
+"nom": "Cohu, Inc.",
+"secteur": "tech"
+},
+"COIN": {
+"indice": "sp500",
+"nom": "Coinbase",
+"secteur": "finance"
+},
+"COKE": {
+"indice": "sp400",
+"nom": "Coca-Cola Consolidated",
+"secteur": "conso_base"
+},
+"COLB": {
+"indice": "sp400",
+"nom": "Columbia Banking System",
+"secteur": "finance"
+},
+"COLL": {
+"indice": "sp600",
+"nom": "Collegium Pharmaceutical, Inc.",
+"secteur": "sante"
+},
+"COLM": {
+"indice": "sp400",
+"nom": "Columbia Sportswear",
+"secteur": "conso_discretionnaire"
+},
+"CON": {
+"indice": "sp600",
+"nom": "Concentra Group Holdings Parent, Inc.",
+"secteur": "sante"
+},
+"COO": {
+"indice": "sp500",
+"nom": "Cooper Companies (The)",
+"secteur": "sante"
+},
+"COP": {
+"indice": "sp500",
+"nom": "ConocoPhillips",
+"secteur": "energie"
+},
+"COR": {
+"indice": "sp500",
+"nom": "Cencora",
+"secteur": "sante"
+},
+"CORT": {
+"indice": "sp400",
+"nom": "Corcept Therapeutics",
+"secteur": "sante"
+},
+"COST": {
+"indice": "sp500",
+"nom": "Costco",
+"secteur": "conso_base"
+},
+"COTY": {
+"indice": "sp600",
+"nom": "Coty",
+"secteur": "conso_base"
+},
+"CPAY": {
+"indice": "sp500",
+"nom": "Corpay",
+"secteur": "finance"
+},
+"CPB": {
+"indice": "sp600",
+"nom": "The Campbell's Company",
+"secteur": "conso_base"
+},
+"CPF": {
+"indice": "sp600",
+"nom": "Central Pacific Financial Corp.",
+"secteur": "finance"
+},
+"CPK": {
+"indice": "sp600",
+"nom": "Chesapeake Utilities Corp.",
+"secteur": "services_publics"
+},
+"CPRT": {
+"indice": "sp500",
+"nom": "Copart",
+"secteur": "industrie"
+},
+"CPT": {
+"indice": "sp500",
+"nom": "Camden Property Trust",
+"secteur": "immobilier"
+},
+"CR": {
+"indice": "sp400",
+"nom": "Crane",
+"secteur": "industrie"
+},
+"CRBG": {
+"indice": "sp400",
+"nom": "Corebridge Financial",
+"secteur": "finance"
+},
+"CRC": {
+"indice": "sp600",
+"nom": "California Resources Corporation",
+"secteur": "energie"
+},
+"CRGY": {
+"indice": "sp600",
+"nom": "Crescent Energy Company",
+"secteur": "energie"
+},
+"CRH": {
+"indice": "sp500",
+"nom": "CRH plc",
+"secteur": "materiaux"
+},
+"CRI": {
+"indice": "sp600",
+"nom": "Carter's, Inc.",
+"secteur": "conso_discretionnaire"
+},
+"CRK": {
+"indice": "sp600",
+"nom": "Comstock Resources, Inc.",
+"secteur": "energie"
+},
+"CRL": {
+"indice": "sp500",
+"nom": "Charles River Laboratories",
+"secteur": "sante"
+},
+"CRM": {
+"indice": "sp500",
+"nom": "Salesforce",
+"secteur": "tech"
+},
+"CROX": {
+"indice": "sp400",
+"nom": "Crocs",
+"secteur": "conso_discretionnaire"
+},
+"CRS": {
+"indice": "sp400",
+"nom": "Carpenter Technology",
+"secteur": "industrie"
+},
+"CRSR": {
+"indice": "sp600",
+"nom": "Corsair Gaming",
+"secteur": "tech"
+},
+"CRUS": {
+"indice": "sp400",
+"nom": "Cirrus Logic",
+"secteur": "tech"
+},
+"CRVL": {
+"indice": "sp600",
+"nom": "CorVel Corporation",
+"secteur": "sante"
+},
+"CRWD": {
+"indice": "sp500",
+"nom": "CrowdStrike",
+"secteur": "tech"
+},
+"CSCO": {
+"indice": "sp500",
+"nom": "Cisco",
+"secteur": "tech"
+},
+"CSGP": {
+"indice": "sp500",
+"nom": "CoStar Group",
+"secteur": "immobilier"
+},
+"CSL": {
+"indice": "sp400",
+"nom": "Carlisle Companies",
+"secteur": "industrie"
+},
+"CSR": {
+"indice": "sp600",
+"nom": "Centerspace Trust",
+"secteur": "immobilier"
+},
+"CSW": {
+"indice": "sp600",
+"nom": "CSW Industrials, Inc.",
+"secteur": "industrie"
+},
+"CSX": {
+"indice": "sp500",
+"nom": "CSX Corporation",
+"secteur": "industrie"
+},
+"CTAS": {
+"indice": "sp500",
+"nom": "Cintas",
+"secteur": "industrie"
+},
+"CTRE": {
+"indice": "sp400",
+"nom": "CareTrust REIT",
+"secteur": "immobilier"
+},
+"CTS": {
+"indice": "sp600",
+"nom": "CTS Corporation",
+"secteur": "tech"
+},
+"CTSH": {
+"indice": "sp500",
+"nom": "Cognizant",
+"secteur": "tech"
+},
+"CTVA": {
+"indice": "sp400",
+"nom": "Corteva",
+"secteur": "materiaux"
+},
+"CUBE": {
+"indice": "sp400",
+"nom": "CubeSmart",
+"secteur": "immobilier"
+},
+"CUBI": {
+"indice": "sp600",
+"nom": "Customers Bancorp, Inc.",
+"secteur": "finance"
+},
+"CURB": {
+"indice": "sp600",
+"nom": "Curbline Properties Corp.",
+"secteur": "immobilier"
+},
+"CUZ": {
+"indice": "sp400",
+"nom": "Cousins Properties",
+"secteur": "immobilier"
+},
+"CVBF": {
+"indice": "sp600",
+"nom": "CVB Financial Corp.",
+"secteur": "finance"
+},
+"CVCO": {
+"indice": "sp600",
+"nom": "Cavco Industries, Inc.",
+"secteur": "conso_discretionnaire"
+},
+"CVI": {
+"indice": "sp600",
+"nom": "CVR Energy, Inc.",
+"secteur": "energie"
+},
+"CVLT": {
+"indice": "sp400",
+"nom": "CommVault Systems",
+"secteur": "tech"
+},
+"CVNA": {
+"indice": "sp500",
+"nom": "Carvana",
+"secteur": "conso_discretionnaire"
+},
+"CVS": {
+"indice": "sp500",
+"nom": "CVS Health",
+"secteur": "sante"
+},
+"CVSA": {
+"indice": "sp600",
+"nom": "Covista Inc.",
+"secteur": "conso_discretionnaire"
+},
+"CVX": {
+"indice": "sp500",
+"nom": "Chevron Corporation",
+"secteur": "energie"
+},
+"CW": {
+"indice": "sp400",
+"nom": "Curtiss-Wright",
+"secteur": "industrie"
+},
+"CWEN": {
+"indice": "sp600",
+"nom": "Clearway Energy, Inc.",
+"secteur": "services_publics"
+},
+"CWK": {
+"indice": "sp600",
+"nom": "Cushman & Wakefield plc",
+"secteur": "immobilier"
+},
+"CWST": {
+"indice": "sp600",
+"nom": "Casella Waste Systems, Inc.",
+"secteur": "industrie"
+},
+"CWT": {
+"indice": "sp600",
+"nom": "California Water Service Group",
+"secteur": "services_publics"
+},
+"CXM": {
+"indice": "sp600",
+"nom": "Sprinklr, Inc.",
+"secteur": "tech"
+},
+"CXT": {
+"indice": "sp400",
+"nom": "Crane NXT",
+"secteur": "tech"
+},
+"CXW": {
+"indice": "sp600",
+"nom": "CoreCivic",
+"secteur": "industrie"
+},
+"CYTK": {
+"indice": "sp400",
+"nom": "Cytokinetics",
+"secteur": "sante"
+},
+"CZR": {
+"indice": "sp600",
+"nom": "Caesars Entertainment",
+"secteur": "conso_discretionnaire"
+},
+"D": {
+"indice": "sp500",
+"nom": "Dominion Energy",
+"secteur": "services_publics"
+},
+"DAL": {
+"indice": "sp500",
+"nom": "Delta Air Lines",
+"secteur": "industrie"
+},
+"DAN": {
+"indice": "sp600",
+"nom": "Dana Incorporated",
+"secteur": "conso_discretionnaire"
+},
+"DAR": {
+"indice": "sp400",
+"nom": "Darling Ingredients",
+"secteur": "conso_base"
+},
+"DASH": {
+"indice": "sp500",
+"nom": "DoorDash",
+"secteur": "conso_discretionnaire"
+},
+"DAVE": {
+"indice": "sp600",
+"nom": "Dave, Inc.",
+"secteur": "finance"
+},
+"DBD": {
+"indice": "sp600",
+"nom": "Diebold Nixdorf",
+"secteur": "tech"
+},
+"DBX": {
+"indice": "sp400",
+"nom": "Dropbox",
+"secteur": "tech"
+},
+"DCH": {
+"indice": "sp600",
+"nom": "Dauch Corporation",
+"secteur": "conso_discretionnaire"
+},
+"DCI": {
+"indice": "sp400",
+"nom": "Donaldson Company",
+"secteur": "industrie"
+},
+"DCOM": {
+"indice": "sp600",
+"nom": "Dime Community Bancshares, Inc.",
+"secteur": "finance"
+},
+"DD": {
+"indice": "sp500",
+"nom": "DuPont",
+"secteur": "industrie"
+},
+"DDOG": {
+"indice": "sp500",
+"nom": "Datadog",
+"secteur": "tech"
+},
+"DE": {
+"indice": "sp500",
+"nom": "Deere & Company",
+"secteur": "industrie"
+},
+"DEA": {
+"indice": "sp600",
+"nom": "Easterly Government Properties, Inc.",
+"secteur": "immobilier"
+},
+"DECK": {
+"indice": "sp500",
+"nom": "Deckers Brands",
+"secteur": "conso_discretionnaire"
+},
+"DEI": {
+"indice": "sp600",
+"nom": "Douglas Emmett",
+"secteur": "immobilier"
+},
+"DELL": {
+"indice": "sp500",
+"nom": "Dell Technologies",
+"secteur": "tech"
+},
+"DFH": {
+"indice": "sp600",
+"nom": "Dream Finders Homes, Inc.",
+"secteur": "conso_discretionnaire"
+},
+"DFIN": {
+"indice": "sp600",
+"nom": "Donnelley Financial Solutions, Inc.",
+"secteur": "finance"
+},
+"DG": {
+"indice": "sp500",
+"nom": "Dollar General",
+"secteur": "conso_base"
+},
+"DGII": {
+"indice": "sp600",
+"nom": "Digi International Inc.",
+"secteur": "tech"
+},
+"DGX": {
+"indice": "sp500",
+"nom": "Quest Diagnostics",
+"secteur": "sante"
+},
+"DHI": {
+"indice": "sp500",
+"nom": "D. R. Horton",
+"secteur": "conso_discretionnaire"
+},
+"DHR": {
+"indice": "sp500",
+"nom": "Danaher Corporation",
+"secteur": "sante"
+},
+"DINO": {
+"indice": "sp400",
+"nom": "HF Sinclair",
+"secteur": "energie"
+},
+"DIOD": {
+"indice": "sp600",
+"nom": "Diodes Incorporated",
+"secteur": "tech"
+},
+"DIS": {
+"indice": "sp500",
+"nom": "Walt Disney Company (The)",
+"secteur": "communication"
+},
+"DKS": {
+"indice": "sp400",
+"nom": "Dick's Sporting Goods",
+"secteur": "conso_discretionnaire"
+},
+"DLB": {
+"indice": "sp400",
+"nom": "Dolby",
+"secteur": "tech"
+},
+"DLR": {
+"indice": "sp500",
+"nom": "Digital Realty",
+"secteur": "immobilier"
+},
+"DLTR": {
+"indice": "sp500",
+"nom": "Dollar Tree",
+"secteur": "conso_base"
+},
+"DLX": {
+"indice": "sp600",
+"nom": "Deluxe Corporation",
+"secteur": "industrie"
+},
+"DMC": {
+"indice": "sp600",
+"nom": "Del Monte Corporation",
+"secteur": "conso_base"
+},
+"DNOW": {
+"indice": "sp600",
+"nom": "NOW Inc",
+"secteur": "industrie"
+},
+"DOC": {
+"indice": "sp500",
+"nom": "Healthpeak Properties",
+"secteur": "immobilier"
+},
+"DOCN": {
+"indice": "sp400",
+"nom": "DigitalOcean",
+"secteur": "tech"
+},
+"DOCS": {
+"indice": "sp400",
+"nom": "Doximity",
+"secteur": "sante"
+},
+"DOCU": {
+"indice": "sp400",
+"nom": "Docusign",
+"secteur": "tech"
+},
+"DORM": {
+"indice": "sp600",
+"nom": "Dorman Products, Inc.",
+"secteur": "conso_discretionnaire"
+},
+"DOV": {
+"indice": "sp500",
+"nom": "Dover Corporation",
+"secteur": "industrie"
+},
+"DOW": {
+"indice": "sp500",
+"nom": "Dow Inc.",
+"secteur": "materiaux"
+},
+"DPZ": {
+"indice": "sp500",
+"nom": "Domino's",
+"secteur": "conso_discretionnaire"
+},
+"DRH": {
+"indice": "sp600",
+"nom": "DiamondRock Hospitality Company",
+"secteur": "immobilier"
+},
+"DRI": {
+"indice": "sp500",
+"nom": "Darden Restaurants",
+"secteur": "conso_discretionnaire"
+},
+"DT": {
+"indice": "sp400",
+"nom": "Dynatrace",
+"secteur": "tech"
+},
+"DTE": {
+"indice": "sp500",
+"nom": "DTE Energy",
+"secteur": "services_publics"
+},
+"DTM": {
+"indice": "sp400",
+"nom": "DT Midstream",
+"secteur": "energie"
+},
+"DUK": {
+"indice": "sp500",
+"nom": "Duke Energy",
+"secteur": "services_publics"
+},
+"DUOL": {
+"indice": "sp400",
+"nom": "Duolingo",
+"secteur": "conso_discretionnaire"
+},
+"DV": {
+"indice": "sp600",
+"nom": "DoubleVerify Holdings Inc.",
+"secteur": "communication"
+},
+"DVA": {
+"indice": "sp500",
+"nom": "DaVita",
+"secteur": "sante"
+},
+"DVN": {
+"indice": "sp500",
+"nom": "Devon Energy",
+"secteur": "energie"
+},
+"DXC": {
+"indice": "sp600",
+"nom": "DXC Technology",
+"secteur": "tech"
+},
+"DXCM": {
+"indice": "sp500",
+"nom": "Dexcom",
+"secteur": "sante"
+},
+"DXPE": {
+"indice": "sp600",
+"nom": "DXP Enterprises, Inc.",
+"secteur": "industrie"
+},
+"DY": {
+"indice": "sp400",
+"nom": "Dycom Industries",
+"secteur": "industrie"
+},
+"EAT": {
+"indice": "sp400",
+"nom": "Brinker International",
+"secteur": "conso_discretionnaire"
+},
+"EBAY": {
+"indice": "sp500",
+"nom": "eBay Inc.",
+"secteur": "conso_discretionnaire"
+},
+"EBC": {
+"indice": "sp600",
+"nom": "Eastern Bankshares, Inc.",
+"secteur": "finance"
+},
+"ECG": {
+"indice": "sp600",
+"nom": "Everus Construction Group, Inc.",
+"secteur": "industrie"
+},
+"ECHO": {
+"indice": "sp500",
+"nom": "EchoStar",
+"secteur": "communication"
+},
+"ECL": {
+"indice": "sp500",
+"nom": "Ecolab",
+"secteur": "materiaux"
+},
+"ECPG": {
+"indice": "sp600",
+"nom": "Encore Capital Group, Inc.",
+"secteur": "finance"
+},
+"ED": {
+"indice": "sp500",
+"nom": "Consolidated Edison",
+"secteur": "services_publics"
+},
+"EEFT": {
+"indice": "sp400",
+"nom": "Euronet Worldwide",
+"secteur": "finance"
+},
+"EFC": {
+"indice": "sp600",
+"nom": "Ellington Financial, Inc.",
+"secteur": "finance"
+},
+"EFOR": {
+"indice": "sp600",
+"nom": "Everforth Inc.",
+"secteur": "tech"
+},
+"EFX": {
+"indice": "sp500",
+"nom": "Equifax",
+"secteur": "industrie"
+},
+"EG": {
+"indice": "sp500",
+"nom": "Everest Group",
+"secteur": "finance"
+},
+"EGBN": {
+"indice": "sp600",
+"nom": "Eagle Bancorp Inc",
+"secteur": "finance"
+},
+"EGP": {
+"indice": "sp400",
+"nom": "EastGroup Properties",
+"secteur": "immobilier"
+},
+"EHC": {
+"indice": "sp400",
+"nom": "Encompass Health",
+"secteur": "sante"
+},
+"EIG": {
+"indice": "sp600",
+"nom": "Employers Holdings, Inc.",
+"secteur": "finance"
+},
+"EIX": {
+"indice": "sp500",
+"nom": "Edison International",
+"secteur": "services_publics"
+},
+"EL": {
+"indice": "sp500",
+"nom": "Estée Lauder Companies (The)",
+"secteur": "conso_base"
+},
+"ELAN": {
+"indice": "sp400",
+"nom": "Elanco",
+"secteur": "sante"
+},
+"ELF": {
+"indice": "sp400",
+"nom": "e.l.f. Beauty",
+"secteur": "conso_base"
+},
+"ELS": {
+"indice": "sp400",
+"nom": "Equity Lifestyle Properties",
+"secteur": "immobilier"
+},
+"ELV": {
+"indice": "sp500",
+"nom": "Elevance Health",
+"secteur": "sante"
+},
+"EME": {
+"indice": "sp500",
+"nom": "Emcor",
+"secteur": "industrie"
+},
+"EMN": {
+"indice": "sp600",
+"nom": "Eastman Chemical Company",
+"secteur": "materiaux"
+},
+"EMR": {
+"indice": "sp500",
+"nom": "Emerson Electric",
+"secteur": "industrie"
+},
+"ENOV": {
+"indice": "sp600",
+"nom": "Enovis",
+"secteur": "sante"
+},
+"ENPH": {
+"indice": "sp600",
+"nom": "Enphase Energy",
+"secteur": "tech"
+},
+"ENR": {
+"indice": "sp600",
+"nom": "Energizer",
+"secteur": "conso_base"
+},
+"ENS": {
+"indice": "sp400",
+"nom": "EnerSys",
+"secteur": "industrie"
+},
+"ENSG": {
+"indice": "sp400",
+"nom": "Ensign Group",
+"secteur": "sante"
+},
+"ENTG": {
+"indice": "sp400",
+"nom": "Entegris",
+"secteur": "tech"
+},
+"ENVA": {
+"indice": "sp600",
+"nom": "Enova International, Inc.",
+"secteur": "finance"
+},
+"EOG": {
+"indice": "sp500",
+"nom": "EOG Resources",
+"secteur": "energie"
+},
+"EPAC": {
+"indice": "sp600",
+"nom": "Enerpac Tool Group",
+"secteur": "industrie"
+},
+"EPAM": {
+"indice": "sp600",
+"nom": "EPAM Systems",
+"secteur": "tech"
+},
+"EPC": {
+"indice": "sp600",
+"nom": "Edgewell Personal Care",
+"secteur": "conso_base"
+},
+"EPR": {
+"indice": "sp400",
+"nom": "EPR Properties",
+"secteur": "immobilier"
+},
+"EPRT": {
+"indice": "sp600",
+"nom": "Essential Properties Realty Trust, Inc.",
+"secteur": "immobilier"
+},
+"EQH": {
+"indice": "sp400",
+"nom": "Equitable Holdings",
+"secteur": "finance"
+},
+"EQIX": {
+"indice": "sp500",
+"nom": "Equinix",
+"secteur": "immobilier"
+},
+"EQT": {
+"indice": "sp500",
+"nom": "EQT Corporation",
+"secteur": "energie"
+},
+"ERIE": {
+"indice": "sp500",
+"nom": "Erie Indemnity",
+"secteur": "finance"
+},
+"ES": {
+"indice": "sp500",
+"nom": "Eversource Energy",
+"secteur": "services_publics"
+},
+"ESAB": {
+"indice": "sp400",
+"nom": "ESAB",
+"secteur": "industrie"
+},
+"ESE": {
+"indice": "sp600",
+"nom": "ESCO Technologies Inc.",
+"secteur": "industrie"
+},
+"ESI": {
+"indice": "sp600",
+"nom": "Element Solutions",
+"secteur": "materiaux"
+},
+"ESNT": {
+"indice": "sp400",
+"nom": "Essent Group Ltd.",
+"secteur": "finance"
+},
+"ESS": {
+"indice": "sp500",
+"nom": "Essex Property Trust",
+"secteur": "immobilier"
+},
+"ETN": {
+"indice": "sp500",
+"nom": "Eaton Corporation",
+"secteur": "industrie"
+},
+"ETR": {
+"indice": "sp500",
+"nom": "Entergy",
+"secteur": "services_publics"
+},
+"ETSY": {
+"indice": "sp600",
+"nom": "Etsy",
+"secteur": "conso_discretionnaire"
+},
+"EVR": {
+"indice": "sp400",
+"nom": "Evercore",
+"secteur": "finance"
+},
+"EVRG": {
+"indice": "sp500",
+"nom": "Evergy",
+"secteur": "services_publics"
+},
+"EVTC": {
+"indice": "sp600",
+"nom": "EVERTEC, Inc.",
+"secteur": "finance"
+},
+"EW": {
+"indice": "sp500",
+"nom": "Edwards Lifesciences",
+"secteur": "sante"
+},
+"EWBC": {
+"indice": "sp400",
+"nom": "East West Bancorp",
+"secteur": "finance"
+},
+"EXC": {
+"indice": "sp500",
+"nom": "Exelon",
+"secteur": "services_publics"
+},
+"EXE": {
+"indice": "sp500",
+"nom": "Expand Energy",
+"secteur": "energie"
+},
+"EXEL": {
+"indice": "sp400",
+"nom": "Exelixis",
+"secteur": "sante"
+},
+"EXLS": {
+"indice": "sp400",
+"nom": "EXL Service",
+"secteur": "industrie"
+},
+"EXP": {
+"indice": "sp400",
+"nom": "Eagle Materials",
+"secteur": "materiaux"
+},
+"EXPD": {
+"indice": "sp500",
+"nom": "Expeditors International",
+"secteur": "industrie"
+},
+"EXPE": {
+"indice": "sp500",
+"nom": "Expedia Group",
+"secteur": "conso_discretionnaire"
+},
+"EXPO": {
+"indice": "sp400",
+"nom": "Exponent, Inc.",
+"secteur": "industrie"
+},
+"EXR": {
+"indice": "sp500",
+"nom": "Extra Space Storage",
+"secteur": "immobilier"
+},
+"EXTR": {
+"indice": "sp600",
+"nom": "Extreme Networks, Inc.",
+"secteur": "tech"
+},
+"EYE": {
+"indice": "sp600",
+"nom": "National Vision Holdings",
+"secteur": "conso_discretionnaire"
+},
+"EZPW": {
+"indice": "sp600",
+"nom": "EZCORP, Inc.",
+"secteur": "finance"
+},
+"F": {
+"indice": "sp500",
+"nom": "Ford Motor Company",
+"secteur": "conso_discretionnaire"
+},
+"FA": {
+"indice": "sp600",
+"nom": "First Advantage Corporation",
+"secteur": "industrie"
+},
+"FAF": {
+"indice": "sp400",
+"nom": "First American Financial Corporation",
+"secteur": "finance"
+},
+"FANG": {
+"indice": "sp500",
+"nom": "Diamondback Energy",
+"secteur": "energie"
+},
+"FAST": {
+"indice": "sp500",
+"nom": "Fastenal",
+"secteur": "industrie"
+},
+"FBIN": {
+"indice": "sp400",
+"nom": "Fortune Brands Innovations",
+"secteur": "industrie"
+},
+"FBK": {
+"indice": "sp600",
+"nom": "FB Financial Corp.",
+"secteur": "finance"
+},
+"FBNC": {
+"indice": "sp600",
+"nom": "First Bancorp (Southern Pines NC)",
+"secteur": "finance"
+},
+"FBP": {
+"indice": "sp600",
+"nom": "First BanCorp (Puerto Rico)",
+"secteur": "finance"
+},
+"FBRT": {
+"indice": "sp600",
+"nom": "Franklin BSP Realty Trust, Inc.",
+"secteur": "immobilier"
+},
+"FCF": {
+"indice": "sp600",
+"nom": "First Commonwealth Financial, Corp.",
+"secteur": "finance"
+},
+"FCFS": {
+"indice": "sp400",
+"nom": "FirstCash",
+"secteur": "finance"
+},
+"FCN": {
+"indice": "sp400",
+"nom": "FTI Consulting",
+"secteur": "industrie"
+},
+"FCPT": {
+"indice": "sp600",
+"nom": "Four Corners Property Trust, Inc.",
+"secteur": "immobilier"
+},
+"FCX": {
+"indice": "sp500",
+"nom": "Freeport-McMoRan",
+"secteur": "materiaux"
+},
+"FDS": {
+"indice": "sp500",
+"nom": "FactSet",
+"secteur": "finance"
+},
+"FDX": {
+"indice": "sp500",
+"nom": "FedEx",
+"secteur": "industrie"
+},
+"FDXF": {
+"indice": "sp500",
+"nom": "FedEx Freight",
+"secteur": "industrie"
+},
+"FE": {
+"indice": "sp500",
+"nom": "FirstEnergy",
+"secteur": "services_publics"
+},
+"FELE": {
+"indice": "sp600",
+"nom": "Franklin Electric",
+"secteur": "industrie"
+},
+"FERG": {
+"indice": "sp500",
+"nom": "Ferguson Enterprises",
+"secteur": "industrie"
+},
+"FFBC": {
+"indice": "sp600",
+"nom": "First Financial Bancorp",
+"secteur": "finance"
+},
+"FFIN": {
+"indice": "sp400",
+"nom": "First Financial Bankshares",
+"secteur": "finance"
+},
+"FFIV": {
+"indice": "sp500",
+"nom": "F5, Inc.",
+"secteur": "tech"
+},
+"FG": {
+"indice": "sp600",
+"nom": "F&G Annuities & Life, Inc.",
+"secteur": "finance"
+},
+"FHB": {
+"indice": "sp600",
+"nom": "First Hawaiian, Inc.",
+"secteur": "finance"
+},
+"FHI": {
+"indice": "sp400",
+"nom": "Federated Hermes",
+"secteur": "finance"
+},
+"FHN": {
+"indice": "sp400",
+"nom": "First Horizon",
+"secteur": "finance"
+},
+"FIBK": {
+"indice": "sp600",
+"nom": "First Interstate BancSystem, Inc.",
+"secteur": "finance"
+},
+"FICO": {
+"indice": "sp500",
+"nom": "Fair Isaac",
+"secteur": "tech"
+},
+"FIS": {
+"indice": "sp500",
+"nom": "Fidelity National Information Services",
+"secteur": "finance"
+},
+"FISV": {
+"indice": "sp500",
+"nom": "Fiserv",
+"secteur": "finance"
+},
+"FITB": {
+"indice": "sp500",
+"nom": "Fifth Third Bancorp",
+"secteur": "finance"
+},
+"FIVE": {
+"indice": "sp400",
+"nom": "Five Below",
+"secteur": "conso_discretionnaire"
+},
+"FIVN": {
+"indice": "sp600",
+"nom": "Five9, Inc.",
+"secteur": "tech"
+},
+"FIX": {
+"indice": "sp500",
+"nom": "Comfort Systems USA",
+"secteur": "industrie"
+},
+"FIZZ": {
+"indice": "sp600",
+"nom": "National Beverage Corp.",
+"secteur": "conso_base"
+},
+"FLEX": {
+"indice": "sp500",
+"nom": "Flex Ltd.",
+"secteur": "tech"
+},
+"FLG": {
+"indice": "sp400",
+"nom": "Flagstar Bank",
+"secteur": "finance"
+},
+"FLO": {
+"indice": "sp600",
+"nom": "Flowers Foods",
+"secteur": "conso_base"
+},
+"FLR": {
+"indice": "sp400",
+"nom": "Fluor",
+"secteur": "industrie"
+},
+"FLS": {
+"indice": "sp400",
+"nom": "Flowserve",
+"secteur": "industrie"
+},
+"FMC": {
+"indice": "sp600",
+"nom": "FMC Corporation",
+"secteur": "materiaux"
+},
+"FN": {
+"indice": "sp400",
+"nom": "Fabrinet",
+"secteur": "tech"
+},
+"FNB": {
+"indice": "sp400",
+"nom": "FNB Corporation",
+"secteur": "finance"
+},
+"FND": {
+"indice": "sp400",
+"nom": "Floor & Decor",
+"secteur": "conso_discretionnaire"
+},
+"FNF": {
+"indice": "sp400",
+"nom": "Fidelity National Financial",
+"secteur": "finance"
+},
+"FORM": {
+"indice": "sp400",
+"nom": "FormFactor",
+"secteur": "tech"
+},
+"FOUR": {
+"indice": "sp400",
+"nom": "Shift4",
+"secteur": "finance"
+},
+"FOX": {
+"indice": "sp500",
+"nom": "Fox Corporation (Class B)",
+"secteur": "communication"
+},
+"FOXA": {
+"indice": "sp500",
+"nom": "Fox Corporation (Class A)",
+"secteur": "communication"
+},
+"FOXF": {
+"indice": "sp600",
+"nom": "Fox Factory",
+"secteur": "conso_discretionnaire"
+},
+"FR": {
+"indice": "sp400",
+"nom": "First Industrial Realty Trust",
+"secteur": "immobilier"
+},
+"FRPT": {
+"indice": "sp600",
+"nom": "Freshpet",
+"secteur": "conso_base"
+},
+"FRT": {
+"indice": "sp500",
+"nom": "Federal Realty Investment Trust",
+"secteur": "immobilier"
+},
+"FSLR": {
+"indice": "sp500",
+"nom": "First Solar",
+"secteur": "tech"
+},
+"FSS": {
+"indice": "sp600",
+"nom": "Federal Signal Corporation",
+"secteur": "industrie"
+},
+"FTDR": {
+"indice": "sp600",
+"nom": "Frontdoor, Inc.",
+"secteur": "conso_discretionnaire"
+},
+"FTI": {
+"indice": "sp400",
+"nom": "TechnipFMC",
+"secteur": "energie"
+},
+"FTNT": {
+"indice": "sp500",
+"nom": "Fortinet",
+"secteur": "tech"
+},
+"FTRE": {
+"indice": "sp600",
+"nom": "Fortrea",
+"secteur": "sante"
+},
+"FTV": {
+"indice": "sp500",
+"nom": "Fortive",
+"secteur": "industrie"
+},
+"FUL": {
+"indice": "sp600",
+"nom": "H.B. Fuller Company",
+"secteur": "materiaux"
+},
+"FULT": {
+"indice": "sp600",
+"nom": "Fulton Financial Corporation",
+"secteur": "finance"
+},
+"FUN": {
+"indice": "sp600",
+"nom": "Six Flags",
+"secteur": "conso_discretionnaire"
+},
+"G": {
+"indice": "sp400",
+"nom": "Genpact",
+"secteur": "industrie"
+},
+"GAP": {
+"indice": "sp400",
+"nom": "Gap Inc.",
+"secteur": "conso_discretionnaire"
+},
+"GATX": {
+"indice": "sp400",
+"nom": "GATX",
+"secteur": "industrie"
+},
+"GBCI": {
+"indice": "sp400",
+"nom": "Glacier Bancorp",
+"secteur": "finance"
+},
+"GBX": {
+"indice": "sp600",
+"nom": "The Greenbrier Companies, Inc.",
+"secteur": "industrie"
+},
+"GD": {
+"indice": "sp500",
+"nom": "General Dynamics",
+"secteur": "industrie"
+},
+"GDDY": {
+"indice": "sp500",
+"nom": "GoDaddy",
+"secteur": "tech"
+},
+"GE": {
+"indice": "sp500",
+"nom": "GE Aerospace",
+"secteur": "industrie"
+},
+"GEF": {
+"indice": "sp400",
+"nom": "Greif, Inc.",
+"secteur": "materiaux"
+},
+"GEHC": {
+"indice": "sp500",
+"nom": "GE HealthCare",
+"secteur": "sante"
+},
+"GEN": {
+"indice": "sp500",
+"nom": "Gen Digital",
+"secteur": "tech"
+},
+"GEO": {
+"indice": "sp600",
+"nom": "GEO Group, Inc.",
+"secteur": "industrie"
+},
+"GEV": {
+"indice": "sp500",
+"nom": "GE Vernova",
+"secteur": "industrie"
+},
+"GFF": {
+"indice": "sp600",
+"nom": "Griffon Corporation",
+"secteur": "industrie"
+},
+"GGG": {
+"indice": "sp400",
+"nom": "Graco Inc.",
+"secteur": "industrie"
+},
+"GHC": {
+"indice": "sp400",
+"nom": "Graham Holdings",
+"secteur": "conso_discretionnaire"
+},
+"GIII": {
+"indice": "sp600",
+"nom": "G-III Apparel Group, Ltd.",
+"secteur": "conso_discretionnaire"
+},
+"GILD": {
+"indice": "sp500",
+"nom": "Gilead Sciences",
+"secteur": "sante"
+},
+"GIS": {
+"indice": "sp500",
+"nom": "General Mills",
+"secteur": "conso_base"
+},
+"GKOS": {
+"indice": "sp400",
+"nom": "Glaukos",
+"secteur": "sante"
+},
+"GL": {
+"indice": "sp500",
+"nom": "Globe Life",
+"secteur": "finance"
+},
+"GLPI": {
+"indice": "sp400",
+"nom": "Gaming and Leisure Properties",
+"secteur": "immobilier"
+},
+"GLW": {
+"indice": "sp500",
+"nom": "Corning Inc.",
+"secteur": "tech"
+},
+"GM": {
+"indice": "sp500",
+"nom": "General Motors",
+"secteur": "conso_discretionnaire"
+},
+"GME": {
+"indice": "sp400",
+"nom": "GameStop",
+"secteur": "conso_discretionnaire"
+},
+"GMED": {
+"indice": "sp400",
+"nom": "Globus Medical",
+"secteur": "sante"
+},
+"GNL": {
+"indice": "sp600",
+"nom": "Global Net Lease, Inc.",
+"secteur": "immobilier"
+},
+"GNRC": {
+"indice": "sp500",
+"nom": "Generac",
+"secteur": "industrie"
+},
+"GNTX": {
+"indice": "sp400",
+"nom": "Gentex",
+"secteur": "conso_discretionnaire"
+},
+"GNW": {
+"indice": "sp600",
+"nom": "Genworth Financial, Inc.",
+"secteur": "finance"
+},
+"GO": {
+"indice": "sp600",
+"nom": "Grocery Outlet",
+"secteur": "conso_base"
+},
+"GOLF": {
+"indice": "sp600",
+"nom": "Acushnet Company",
+"secteur": "conso_discretionnaire"
+},
+"GOOG": {
+"indice": "sp500",
+"nom": "Alphabet Inc. (Class C)",
+"secteur": "communication"
+},
+"GOOGL": {
+"indice": "sp500",
+"nom": "Alphabet Inc. (Class A)",
+"secteur": "communication"
+},
+"GPC": {
+"indice": "sp500",
+"nom": "Genuine Parts Company",
+"secteur": "conso_discretionnaire"
+},
+"GPI": {
+"indice": "sp600",
+"nom": "Group 1 Automotive, Inc.",
+"secteur": "conso_discretionnaire"
+},
+"GPK": {
+"indice": "sp400",
+"nom": "Graphic Packaging",
+"secteur": "materiaux"
+},
+"GPN": {
+"indice": "sp500",
+"nom": "Global Payments",
+"secteur": "finance"
+},
+"GPOR": {
+"indice": "sp600",
+"nom": "Gulfport Energy Corporation",
+"secteur": "energie"
+},
+"GRBK": {
+"indice": "sp600",
+"nom": "Green Brick Partners, Inc.",
+"secteur": "conso_discretionnaire"
+},
+"GRMN": {
+"indice": "sp500",
+"nom": "Garmin",
+"secteur": "conso_discretionnaire"
+},
+"GS": {
+"indice": "sp500",
+"nom": "Goldman Sachs",
+"secteur": "finance"
+},
+"GSHD": {
+"indice": "sp600",
+"nom": "Goosehead Insurance, Inc.",
+"secteur": "finance"
+},
+"GT": {
+"indice": "sp600",
+"nom": "Goodyear Tire and Rubber Company",
+"secteur": "conso_discretionnaire"
+},
+"GTES": {
+"indice": "sp600",
+"nom": "Gates Corporation",
+"secteur": "industrie"
+},
+"GTM": {
+"indice": "sp600",
+"nom": "ZoomInfo",
+"secteur": "communication"
+},
+"GTY": {
+"indice": "sp600",
+"nom": "Getty Realty Corp.",
+"secteur": "immobilier"
+},
+"GVA": {
+"indice": "sp600",
+"nom": "Granite Construction, Inc.",
+"secteur": "industrie"
+},
+"GWRE": {
+"indice": "sp400",
+"nom": "Guidewire Software",
+"secteur": "tech"
+},
+"GWW": {
+"indice": "sp500",
+"nom": "W. W. Grainger",
+"secteur": "industrie"
+},
+"GXO": {
+"indice": "sp400",
+"nom": "GXO Logistics",
+"secteur": "industrie"
+},
+"H": {
+"indice": "sp400",
+"nom": "Hyatt",
+"secteur": "conso_discretionnaire"
+},
+"HAE": {
+"indice": "sp400",
+"nom": "Haemonetics",
+"secteur": "sante"
+},
+"HAFC": {
+"indice": "sp600",
+"nom": "Hanmi Financial Corporation",
+"secteur": "finance"
+},
+"HAL": {
+"indice": "sp500",
+"nom": "Halliburton",
+"secteur": "energie"
+},
+"HALO": {
+"indice": "sp400",
+"nom": "Halozyme",
+"secteur": "sante"
+},
+"HAS": {
+"indice": "sp500",
+"nom": "Hasbro",
+"secteur": "conso_discretionnaire"
+},
+"HASI": {
+"indice": "sp600",
+"nom": "Hannon Armstrong Sustainable Infrastructure Capital, Inc.",
+"secteur": "finance"
+},
+"HAYW": {
+"indice": "sp600",
+"nom": "Hayward Holdings, Inc.",
+"secteur": "industrie"
+},
+"HBAN": {
+"indice": "sp500",
+"nom": "Huntington Bancshares",
+"secteur": "finance"
+},
+"HCA": {
+"indice": "sp500",
+"nom": "HCA Healthcare",
+"secteur": "sante"
+},
+"HCC": {
+"indice": "sp600",
+"nom": "Warrior Met Coal, Inc.",
+"secteur": "materiaux"
+},
+"HCI": {
+"indice": "sp600",
+"nom": "HCI Group, Inc.",
+"secteur": "finance"
+},
+"HCSG": {
+"indice": "sp600",
+"nom": "Healthcare Services Group, Inc.",
+"secteur": "industrie"
+},
+"HD": {
+"indice": "sp500",
+"nom": "Home Depot (The)",
+"secteur": "conso_discretionnaire"
+},
+"HE": {
+"indice": "sp600",
+"nom": "Hawaiian Electric Industries, Inc.",
+"secteur": "services_publics"
+},
+"HFWA": {
+"indice": "sp600",
+"nom": "Heritage Financial Corporation",
+"secteur": "finance"
+},
+"HGV": {
+"indice": "sp400",
+"nom": "Hilton Grand Vacations",
+"secteur": "conso_discretionnaire"
+},
+"HIG": {
+"indice": "sp500",
+"nom": "Hartford (The)",
+"secteur": "finance"
+},
+"HII": {
+"indice": "sp500",
+"nom": "Huntington Ingalls Industries",
+"secteur": "industrie"
+},
+"HIMS": {
+"indice": "sp400",
+"nom": "Hims & Hers Health",
+"secteur": "sante"
+},
+"HIW": {
+"indice": "sp600",
+"nom": "Highwoods Properties",
+"secteur": "immobilier"
+},
+"HL": {
+"indice": "sp400",
+"nom": "Hecla Mining",
+"secteur": "materiaux"
+},
+"HLI": {
+"indice": "sp400",
+"nom": "Houlihan Lokey",
+"secteur": "finance"
+},
+"HLIT": {
+"indice": "sp600",
+"nom": "Harmonic Inc.",
+"secteur": "tech"
+},
+"HLNE": {
+"indice": "sp400",
+"nom": "Hamilton Lane",
+"secteur": "finance"
+},
+"HLT": {
+"indice": "sp500",
+"nom": "Hilton Worldwide",
+"secteur": "conso_discretionnaire"
+},
+"HLX": {
+"indice": "sp600",
+"nom": "Helix Energy Solutions Group, Inc.",
+"secteur": "energie"
+},
+"HMN": {
+"indice": "sp600",
+"nom": "Horace Mann Educators Corporation",
+"secteur": "finance"
+},
+"HNI": {
+"indice": "sp600",
+"nom": "HNI Corporation",
+"secteur": "industrie"
+},
+"HOG": {
+"indice": "sp400",
+"nom": "Harley-Davidson",
+"secteur": "conso_discretionnaire"
+},
+"HOMB": {
+"indice": "sp400",
+"nom": "Home BancShares",
+"secteur": "finance"
+},
+"HON": {
+"indice": "sp500",
+"nom": "Honeywell Technologies",
+"secteur": "industrie"
+},
+"HONA": {
+"indice": "sp500",
+"nom": "Honeywell Aerospace",
+"secteur": "industrie"
+},
+"HOOD": {
+"indice": "sp500",
+"nom": "Robinhood Markets",
+"secteur": "finance"
+},
+"HOPE": {
+"indice": "sp600",
+"nom": "Hope Bancorp, Inc.",
+"secteur": "finance"
+},
+"HP": {
+"indice": "sp600",
+"nom": "Helmerich & Payne, Inc.",
+"secteur": "energie"
+},
+"HPE": {
+"indice": "sp500",
+"nom": "Hewlett Packard Enterprise",
+"secteur": "tech"
+},
+"HPQ": {
+"indice": "sp500",
+"nom": "HP Inc.",
+"secteur": "tech"
+},
+"HQY": {
+"indice": "sp400",
+"nom": "HealthEquity",
+"secteur": "sante"
+},
+"HR": {
+"indice": "sp400",
+"nom": "Healthcare Realty Trust",
+"secteur": "immobilier"
+},
+"HRB": {
+"indice": "sp400",
+"nom": "H&R Block",
+"secteur": "conso_discretionnaire"
+},
+"HRL": {
+"indice": "sp500",
+"nom": "Hormel Foods",
+"secteur": "conso_base"
+},
+"HRMY": {
+"indice": "sp600",
+"nom": "Harmony Biosciences Holdings, Inc.",
+"secteur": "sante"
+},
+"HSIC": {
+"indice": "sp500",
+"nom": "Henry Schein",
+"secteur": "sante"
+},
+"HST": {
+"indice": "sp500",
+"nom": "Host Hotels & Resorts",
+"secteur": "immobilier"
+},
+"HSTM": {
+"indice": "sp600",
+"nom": "HealthStream, Inc.",
+"secteur": "sante"
+},
+"HSY": {
+"indice": "sp500",
+"nom": "Hershey Company (The)",
+"secteur": "conso_base"
+},
+"HTH": {
+"indice": "sp600",
+"nom": "Hilltop Holdings Inc.",
+"secteur": "finance"
+},
+"HTLD": {
+"indice": "sp600",
+"nom": "Heartland Express, Inc.",
+"secteur": "industrie"
+},
+"HTO": {
+"indice": "sp600",
+"nom": "H2O America",
+"secteur": "services_publics"
+},
+"HUBB": {
+"indice": "sp500",
+"nom": "Hubbell Incorporated",
+"secteur": "industrie"
+},
+"HUBG": {
+"indice": "sp600",
+"nom": "Hub Group, Inc.",
+"secteur": "industrie"
+},
+"HUBS": {
+"indice": "sp400",
+"nom": "HubSpot",
+"secteur": "tech"
+},
+"HUM": {
+"indice": "sp500",
+"nom": "Humana",
+"secteur": "sante"
+},
+"HWC": {
+"indice": "sp400",
+"nom": "Hancock Whitney",
+"secteur": "finance"
+},
+"HWKN": {
+"indice": "sp600",
+"nom": "Hawkins, Inc.",
+"secteur": "materiaux"
+},
+"HWM": {
+"indice": "sp500",
+"nom": "Howmet Aerospace",
+"secteur": "industrie"
+},
+"HXL": {
+"indice": "sp400",
+"nom": "Hexcel",
+"secteur": "industrie"
+},
+"HZN": {
+"indice": "sp400",
+"nom": "Bright Horizon Energy Corporation",
+"secteur": "services_publics"
+},
+"HZO": {
+"indice": "sp600",
+"nom": "MarineMax, Inc.",
+"secteur": "conso_discretionnaire"
+},
+"IART": {
+"indice": "sp600",
+"nom": "Integra Lifesciences Holdings",
+"secteur": "sante"
+},
+"IBKR": {
+"indice": "sp500",
+"nom": "Interactive Brokers",
+"secteur": "finance"
+},
+"IBM": {
+"indice": "sp500",
+"nom": "IBM",
+"secteur": "tech"
+},
+"IBOC": {
+"indice": "sp400",
+"nom": "Intl Bancshares Corp",
+"secteur": "finance"
+},
+"IBP": {
+"indice": "sp600",
+"nom": "Installed Building Products, Inc.",
+"secteur": "conso_discretionnaire"
+},
+"ICE": {
+"indice": "sp500",
+"nom": "Intercontinental Exchange",
+"secteur": "finance"
+},
+"ICHR": {
+"indice": "sp600",
+"nom": "Ichor Holdings, Ltd.",
+"secteur": "tech"
+},
+"ICUI": {
+"indice": "sp600",
+"nom": "ICU Medical",
+"secteur": "sante"
+},
+"IDA": {
+"indice": "sp400",
+"nom": "Idacorp",
+"secteur": "services_publics"
+},
+"IDCC": {
+"indice": "sp400",
+"nom": "InterDigital",
+"secteur": "tech"
+},
+"IDXX": {
+"indice": "sp500",
+"nom": "Idexx Laboratories",
+"secteur": "sante"
+},
+"IESC": {
+"indice": "sp400",
+"nom": "IES Holdings",
+"secteur": "industrie"
+},
+"IEX": {
+"indice": "sp500",
+"nom": "IDEX Corporation",
+"secteur": "industrie"
+},
+"IFF": {
+"indice": "sp500",
+"nom": "International Flavors & Fragrances",
+"secteur": "materiaux"
+},
+"IIPR": {
+"indice": "sp600",
+"nom": "Innovative Industrial Properties, Inc.",
+"secteur": "immobilier"
+},
+"ILMN": {
+"indice": "sp500",
+"nom": "Illumina, Inc.",
+"secteur": "sante"
+},
+"INCY": {
+"indice": "sp500",
+"nom": "Incyte",
+"secteur": "sante"
+},
+"INDB": {
+"indice": "sp600",
+"nom": "Independent Bank Corp.",
+"secteur": "finance"
+},
+"INDV": {
+"indice": "sp600",
+"nom": "Indivior",
+"secteur": "sante"
+},
+"INGR": {
+"indice": "sp400",
+"nom": "Ingredion",
+"secteur": "conso_base"
+},
+"INSP": {
+"indice": "sp600",
+"nom": "Inspire Medical Systems, Inc.",
+"secteur": "sante"
+},
+"INSW": {
+"indice": "sp600",
+"nom": "International Seaways, Inc.",
+"secteur": "energie"
+},
+"INTC": {
+"indice": "sp500",
+"nom": "Intel",
+"secteur": "tech"
+},
+"INTU": {
+"indice": "sp500",
+"nom": "Intuit",
+"secteur": "tech"
+},
+"INVA": {
+"indice": "sp600",
+"nom": "Innoviva, Inc.",
+"secteur": "sante"
+},
+"INVH": {
+"indice": "sp500",
+"nom": "Invitation Homes",
+"secteur": "immobilier"
+},
+"INVX": {
+"indice": "sp600",
+"nom": "Innovex International, Inc.",
+"secteur": "energie"
+},
+"IOSP": {
+"indice": "sp600",
+"nom": "Innospec, Inc.",
+"secteur": "materiaux"
+},
+"IP": {
+"indice": "sp500",
+"nom": "International Paper",
+"secteur": "materiaux"
+},
+"IPAR": {
+"indice": "sp600",
+"nom": "Inter Parfums, Inc.",
+"secteur": "conso_base"
+},
+"IPGP": {
+"indice": "sp400",
+"nom": "IPG Photonics",
+"secteur": "tech"
+},
+"IQV": {
+"indice": "sp500",
+"nom": "IQVIA",
+"secteur": "sante"
+},
+"IR": {
+"indice": "sp500",
+"nom": "Ingersoll Rand",
+"secteur": "industrie"
+},
+"IRDM": {
+"indice": "sp600",
+"nom": "Iridium Communications",
+"secteur": "communication"
+},
+"IRM": {
+"indice": "sp500",
+"nom": "Iron Mountain",
+"secteur": "immobilier"
+},
+"IRT": {
+"indice": "sp400",
+"nom": "Independence Realty Trust",
+"secteur": "immobilier"
+},
+"ISRG": {
+"indice": "sp500",
+"nom": "Intuitive Surgical",
+"secteur": "sante"
+},
+"IT": {
+"indice": "sp500",
+"nom": "Gartner",
+"secteur": "tech"
+},
+"ITGR": {
+"indice": "sp600",
+"nom": "Integer Holdings Corporation",
+"secteur": "sante"
+},
+"ITRI": {
+"indice": "sp600",
+"nom": "Itron, Inc.",
+"secteur": "tech"
+},
+"ITT": {
+"indice": "sp400",
+"nom": "ITT Inc.",
+"secteur": "industrie"
+},
+"ITW": {
+"indice": "sp500",
+"nom": "Illinois Tool Works",
+"secteur": "industrie"
+},
+"IVT": {
+"indice": "sp600",
+"nom": "InvenTrust Properties",
+"secteur": "immobilier"
+},
+"IVZ": {
+"indice": "sp500",
+"nom": "Invesco",
+"secteur": "finance"
+},
+"J": {
+"indice": "sp500",
+"nom": "Jacobs Solutions",
+"secteur": "industrie"
+},
+"JAZZ": {
+"indice": "sp400",
+"nom": "Jazz Pharmaceuticals",
+"secteur": "sante"
+},
+"JBGS": {
+"indice": "sp600",
+"nom": "JBG Smith",
+"secteur": "immobilier"
+},
+"JBHT": {
+"indice": "sp500",
+"nom": "J.B. Hunt",
+"secteur": "industrie"
+},
+"JBL": {
+"indice": "sp500",
+"nom": "Jabil",
+"secteur": "tech"
+},
+"JBLU": {
+"indice": "sp600",
+"nom": "JetBlue",
+"secteur": "industrie"
+},
+"JBSS": {
+"indice": "sp600",
+"nom": "John B. Sanfilippo & Son, Inc.",
+"secteur": "conso_base"
+},
+"JBTM": {
+"indice": "sp600",
+"nom": "JBT Marel Corporation",
+"secteur": "industrie"
+},
+"JCI": {
+"indice": "sp500",
+"nom": "Johnson Controls",
+"secteur": "industrie"
+},
+"JEF": {
+"indice": "sp400",
+"nom": "Jefferies",
+"secteur": "finance"
+},
+"JHX": {
+"indice": "sp400",
+"nom": "James Hardie Industries",
+"secteur": "materiaux"
+},
+"JJSF": {
+"indice": "sp600",
+"nom": "J&J Snack Foods Corp.",
+"secteur": "conso_base"
+},
+"JKHY": {
+"indice": "sp500",
+"nom": "Jack Henry & Associates",
+"secteur": "finance"
+},
+"JLL": {
+"indice": "sp400",
+"nom": "Jones Lang LaSalle",
+"secteur": "immobilier"
+},
+"JNJ": {
+"indice": "sp500",
+"nom": "Johnson & Johnson",
+"secteur": "sante"
+},
+"JOE": {
+"indice": "sp600",
+"nom": "St. Joe Company",
+"secteur": "immobilier"
+},
+"JPM": {
+"indice": "sp500",
+"nom": "JPMorgan Chase",
+"secteur": "finance"
+},
+"JXN": {
+"indice": "sp600",
+"nom": "Jackson Financial, Inc.",
+"secteur": "finance"
+},
+"KAI": {
+"indice": "sp600",
+"nom": "Kadant Inc.",
+"secteur": "industrie"
+},
+"KALU": {
+"indice": "sp600",
+"nom": "Kaiser Aluminum Corporation",
+"secteur": "materiaux"
+},
+"KBH": {
+"indice": "sp400",
+"nom": "KB Home",
+"secteur": "conso_discretionnaire"
+},
+"KBR": {
+"indice": "sp400",
+"nom": "KBR, Inc.",
+"secteur": "industrie"
+},
+"KD": {
+"indice": "sp400",
+"nom": "Kyndryl",
+"secteur": "tech"
+},
+"KDP": {
+"indice": "sp500",
+"nom": "Keurig Dr Pepper",
+"secteur": "conso_base"
+},
+"KEX": {
+"indice": "sp400",
+"nom": "Kirby Corporation",
+"secteur": "industrie"
+},
+"KEY": {
+"indice": "sp500",
+"nom": "KeyCorp",
+"secteur": "finance"
+},
+"KEYS": {
+"indice": "sp500",
+"nom": "Keysight Technologies",
+"secteur": "tech"
+},
+"KFY": {
+"indice": "sp600",
+"nom": "Korn/Ferry International",
+"secteur": "industrie"
+},
+"KGS": {
+"indice": "sp600",
+"nom": "Kodiak Gas Services, Inc.",
+"secteur": "energie"
+},
+"KHC": {
+"indice": "sp500",
+"nom": "Kraft Heinz",
+"secteur": "conso_base"
+},
+"KIM": {
+"indice": "sp500",
+"nom": "Kimco Realty",
+"secteur": "immobilier"
+},
+"KKR": {
+"indice": "sp500",
+"nom": "KKR & Co.",
+"secteur": "finance"
+},
+"KLAC": {
+"indice": "sp500",
+"nom": "KLA Corporation",
+"secteur": "tech"
+},
+"KLIC": {
+"indice": "sp600",
+"nom": "Kulicke and Soffa Industries, Inc.",
+"secteur": "tech"
+},
+"KMB": {
+"indice": "sp500",
+"nom": "Kimberly-Clark",
+"secteur": "conso_base"
+},
+"KMI": {
+"indice": "sp500",
+"nom": "Kinder Morgan",
+"secteur": "energie"
+},
+"KMPR": {
+"indice": "sp600",
+"nom": "Kemper Corporation",
+"secteur": "finance"
+},
+"KMT": {
+"indice": "sp600",
+"nom": "Kennametal",
+"secteur": "industrie"
+},
+"KMX": {
+"indice": "sp600",
+"nom": "CarMax, Inc.",
+"secteur": "conso_discretionnaire"
+},
+"KN": {
+"indice": "sp600",
+"nom": "Knowles Corporation",
+"secteur": "tech"
+},
+"KNF": {
+"indice": "sp400",
+"nom": "Knife River Corporation",
+"secteur": "materiaux"
+},
+"KNSL": {
+"indice": "sp400",
+"nom": "Kinsale Capital Group",
+"secteur": "finance"
+},
+"KNTK": {
+"indice": "sp600",
+"nom": "Kinetik Holdings, Inc.",
+"secteur": "energie"
+},
+"KNX": {
+"indice": "sp400",
+"nom": "Knight-Swift",
+"secteur": "industrie"
+},
+"KO": {
+"indice": "sp500",
+"nom": "Coca-Cola Company (The)",
+"secteur": "conso_base"
+},
+"KOP": {
+"indice": "sp600",
+"nom": "Koppers Holdings, Inc.",
+"secteur": "materiaux"
+},
+"KR": {
+"indice": "sp500",
+"nom": "Kroger",
+"secteur": "conso_base"
+},
+"KRC": {
+"indice": "sp400",
+"nom": "Kilroy Realty Corp",
+"secteur": "immobilier"
+},
+"KRG": {
+"indice": "sp400",
+"nom": "Kite Realty Group Trust",
+"secteur": "immobilier"
+},
+"KRMN": {
+"indice": "sp600",
+"nom": "Karman Holdings",
+"secteur": "industrie"
+},
+"KRYS": {
+"indice": "sp400",
+"nom": "Krystal Biotech",
+"secteur": "sante"
+},
+"KSS": {
+"indice": "sp600",
+"nom": "Kohl's Corp.",
+"secteur": "conso_discretionnaire"
+},
+"KTB": {
+"indice": "sp600",
+"nom": "Kontoor Brands",
+"secteur": "conso_discretionnaire"
+},
+"KTOS": {
+"indice": "sp400",
+"nom": "Kratos Defense & Security Solutions",
+"secteur": "industrie"
+},
+"KWR": {
+"indice": "sp600",
+"nom": "Quaker Chemical Corporation",
+"secteur": "materiaux"
+},
+"L": {
+"indice": "sp500",
+"nom": "Loews Corporation",
+"secteur": "finance"
+},
+"LAD": {
+"indice": "sp400",
+"nom": "Lithia Motors",
+"secteur": "conso_discretionnaire"
+},
+"LAMR": {
+"indice": "sp400",
+"nom": "Lamar Advertising Company",
+"secteur": "immobilier"
+},
+"LAUR": {
+"indice": "sp600",
+"nom": "Laureate Education, Inc.",
+"secteur": "conso_discretionnaire"
+},
+"LAZ": {
+"indice": "sp600",
+"nom": "Lazard",
+"secteur": "finance"
+},
+"LBRT": {
+"indice": "sp600",
+"nom": "Liberty Energy, Inc.",
+"secteur": "energie"
+},
+"LCII": {
+"indice": "sp600",
+"nom": "LCI Industries",
+"secteur": "conso_discretionnaire"
+},
+"LDOS": {
+"indice": "sp500",
+"nom": "Leidos",
+"secteur": "industrie"
+},
+"LEA": {
+"indice": "sp400",
+"nom": "Lear",
+"secteur": "conso_discretionnaire"
+},
+"LECO": {
+"indice": "sp400",
+"nom": "Lincoln Electric",
+"secteur": "industrie"
+},
+"LEN": {
+"indice": "sp500",
+"nom": "Lennar",
+"secteur": "conso_discretionnaire"
+},
+"LEU": {
+"indice": "sp600",
+"nom": "Centrus Energy Corp.",
+"secteur": "energie"
+},
+"LFST": {
+"indice": "sp600",
+"nom": "Lifestance Health",
+"secteur": "sante"
+},
+"LFUS": {
+"indice": "sp400",
+"nom": "Littelfuse",
+"secteur": "tech"
+},
+"LGIH": {
+"indice": "sp600",
+"nom": "LGI Homes",
+"secteur": "conso_discretionnaire"
+},
+"LGND": {
+"indice": "sp600",
+"nom": "Ligand Pharmaceuticals, Inc.",
+"secteur": "sante"
+},
+"LH": {
+"indice": "sp500",
+"nom": "Labcorp",
+"secteur": "sante"
+},
+"LHX": {
+"indice": "sp500",
+"nom": "L3Harris",
+"secteur": "industrie"
+},
+"LIF": {
+"indice": "sp600",
+"nom": "Life360",
+"secteur": "tech"
+},
+"LII": {
+"indice": "sp500",
+"nom": "Lennox International",
+"secteur": "industrie"
+},
+"LIN": {
+"indice": "sp500",
+"nom": "Linde plc",
+"secteur": "materiaux"
+},
+"LITE": {
+"indice": "sp500",
+"nom": "Lumentum",
+"secteur": "tech"
+},
+"LIVN": {
+"indice": "sp400",
+"nom": "LivaNova",
+"secteur": "sante"
+},
+"LKFN": {
+"indice": "sp600",
+"nom": "Lakeland Financial",
+"secteur": "finance"
+},
+"LKQ": {
+"indice": "sp600",
+"nom": "LKQ Corporation",
+"secteur": "conso_discretionnaire"
+},
+"LLY": {
+"indice": "sp500",
+"nom": "Lilly (Eli)",
+"secteur": "sante"
+},
+"LMAT": {
+"indice": "sp600",
+"nom": "LeMaitre Vascular",
+"secteur": "sante"
+},
+"LMT": {
+"indice": "sp500",
+"nom": "Lockheed Martin",
+"secteur": "industrie"
+},
+"LNC": {
+"indice": "sp600",
+"nom": "Lincoln Financial",
+"secteur": "finance"
+},
+"LNN": {
+"indice": "sp600",
+"nom": "Lindsay Corporation",
+"secteur": "materiaux"
+},
+"LNT": {
+"indice": "sp500",
+"nom": "Alliant Energy",
+"secteur": "services_publics"
+},
+"LNTH": {
+"indice": "sp400",
+"nom": "Lantheus Holdings",
+"secteur": "sante"
+},
+"LOPE": {
+"indice": "sp400",
+"nom": "Grand Canyon Education",
+"secteur": "conso_discretionnaire"
+},
+"LOW": {
+"indice": "sp500",
+"nom": "Lowe's",
+"secteur": "conso_discretionnaire"
+},
+"LPG": {
+"indice": "sp600",
+"nom": "Dorian LPG Ltd.",
+"secteur": "energie"
+},
+"LPX": {
+"indice": "sp400",
+"nom": "Louisiana-Pacific",
+"secteur": "industrie"
+},
+"LQDA": {
+"indice": "sp600",
+"nom": "Liquidia Corporation",
+"secteur": "sante"
+},
+"LQDT": {
+"indice": "sp600",
+"nom": "Liquidity Services, Inc.",
+"secteur": "industrie"
+},
+"LRCX": {
+"indice": "sp500",
+"nom": "Lam Research",
+"secteur": "tech"
+},
+"LRN": {
+"indice": "sp600",
+"nom": "Stride, Inc.",
+"secteur": "conso_discretionnaire"
+},
+"LSCC": {
+"indice": "sp400",
+"nom": "Lattice Semiconductor",
+"secteur": "tech"
+},
+"LSTR": {
+"indice": "sp400",
+"nom": "Landstar System",
+"secteur": "industrie"
+},
+"LTC": {
+"indice": "sp600",
+"nom": "LTC Properties, Inc.",
+"secteur": "immobilier"
+},
+"LTH": {
+"indice": "sp600",
+"nom": "Life Time Group Holdings, Inc.",
+"secteur": "conso_discretionnaire"
+},
+"LULU": {
+"indice": "sp500",
+"nom": "Lululemon Athletica",
+"secteur": "conso_discretionnaire"
+},
+"LUMN": {
+"indice": "sp600",
+"nom": "Lumen Technologies",
+"secteur": "communication"
+},
+"LUV": {
+"indice": "sp500",
+"nom": "Southwest Airlines",
+"secteur": "industrie"
+},
+"LVS": {
+"indice": "sp500",
+"nom": "Las Vegas Sands",
+"secteur": "conso_discretionnaire"
+},
+"LW": {
+"indice": "sp600",
+"nom": "Lamb Weston",
+"secteur": "conso_base"
+},
+"LXP": {
+"indice": "sp600",
+"nom": "Lexington Realty Trust",
+"secteur": "immobilier"
+},
+"LYB": {
+"indice": "sp500",
+"nom": "LyondellBasell",
+"secteur": "materiaux"
+},
+"LYFT": {
+"indice": "sp600",
+"nom": "Lyft, Inc.",
+"secteur": "industrie"
+},
+"LYV": {
+"indice": "sp500",
+"nom": "Live Nation Entertainment",
+"secteur": "communication"
+},
+"LZ": {
+"indice": "sp600",
+"nom": "LegalZoom.com, Inc.",
+"secteur": "industrie"
+},
+"LZB": {
+"indice": "sp600",
+"nom": "La-Z-Boy, Inc.",
+"secteur": "conso_discretionnaire"
+},
+"M": {
+"indice": "sp400",
+"nom": "Macy's",
+"secteur": "conso_discretionnaire"
+},
+"MA": {
+"indice": "sp500",
+"nom": "Mastercard",
+"secteur": "finance"
+},
+"MAA": {
+"indice": "sp500",
+"nom": "Mid-America Apartment Communities",
+"secteur": "immobilier"
+},
+"MAC": {
+"indice": "sp600",
+"nom": "Macerich",
+"secteur": "immobilier"
+},
+"MAN": {
+"indice": "sp600",
+"nom": "ManpowerGroup",
+"secteur": "industrie"
+},
+"MANH": {
+"indice": "sp400",
+"nom": "Manhattan Associates",
+"secteur": "tech"
+},
+"MAR": {
+"indice": "sp500",
+"nom": "Marriott International",
+"secteur": "conso_discretionnaire"
+},
+"MARA": {
+"indice": "sp600",
+"nom": "MARA Holdings, Inc.",
+"secteur": "tech"
+},
+"MAS": {
+"indice": "sp500",
+"nom": "Masco",
+"secteur": "industrie"
+},
+"MAT": {
+"indice": "sp400",
+"nom": "Mattel",
+"secteur": "conso_discretionnaire"
+},
+"MATW": {
+"indice": "sp600",
+"nom": "Matthews International Corporation",
+"secteur": "conso_discretionnaire"
+},
+"MATX": {
+"indice": "sp600",
+"nom": "Matson, Inc.",
+"secteur": "industrie"
+},
+"MBC": {
+"indice": "sp600",
+"nom": "MasterBrand, Inc.",
+"secteur": "industrie"
+},
+"MBGL": {
+"indice": "sp600",
+"nom": "Mobility Global, Inc.",
+"secteur": "industrie"
+},
+"MBIN": {
+"indice": "sp600",
+"nom": "Merchants Bancorp",
+"secteur": "finance"
+},
+"MC": {
+"indice": "sp600",
+"nom": "Moelis & Company",
+"secteur": "finance"
+},
+"MCD": {
+"indice": "sp500",
+"nom": "McDonald's",
+"secteur": "conso_discretionnaire"
+},
+"MCHP": {
+"indice": "sp500",
+"nom": "Microchip Technology",
+"secteur": "tech"
+},
+"MCK": {
+"indice": "sp500",
+"nom": "McKesson",
+"secteur": "sante"
+},
+"MCO": {
+"indice": "sp500",
+"nom": "Moody's Corporation",
+"secteur": "finance"
+},
+"MCRI": {
+"indice": "sp600",
+"nom": "Monarch Casino & Resort, Inc.",
+"secteur": "conso_discretionnaire"
+},
+"MCY": {
+"indice": "sp600",
+"nom": "Mercury General",
+"secteur": "finance"
+},
+"MD": {
+"indice": "sp600",
+"nom": "Pediatrix Medical Group",
+"secteur": "sante"
+},
+"MDLZ": {
+"indice": "sp500",
+"nom": "Mondelez International",
+"secteur": "conso_base"
+},
+"MDT": {
+"indice": "sp500",
+"nom": "Medtronic",
+"secteur": "sante"
+},
+"MDU": {
+"indice": "sp600",
+"nom": "MDU Resources Group, Inc.",
+"secteur": "services_publics"
+},
+"MEDP": {
+"indice": "sp400",
+"nom": "Medpace",
+"secteur": "sante"
+},
+"MET": {
+"indice": "sp500",
+"nom": "MetLife",
+"secteur": "finance"
+},
+"META": {
+"indice": "sp500",
+"nom": "Meta Platforms",
+"secteur": "communication"
+},
+"MFP": {
+"indice": "sp600",
+"nom": "Midera Food Processing, Inc.",
+"secteur": "industrie"
+},
+"MGEE": {
+"indice": "sp600",
+"nom": "MGE Energy, Inc.",
+"secteur": "services_publics"
+},
+"MGM": {
+"indice": "sp500",
+"nom": "MGM Resorts",
+"secteur": "conso_discretionnaire"
+},
+"MGY": {
+"indice": "sp600",
+"nom": "Magnolia Oil & Gas, Corp.",
+"secteur": "energie"
+},
+"MHK": {
+"indice": "sp600",
+"nom": "Mohawk Industries",
+"secteur": "conso_discretionnaire"
+},
+"MHO": {
+"indice": "sp600",
+"nom": "M/I Homes, Inc.",
+"secteur": "conso_discretionnaire"
+},
+"MIDD": {
+"indice": "sp400",
+"nom": "Middleby",
+"secteur": "industrie"
+},
+"MIR": {
+"indice": "sp600",
+"nom": "Mirion Technologies, Inc.",
+"secteur": "tech"
+},
+"MKC": {
+"indice": "sp500",
+"nom": "McCormick & Company",
+"secteur": "conso_base"
+},
+"MKSI": {
+"indice": "sp400",
+"nom": "MKS Inc.",
+"secteur": "tech"
+},
+"MKTX": {
+"indice": "sp600",
+"nom": "MarketAxess",
+"secteur": "finance"
+},
+"MLI": {
+"indice": "sp400",
+"nom": "Mueller Industries",
+"secteur": "industrie"
+},
+"MLKN": {
+"indice": "sp600",
+"nom": "MillerKnoll, Inc.",
+"secteur": "industrie"
+},
+"MLM": {
+"indice": "sp500",
+"nom": "Martin Marietta Materials",
+"secteur": "materiaux"
+},
+"MMI": {
+"indice": "sp600",
+"nom": "Marcus & Millichap, Inc.",
+"secteur": "immobilier"
+},
+"MMM": {
+"indice": "sp500",
+"nom": "3M",
+"secteur": "industrie"
+},
+"MMS": {
+"indice": "sp400",
+"nom": "Maximus Inc.",
+"secteur": "industrie"
+},
+"MMSI": {
+"indice": "sp600",
+"nom": "Merit Medical Systems, Inc.",
+"secteur": "sante"
+},
+"MNST": {
+"indice": "sp500",
+"nom": "Monster Beverage",
+"secteur": "conso_base"
+},
+"MO": {
+"indice": "sp500",
+"nom": "Altria",
+"secteur": "conso_base"
+},
+"MOG.A": {
+"indice": "sp400",
+"nom": "Moog Inc.",
+"secteur": "industrie"
+},
+"MOH": {
+"indice": "sp400",
+"nom": "Molina Healthcare",
+"secteur": "sante"
+},
+"MORN": {
+"indice": "sp400",
+"nom": "Morningstar, Inc.",
+"secteur": "finance"
+},
+"MOS": {
+"indice": "sp500",
+"nom": "Mosaic Company (The)",
+"secteur": "materiaux"
+},
+"MP": {
+"indice": "sp400",
+"nom": "MP Materials",
+"secteur": "materiaux"
+},
+"MPC": {
+"indice": "sp500",
+"nom": "Marathon Petroleum",
+"secteur": "energie"
+},
+"MPT": {
+"indice": "sp600",
+"nom": "Medical Properties Trust",
+"secteur": "immobilier"
+},
+"MPWR": {
+"indice": "sp500",
+"nom": "Monolithic Power Systems",
+"secteur": "tech"
+},
+"MRCY": {
+"indice": "sp600",
+"nom": "Mercury Systems",
+"secteur": "industrie"
+},
+"MRK": {
+"indice": "sp500",
+"nom": "Merck & Co.",
+"secteur": "sante"
+},
+"MRNA": {
+"indice": "sp500",
+"nom": "Moderna",
+"secteur": "sante"
+},
+"MRP": {
+"indice": "sp600",
+"nom": "Millrose Properties, Inc.",
+"secteur": "immobilier"
+},
+"MRSH": {
+"indice": "sp500",
+"nom": "Marsh McLennan",
+"secteur": "finance"
+},
+"MRTN": {
+"indice": "sp600",
+"nom": "Marten Transport, Ltd.",
+"secteur": "industrie"
+},
+"MRVL": {
+"indice": "sp500",
+"nom": "Marvell Technology",
+"secteur": "tech"
+},
+"MS": {
+"indice": "sp500",
+"nom": "Morgan Stanley",
+"secteur": "finance"
+},
+"MSA": {
+"indice": "sp400",
+"nom": "MSA Safety",
+"secteur": "industrie"
+},
+"MSCI": {
+"indice": "sp500",
+"nom": "MSCI",
+"secteur": "finance"
+},
+"MSEX": {
+"indice": "sp600",
+"nom": "Middlesex Water Company",
+"secteur": "services_publics"
+},
+"MSFT": {
+"indice": "sp500",
+"nom": "Microsoft",
+"secteur": "tech"
+},
+"MSGK": {
+"indice": "sp600",
+"nom": "MSG Knickerbockers Corp.",
+"secteur": "communication"
+},
+"MSI": {
+"indice": "sp500",
+"nom": "Motorola Solutions",
+"secteur": "tech"
+},
+"MSM": {
+"indice": "sp400",
+"nom": "MSC Industrial Direct",
+"secteur": "industrie"
+},
+"MTB": {
+"indice": "sp500",
+"nom": "M&T Bank",
+"secteur": "finance"
+},
+"MTCH": {
+"indice": "sp600",
+"nom": "Match Group",
+"secteur": "communication"
+},
+"MTD": {
+"indice": "sp500",
+"nom": "Mettler Toledo",
+"secteur": "sante"
+},
+"MTDR": {
+"indice": "sp400",
+"nom": "Matador Resources",
+"secteur": "energie"
+},
+"MTG": {
+"indice": "sp400",
+"nom": "MGIC Investment Corporation",
+"secteur": "finance"
+},
+"MTH": {
+"indice": "sp600",
+"nom": "Meritage Homes Corporation",
+"secteur": "conso_discretionnaire"
+},
+"MTN": {
+"indice": "sp400",
+"nom": "Vail Resorts",
+"secteur": "conso_discretionnaire"
+},
+"MTRN": {
+"indice": "sp600",
+"nom": "Materion Corp.",
+"secteur": "materiaux"
+},
+"MTSI": {
+"indice": "sp400",
+"nom": "MACOM Technology Solutions",
+"secteur": "tech"
+},
+"MTUS": {
+"indice": "sp600",
+"nom": "Metallus Inc",
+"secteur": "materiaux"
+},
+"MTX": {
+"indice": "sp600",
+"nom": "Minerals Technologies",
+"secteur": "materiaux"
+},
+"MTZ": {
+"indice": "sp400",
+"nom": "MasTec",
+"secteur": "industrie"
+},
+"MU": {
+"indice": "sp500",
+"nom": "Micron Technology",
+"secteur": "tech"
+},
+"MUR": {
+"indice": "sp400",
+"nom": "Murphy Oil",
+"secteur": "energie"
+},
+"MUSA": {
+"indice": "sp400",
+"nom": "Murphy USA",
+"secteur": "conso_discretionnaire"
+},
+"MWA": {
+"indice": "sp600",
+"nom": "Mueller Water Products",
+"secteur": "industrie"
+},
+"MXL": {
+"indice": "sp600",
+"nom": "MaxLinear, Inc.",
+"secteur": "tech"
+},
+"MYRG": {
+"indice": "sp600",
+"nom": "MYR Group, Inc.",
+"secteur": "industrie"
+},
+"MZTI": {
+"indice": "sp400",
+"nom": "The Marzetti Company",
+"secteur": "conso_base"
+},
+"NABL": {
+"indice": "sp600",
+"nom": "N-able, Inc.",
+"secteur": "tech"
+},
+"NATL": {
+"indice": "sp600",
+"nom": "NCR Atleos",
+"secteur": "finance"
+},
+"NAVI": {
+"indice": "sp600",
+"nom": "Navient",
+"secteur": "finance"
+},
+"NBHC": {
+"indice": "sp600",
+"nom": "National Bank Holdings Corporation",
+"secteur": "finance"
+},
+"NBIX": {
+"indice": "sp400",
+"nom": "Neurocrine Biosciences",
+"secteur": "sante"
+},
+"NBTB": {
+"indice": "sp600",
+"nom": "NBT Bancorp, Inc.",
+"secteur": "finance"
+},
+"NCLH": {
+"indice": "sp500",
+"nom": "Norwegian Cruise Line Holdings",
+"secteur": "conso_discretionnaire"
+},
+"NDAQ": {
+"indice": "sp500",
+"nom": "Nasdaq, Inc.",
+"secteur": "finance"
+},
+"NDSN": {
+"indice": "sp500",
+"nom": "Nordson Corporation",
+"secteur": "industrie"
+},
+"NE": {
+"indice": "sp600",
+"nom": "Noble Corporation",
+"secteur": "energie"
+},
+"NEE": {
+"indice": "sp500",
+"nom": "NextEra Energy",
+"secteur": "services_publics"
+},
+"NEM": {
+"indice": "sp500",
+"nom": "Newmont",
+"secteur": "materiaux"
+},
+"NEO": {
+"indice": "sp600",
+"nom": "NeoGenomics Laboratories, Inc.",
+"secteur": "sante"
+},
+"NEOG": {
+"indice": "sp600",
+"nom": "Neogen",
+"secteur": "sante"
+},
+"NEU": {
+"indice": "sp400",
+"nom": "NewMarket Corporation",
+"secteur": "materiaux"
+},
+"NFG": {
+"indice": "sp400",
+"nom": "National Fuel Gas",
+"secteur": "services_publics"
+},
+"NFLX": {
+"indice": "sp500",
+"nom": "Netflix",
+"secteur": "communication"
+},
+"NGVT": {
+"indice": "sp600",
+"nom": "Ingevity, Corp.",
+"secteur": "materiaux"
+},
+"NHC": {
+"indice": "sp600",
+"nom": "National Healthcare, Corp.",
+"secteur": "sante"
+},
+"NHI": {
+"indice": "sp600",
+"nom": "National Health Investors, Inc.",
+"secteur": "immobilier"
+},
+"NI": {
+"indice": "sp500",
+"nom": "NiSource",
+"secteur": "services_publics"
+},
+"NIC": {
+"indice": "sp600",
+"nom": "Nicolet Bankshares",
+"secteur": "finance"
+},
+"NJR": {
+"indice": "sp400",
+"nom": "New Jersey Resources",
+"secteur": "services_publics"
+},
+"NKE": {
+"indice": "sp500",
+"nom": "Nike, Inc.",
+"secteur": "conso_discretionnaire"
+},
+"NLY": {
+"indice": "sp400",
+"nom": "Annaly Capital Management",
+"secteur": "finance"
+},
+"NMIH": {
+"indice": "sp600",
+"nom": "NMI Holdings, Inc.",
+"secteur": "finance"
+},
+"NNN": {
+"indice": "sp400",
+"nom": "NNN Reit",
+"secteur": "immobilier"
+},
+"NOC": {
+"indice": "sp500",
+"nom": "Northrop Grumman",
+"secteur": "industrie"
+},
+"NOG": {
+"indice": "sp600",
+"nom": "Northern Oil and Gas, Inc.",
+"secteur": "energie"
+},
+"NOV": {
+"indice": "sp400",
+"nom": "NOV Inc.",
+"secteur": "energie"
+},
+"NOVT": {
+"indice": "sp400",
+"nom": "Novanta",
+"secteur": "tech"
+},
+"NOW": {
+"indice": "sp500",
+"nom": "ServiceNow",
+"secteur": "tech"
+},
+"NPK": {
+"indice": "sp600",
+"nom": "National Presto Industries, Inc.",
+"secteur": "industrie"
+},
+"NPO": {
+"indice": "sp600",
+"nom": "EnPro Industries, Inc.",
+"secteur": "industrie"
+},
+"NRG": {
+"indice": "sp500",
+"nom": "NRG Energy",
+"secteur": "services_publics"
+},
+"NSC": {
+"indice": "sp500",
+"nom": "Norfolk Southern",
+"secteur": "industrie"
+},
+"NSIT": {
+"indice": "sp600",
+"nom": "Insight Enterprises, Inc.",
+"secteur": "industrie"
+},
+"NSP": {
+"indice": "sp600",
+"nom": "Insperity",
+"secteur": "industrie"
+},
+"NSSC": {
+"indice": "sp600",
+"nom": "Napco Security Technologies",
+"secteur": "tech"
+},
+"NTAP": {
+"indice": "sp500",
+"nom": "NetApp",
+"secteur": "tech"
+},
+"NTCT": {
+"indice": "sp600",
+"nom": "NETSCOUT Systems, Inc.",
+"secteur": "tech"
+},
+"NTNX": {
+"indice": "sp400",
+"nom": "Nutanix",
+"secteur": "tech"
+},
+"NTRS": {
+"indice": "sp500",
+"nom": "Northern Trust",
+"secteur": "finance"
+},
+"NTST": {
+"indice": "sp600",
+"nom": "NETSTREIT Corp.",
+"secteur": "immobilier"
+},
+"NUE": {
+"indice": "sp500",
+"nom": "Nucor",
+"secteur": "materiaux"
+},
+"NVDA": {
+"indice": "sp500",
+"nom": "Nvidia",
+"secteur": "tech"
+},
+"NVR": {
+"indice": "sp500",
+"nom": "NVR, Inc.",
+"secteur": "conso_discretionnaire"
+},
+"NVST": {
+"indice": "sp400",
+"nom": "Envista Holdings",
+"secteur": "sante"
+},
+"NVT": {
+"indice": "sp400",
+"nom": "nVent Electric plc",
+"secteur": "industrie"
+},
+"NWBI": {
+"indice": "sp600",
+"nom": "Northwest Bancshares, Inc.",
+"secteur": "finance"
+},
+"NWL": {
+"indice": "sp600",
+"nom": "Newell Brands",
+"secteur": "conso_discretionnaire"
+},
+"NWN": {
+"indice": "sp600",
+"nom": "NW Natural",
+"secteur": "services_publics"
+},
+"NWS": {
+"indice": "sp500",
+"nom": "News Corp (Class B)",
+"secteur": "communication"
+},
+"NWSA": {
+"indice": "sp500",
+"nom": "News Corp (Class A)",
+"secteur": "communication"
+},
+"NX": {
+"indice": "sp600",
+"nom": "Quanex Building Products Corporation",
+"secteur": "industrie"
+},
+"NXPI": {
+"indice": "sp500",
+"nom": "NXP Semiconductors",
+"secteur": "tech"
+},
+"NXRT": {
+"indice": "sp600",
+"nom": "NexPoint Residential Trust, Inc.",
+"secteur": "immobilier"
+},
+"NXST": {
+"indice": "sp400",
+"nom": "Nexstar Media Group",
+"secteur": "communication"
+},
+"NXT": {
+"indice": "sp400",
+"nom": "Nextpower",
+"secteur": "industrie"
+},
+"NYT": {
+"indice": "sp400",
+"nom": "New York Times Company",
+"secteur": "communication"
+},
+"O": {
+"indice": "sp500",
+"nom": "Realty Income",
+"secteur": "immobilier"
+},
+"OC": {
+"indice": "sp400",
+"nom": "Owens Corning",
+"secteur": "industrie"
+},
+"ODFL": {
+"indice": "sp500",
+"nom": "Old Dominion",
+"secteur": "industrie"
+},
+"OFG": {
+"indice": "sp600",
+"nom": "OFG Bancorp",
+"secteur": "finance"
+},
+"OGE": {
+"indice": "sp400",
+"nom": "OGE Energy",
+"secteur": "services_publics"
+},
+"OGN": {
+"indice": "sp600",
+"nom": "Organon & Co.",
+"secteur": "sante"
+},
+"OGS": {
+"indice": "sp400",
+"nom": "One Gas",
+"secteur": "services_publics"
+},
+"OHI": {
+"indice": "sp400",
+"nom": "Omega Healthcare Investors",
+"secteur": "immobilier"
+},
+"OI": {
+"indice": "sp600",
+"nom": "O-I Glass, Inc.",
+"secteur": "materiaux"
+},
+"OII": {
+"indice": "sp600",
+"nom": "Oceaneering International, Inc.",
+"secteur": "energie"
+},
+"OKE": {
+"indice": "sp500",
+"nom": "Oneok",
+"secteur": "energie"
+},
+"OKTA": {
+"indice": "sp500",
+"nom": "Okta, Inc.",
+"secteur": "tech"
+},
+"OLED": {
+"indice": "sp400",
+"nom": "Universal Display",
+"secteur": "tech"
+},
+"OLLI": {
+"indice": "sp400",
+"nom": "Ollie's Bargain Outlet",
+"secteur": "conso_discretionnaire"
+},
+"OMC": {
+"indice": "sp500",
+"nom": "Omnicom Group",
+"secteur": "communication"
+},
+"OMCL": {
+"indice": "sp600",
+"nom": "Omnicell",
+"secteur": "sante"
+},
+"ON": {
+"indice": "sp500",
+"nom": "ON Semiconductor",
+"secteur": "tech"
+},
+"ONB": {
+"indice": "sp400",
+"nom": "Old National Bank",
+"secteur": "finance"
+},
+"ONTO": {
+"indice": "sp400",
+"nom": "Onto Innovation",
+"secteur": "tech"
+},
+"OPCH": {
+"indice": "sp400",
+"nom": "Option Care Health",
+"secteur": "sante"
+},
+"OPLN": {
+"indice": "sp600",
+"nom": "OPENLANE, Inc.",
+"secteur": "industrie"
+},
+"ORA": {
+"indice": "sp400",
+"nom": "Ormat Technologies",
+"secteur": "services_publics"
+},
+"ORCL": {
+"indice": "sp500",
+"nom": "Oracle Corporation",
+"secteur": "tech"
+},
+"ORI": {
+"indice": "sp400",
+"nom": "Old Republic International",
+"secteur": "finance"
+},
+"ORLY": {
+"indice": "sp500",
+"nom": "O'Reilly Automotive",
+"secteur": "conso_discretionnaire"
+},
+"OSIS": {
+"indice": "sp600",
+"nom": "OSI Systems, Inc.",
+"secteur": "tech"
+},
+"OSK": {
+"indice": "sp400",
+"nom": "Oshkosh",
+"secteur": "industrie"
+},
+"OSW": {
+"indice": "sp600",
+"nom": "OneSpaWorld Holdings Limited",
+"secteur": "conso_discretionnaire"
+},
+"OTIS": {
+"indice": "sp500",
+"nom": "Otis Worldwide",
+"secteur": "industrie"
+},
+"OTTR": {
+"indice": "sp600",
+"nom": "Otter Tail Corporation",
+"secteur": "services_publics"
+},
+"OUT": {
+"indice": "sp600",
+"nom": "Outfront Media",
+"secteur": "immobilier"
+},
+"OVV": {
+"indice": "sp400",
+"nom": "Ovintiv",
+"secteur": "energie"
+},
+"OXY": {
+"indice": "sp500",
+"nom": "Occidental Petroleum",
+"secteur": "energie"
+},
+"OZK": {
+"indice": "sp400",
+"nom": "Bank OZK",
+"secteur": "finance"
+},
+"P": {
+"indice": "sp500",
+"nom": "Everpure",
+"secteur": "tech"
+},
+"PAG": {
+"indice": "sp400",
+"nom": "Penske Automotive Group",
+"secteur": "conso_discretionnaire"
+},
+"PAHC": {
+"indice": "sp600",
+"nom": "Phibro Animal Health",
+"secteur": "sante"
+},
+"PANW": {
+"indice": "sp500",
+"nom": "Palo Alto Networks",
+"secteur": "tech"
+},
+"PARR": {
+"indice": "sp600",
+"nom": "Par Pacific Holdings, Inc.",
+"secteur": "energie"
+},
+"PATH": {
+"indice": "sp400",
+"nom": "UiPath",
+"secteur": "tech"
+},
+"PATK": {
+"indice": "sp600",
+"nom": "Patrick Industries, Inc.",
+"secteur": "conso_discretionnaire"
+},
+"PAYC": {
+"indice": "sp400",
+"nom": "Paycom Software, Inc.",
+"secteur": "industrie"
+},
+"PAYO": {
+"indice": "sp600",
+"nom": "Payoneer Global Inc.",
+"secteur": "finance"
+},
+"PAYX": {
+"indice": "sp500",
+"nom": "Paychex",
+"secteur": "industrie"
+},
+"PB": {
+"indice": "sp400",
+"nom": "Prosperity Bancshares",
+"secteur": "finance"
+},
+"PBF": {
+"indice": "sp400",
+"nom": "PBF Energy",
+"secteur": "energie"
+},
+"PBH": {
+"indice": "sp600",
+"nom": "Prestige Consumer Healthcare",
+"secteur": "sante"
+},
+"PBI": {
+"indice": "sp600",
+"nom": "Pitney Bowes, Inc.",
+"secteur": "industrie"
+},
+"PCAR": {
+"indice": "sp500",
+"nom": "Paccar",
+"secteur": "industrie"
+},
+"PCG": {
+"indice": "sp500",
+"nom": "PG&E Corporation",
+"secteur": "services_publics"
+},
+"PCRX": {
+"indice": "sp600",
+"nom": "Pacira BioSciences, Inc.",
+"secteur": "sante"
+},
+"PCTY": {
+"indice": "sp400",
+"nom": "Paylocity",
+"secteur": "industrie"
+},
+"PDFS": {
+"indice": "sp600",
+"nom": "PDF Solutions, Inc.",
+"secteur": "tech"
+},
+"PEB": {
+"indice": "sp600",
+"nom": "Pebblebrook Hotel Trust",
+"secteur": "immobilier"
+},
+"PECO": {
+"indice": "sp600",
+"nom": "Phillips Edison & Company",
+"secteur": "immobilier"
+},
+"PEG": {
+"indice": "sp500",
+"nom": "Public Service Enterprise Group",
+"secteur": "services_publics"
+},
+"PEGA": {
+"indice": "sp400",
+"nom": "Pegasystems",
+"secteur": "tech"
+},
+"PEN": {
+"indice": "sp400",
+"nom": "Penumbra, Inc.",
+"secteur": "sante"
+},
+"PENG": {
+"indice": "sp600",
+"nom": "Penguin Solutions, Inc.",
+"secteur": "tech"
+},
+"PENN": {
+"indice": "sp600",
+"nom": "Penn Entertainment",
+"secteur": "conso_discretionnaire"
+},
+"PEP": {
+"indice": "sp500",
+"nom": "PepsiCo",
+"secteur": "conso_base"
+},
+"PFBC": {
+"indice": "sp600",
+"nom": "Preferred Bank",
+"secteur": "finance"
+},
+"PFE": {
+"indice": "sp500",
+"nom": "Pfizer",
+"secteur": "sante"
+},
+"PFG": {
+"indice": "sp500",
+"nom": "Principal Financial Group",
+"secteur": "finance"
+},
+"PFGC": {
+"indice": "sp400",
+"nom": "Performance Food Group",
+"secteur": "conso_base"
+},
+"PFS": {
+"indice": "sp600",
+"nom": "Provident Financial Services, Inc.",
+"secteur": "finance"
+},
+"PG": {
+"indice": "sp500",
+"nom": "Procter & Gamble",
+"secteur": "conso_base"
+},
+"PGNY": {
+"indice": "sp600",
+"nom": "Progyny, Inc.",
+"secteur": "sante"
+},
+"PGR": {
+"indice": "sp500",
+"nom": "Progressive Corporation",
+"secteur": "finance"
+},
+"PH": {
+"indice": "sp500",
+"nom": "Parker Hannifin",
+"secteur": "industrie"
+},
+"PHIN": {
+"indice": "sp600",
+"nom": "PHINIA, Inc.",
+"secteur": "conso_discretionnaire"
+},
+"PHM": {
+"indice": "sp500",
+"nom": "PulteGroup",
+"secteur": "conso_discretionnaire"
+},
+"PI": {
+"indice": "sp600",
+"nom": "Impinj, Inc.",
+"secteur": "tech"
+},
+"PII": {
+"indice": "sp400",
+"nom": "Polaris",
+"secteur": "conso_discretionnaire"
+},
+"PINS": {
+"indice": "sp400",
+"nom": "Pinterest",
+"secteur": "communication"
+},
+"PIPR": {
+"indice": "sp600",
+"nom": "Piper Sandler Companies",
+"secteur": "finance"
+},
+"PJT": {
+"indice": "sp600",
+"nom": "PJT Partners, Inc.",
+"secteur": "finance"
+},
+"PK": {
+"indice": "sp400",
+"nom": "Park Hotels & Resorts",
+"secteur": "immobilier"
+},
+"PKG": {
+"indice": "sp500",
+"nom": "Packaging Corporation of America",
+"secteur": "materiaux"
+},
+"PLAB": {
+"indice": "sp600",
+"nom": "Photronics, Inc.",
+"secteur": "tech"
+},
+"PLD": {
+"indice": "sp500",
+"nom": "Prologis",
+"secteur": "immobilier"
+},
+"PLMR": {
+"indice": "sp600",
+"nom": "Palomar Holdings, Inc.",
+"secteur": "finance"
+},
+"PLNT": {
+"indice": "sp400",
+"nom": "Planet Fitness",
+"secteur": "conso_discretionnaire"
+},
+"PLTR": {
+"indice": "sp500",
+"nom": "Palantir Technologies",
+"secteur": "tech"
+},
+"PLUS": {
+"indice": "sp600",
+"nom": "ePlus, Inc.",
+"secteur": "tech"
+},
+"PLXS": {
+"indice": "sp600",
+"nom": "Plexus Corp.",
+"secteur": "tech"
+},
+"PM": {
+"indice": "sp500",
+"nom": "Philip Morris International",
+"secteur": "conso_base"
+},
+"PMT": {
+"indice": "sp600",
+"nom": "PennyMac Mortgage Investment Trust",
+"secteur": "immobilier"
+},
+"PNC": {
+"indice": "sp500",
+"nom": "PNC Financial Services",
+"secteur": "finance"
+},
+"PNFP": {
+"indice": "sp400",
+"nom": "Pinnacle Financial Partners",
+"secteur": "finance"
+},
+"PNR": {
+"indice": "sp500",
+"nom": "Pentair",
+"secteur": "industrie"
+},
+"PNW": {
+"indice": "sp500",
+"nom": "Pinnacle West Capital",
+"secteur": "services_publics"
+},
+"PODD": {
+"indice": "sp500",
+"nom": "Insulet Corporation",
+"secteur": "sante"
+},
+"POOL": {
+"indice": "sp600",
+"nom": "Pool Corporation",
+"secteur": "conso_discretionnaire"
+},
+"POR": {
+"indice": "sp400",
+"nom": "Portland General Electric",
+"secteur": "services_publics"
+},
+"POST": {
+"indice": "sp400",
+"nom": "Post Holdings",
+"secteur": "conso_base"
+},
+"POWI": {
+"indice": "sp600",
+"nom": "Power Integrations",
+"secteur": "tech"
+},
+"POWL": {
+"indice": "sp600",
+"nom": "Powell Industries, Inc.",
+"secteur": "industrie"
+},
+"PPC": {
+"indice": "sp400",
+"nom": "Pilgrim's Pride",
+"secteur": "conso_base"
+},
+"PPG": {
+"indice": "sp500",
+"nom": "PPG Industries",
+"secteur": "materiaux"
+},
+"PPL": {
+"indice": "sp500",
+"nom": "PPL Corporation",
+"secteur": "services_publics"
+},
+"PPLI": {
+"indice": "sp600",
+"nom": "People Inc.",
+"secteur": "communication"
+},
+"PR": {
+"indice": "sp400",
+"nom": "Permian Resources",
+"secteur": "energie"
+},
+"PRDO": {
+"indice": "sp600",
+"nom": "Perdoceo Education Corp.",
+"secteur": "conso_discretionnaire"
+},
+"PRG": {
+"indice": "sp600",
+"nom": "PROG Holdings, Inc.",
+"secteur": "finance"
+},
+"PRGO": {
+"indice": "sp600",
+"nom": "Perrigo",
+"secteur": "sante"
+},
+"PRGS": {
+"indice": "sp600",
+"nom": "Progress Software Corporation",
+"secteur": "tech"
+},
+"PRI": {
+"indice": "sp400",
+"nom": "Primerica",
+"secteur": "finance"
+},
+"PRIM": {
+"indice": "sp600",
+"nom": "Primoris Services Corporation",
+"secteur": "industrie"
+},
+"PRK": {
+"indice": "sp600",
+"nom": "Park National Corp.",
+"secteur": "finance"
+},
+"PRKS": {
+"indice": "sp600",
+"nom": "United Parks & Resorts",
+"secteur": "conso_discretionnaire"
+},
+"PRLB": {
+"indice": "sp600",
+"nom": "Protolabs",
+"secteur": "industrie"
+},
+"PRSU": {
+"indice": "sp600",
+"nom": "Pursuit Attractions & Hospitality, Inc.",
+"secteur": "conso_discretionnaire"
+},
+"PRU": {
+"indice": "sp500",
+"nom": "Prudential Financial",
+"secteur": "finance"
+},
+"PRVA": {
+"indice": "sp600",
+"nom": "Privia Health Group, Inc.",
+"secteur": "sante"
+},
+"PSA": {
+"indice": "sp500",
+"nom": "Public Storage",
+"secteur": "immobilier"
+},
+"PSMT": {
+"indice": "sp600",
+"nom": "PriceSmart",
+"secteur": "conso_base"
+},
+"PSN": {
+"indice": "sp400",
+"nom": "Parsons Corporation",
+"secteur": "industrie"
+},
+"PSX": {
+"indice": "sp500",
+"nom": "Phillips 66",
+"secteur": "energie"
+},
+"PTC": {
+"indice": "sp500",
+"nom": "PTC Inc.",
+"secteur": "tech"
+},
+"PTCT": {
+"indice": "sp600",
+"nom": "PTC Therapeutics, Inc.",
+"secteur": "sante"
+},
+"PTEN": {
+"indice": "sp600",
+"nom": "Patterson-UTI Energy, Inc.",
+"secteur": "energie"
+},
+"PTGX": {
+"indice": "sp600",
+"nom": "Protagonist Therapeutics, Inc.",
+"secteur": "sante"
+},
+"PTON": {
+"indice": "sp600",
+"nom": "Peloton Interactive, Inc.",
+"secteur": "conso_discretionnaire"
+},
+"PVH": {
+"indice": "sp400",
+"nom": "PVH Corp.",
+"secteur": "conso_discretionnaire"
+},
+"PWR": {
+"indice": "sp500",
+"nom": "Quanta Services",
+"secteur": "industrie"
+},
+"PYPL": {
+"indice": "sp500",
+"nom": "PayPal",
+"secteur": "finance"
+},
+"PZZA": {
+"indice": "sp600",
+"nom": "Papa John's Pizza",
+"secteur": "conso_discretionnaire"
+},
+"Q": {
+"indice": "sp500",
+"nom": "Qnity Electronics",
+"secteur": "tech"
+},
+"QCOM": {
+"indice": "sp500",
+"nom": "Qualcomm",
+"secteur": "tech"
+},
+"QDEL": {
+"indice": "sp600",
+"nom": "QuidelOrtho",
+"secteur": "sante"
+},
+"QLYS": {
+"indice": "sp400",
+"nom": "Qualys",
+"secteur": "tech"
+},
+"QNST": {
+"indice": "sp600",
+"nom": "QuinStreet, Inc.",
+"secteur": "communication"
+},
+"QRVO": {
+"indice": "sp600",
+"nom": "Qorvo",
+"secteur": "tech"
+},
+"QTWO": {
+"indice": "sp600",
+"nom": "Q2 Holdings, Inc.",
+"secteur": "tech"
+},
+"R": {
+"indice": "sp400",
+"nom": "Ryder",
+"secteur": "industrie"
+},
+"RAL": {
+"indice": "sp600",
+"nom": "Ralliant Corp",
+"secteur": "tech"
+},
+"RAMP": {
+"indice": "sp600",
+"nom": "LiveRamp Holdings, Inc.",
+"secteur": "tech"
+},
+"RBA": {
+"indice": "sp400",
+"nom": "RB Global",
+"secteur": "industrie"
+},
+"RBC": {
+"indice": "sp400",
+"nom": "RBC Bearings",
+"secteur": "industrie"
+},
+"RCL": {
+"indice": "sp500",
+"nom": "Royal Caribbean Group",
+"secteur": "conso_discretionnaire"
+},
+"RCUS": {
+"indice": "sp600",
+"nom": "Arcus Biosciences, Inc.",
+"secteur": "sante"
+},
+"RDDT": {
+"indice": "sp500",
+"nom": "Reddit",
+"secteur": "communication"
+},
+"RDN": {
+"indice": "sp600",
+"nom": "Radian Group, Inc.",
+"secteur": "finance"
+},
+"RDNT": {
+"indice": "sp600",
+"nom": "RadNet, Inc.",
+"secteur": "sante"
+},
+"REG": {
+"indice": "sp500",
+"nom": "Regency Centers",
+"secteur": "immobilier"
+},
+"REGN": {
+"indice": "sp500",
+"nom": "Regeneron Pharmaceuticals",
+"secteur": "sante"
+},
+"RELY": {
+"indice": "sp600",
+"nom": "Remitly",
+"secteur": "finance"
+},
+"RES": {
+"indice": "sp600",
+"nom": "RPC, Inc.",
+"secteur": "energie"
+},
+"REX": {
+"indice": "sp600",
+"nom": "REX American Resources Corporation",
+"secteur": "energie"
+},
+"REXR": {
+"indice": "sp400",
+"nom": "Rexford Industrial Realty",
+"secteur": "immobilier"
+},
+"REYN": {
+"indice": "sp600",
+"nom": "Reynolds Consumer Products",
+"secteur": "conso_base"
+},
+"REZI": {
+"indice": "sp600",
+"nom": "Resideo Technologies, Inc.",
+"secteur": "industrie"
+},
+"RF": {
+"indice": "sp500",
+"nom": "Regions Financial Corporation",
+"secteur": "finance"
+},
+"RGA": {
+"indice": "sp400",
+"nom": "Reinsurance Group of America",
+"secteur": "finance"
+},
+"RGEN": {
+"indice": "sp400",
+"nom": "Repligen",
+"secteur": "sante"
+},
+"RGLD": {
+"indice": "sp400",
+"nom": "Royal Gold",
+"secteur": "materiaux"
+},
+"RH": {
+"indice": "sp400",
+"nom": "RH",
+"secteur": "conso_discretionnaire"
+},
+"RHI": {
+"indice": "sp600",
+"nom": "Robert Half",
+"secteur": "industrie"
+},
+"RHP": {
+"indice": "sp600",
+"nom": "Ryman Hospitality Properties",
+"secteur": "immobilier"
+},
+"RIG": {
+"indice": "sp400",
+"nom": "Transocean Ltd.",
+"secteur": "energie"
+},
+"RITM": {
+"indice": "sp600",
+"nom": "Rithm Capital",
+"secteur": "finance"
+},
+"RJF": {
+"indice": "sp500",
+"nom": "Raymond James Financial",
+"secteur": "finance"
+},
+"RKT": {
+"indice": "sp500",
+"nom": "Rocket Companies",
+"secteur": "finance"
+},
+"RL": {
+"indice": "sp500",
+"nom": "Ralph Lauren Corporation",
+"secteur": "conso_discretionnaire"
+},
+"RLI": {
+"indice": "sp400",
+"nom": "RLI Corp.",
+"secteur": "finance"
+},
+"RMBS": {
+"indice": "sp400",
+"nom": "Rambus",
+"secteur": "tech"
+},
+"RMD": {
+"indice": "sp500",
+"nom": "ResMed",
+"secteur": "sante"
+},
+"RNG": {
+"indice": "sp600",
+"nom": "RingCentral, Inc.",
+"secteur": "tech"
+},
+"RNR": {
+"indice": "sp400",
+"nom": "RenaissanceRe",
+"secteur": "finance"
+},
+"RNST": {
+"indice": "sp600",
+"nom": "Renasant Corp.",
+"secteur": "finance"
+},
+"ROAD": {
+"indice": "sp600",
+"nom": "Construction Partners, Inc.",
+"secteur": "industrie"
+},
+"ROCK": {
+"indice": "sp600",
+"nom": "Gibraltar Industries, Inc.",
+"secteur": "industrie"
+},
+"ROG": {
+"indice": "sp600",
+"nom": "Rogers Corporation",
+"secteur": "tech"
+},
+"ROIV": {
+"indice": "sp400",
+"nom": "Roivant Sciences",
+"secteur": "sante"
+},
+"ROK": {
+"indice": "sp500",
+"nom": "Rockwell Automation",
+"secteur": "industrie"
+},
+"ROL": {
+"indice": "sp500",
+"nom": "Rollins, Inc.",
+"secteur": "industrie"
+},
+"ROP": {
+"indice": "sp500",
+"nom": "Roper Technologies",
+"secteur": "tech"
+},
+"ROST": {
+"indice": "sp500",
+"nom": "Ross Stores",
+"secteur": "conso_discretionnaire"
+},
+"RPM": {
+"indice": "sp400",
+"nom": "RPM International",
+"secteur": "materiaux"
+},
+"RRC": {
+"indice": "sp400",
+"nom": "Range Resources",
+"secteur": "energie"
+},
+"RRR": {
+"indice": "sp600",
+"nom": "Red Rock Resorts, Inc.",
+"secteur": "conso_discretionnaire"
+},
+"RRX": {
+"indice": "sp400",
+"nom": "Regal Rexnord",
+"secteur": "industrie"
+},
+"RS": {
+"indice": "sp400",
+"nom": "Reliance, Inc.",
+"secteur": "materiaux"
+},
+"RSG": {
+"indice": "sp500",
+"nom": "Republic Services",
+"secteur": "industrie"
+},
+"RSI": {
+"indice": "sp600",
+"nom": "Rush Street Interactive, Inc.",
+"secteur": "conso_discretionnaire"
+},
+"RTX": {
+"indice": "sp500",
+"nom": "RTX Corporation",
+"secteur": "industrie"
+},
+"RUN": {
+"indice": "sp600",
+"nom": "Sunrun",
+"secteur": "industrie"
+},
+"RUSHA": {
+"indice": "sp600",
+"nom": "Rush Enterprises (Class A)",
+"secteur": "industrie"
+},
+"RUSHB": {
+"indice": "sp600",
+"nom": "Rush Enterprises (Class B)",
+"secteur": "industrie"
+},
+"RVTY": {
+"indice": "sp500",
+"nom": "Revvity",
+"secteur": "sante"
+},
+"RXO": {
+"indice": "sp600",
+"nom": "RXO, Inc.",
+"secteur": "industrie"
+},
+"RYAN": {
+"indice": "sp400",
+"nom": "Ryan Specialty",
+"secteur": "finance"
+},
+"RYN": {
+"indice": "sp400",
+"nom": "Rayonier",
+"secteur": "immobilier"
+},
+"SABR": {
+"indice": "sp600",
+"nom": "Sabre",
+"secteur": "conso_discretionnaire"
+},
+"SAFE": {
+"indice": "sp600",
+"nom": "Safehold, Inc.",
+"secteur": "immobilier"
+},
+"SAFT": {
+"indice": "sp600",
+"nom": "Safety Insurance Group, Inc.",
+"secteur": "finance"
+},
+"SAH": {
+"indice": "sp600",
+"nom": "Sonic Automotive, Inc.",
+"secteur": "conso_discretionnaire"
+},
+"SAIA": {
+"indice": "sp400",
+"nom": "Saia",
+"secteur": "industrie"
+},
+"SAIC": {
+"indice": "sp400",
+"nom": "Science Applications Intl Corp",
+"secteur": "industrie"
+},
+"SANM": {
+"indice": "sp400",
+"nom": "Sanmina Corporation",
+"secteur": "tech"
+},
+"SARO": {
+"indice": "sp400",
+"nom": "StandardAero",
+"secteur": "industrie"
+},
+"SBAC": {
+"indice": "sp500",
+"nom": "SBA Communications",
+"secteur": "immobilier"
+},
+"SBCF": {
+"indice": "sp600",
+"nom": "Seacoast Banking Corporation of Florida",
+"secteur": "finance"
+},
+"SBH": {
+"indice": "sp600",
+"nom": "Sally Beauty Holdings, Inc.",
+"secteur": "conso_discretionnaire"
+},
+"SBRA": {
+"indice": "sp400",
+"nom": "Sabra Health Care REIT",
+"secteur": "immobilier"
+},
+"SBSI": {
+"indice": "sp600",
+"nom": "Southside Bancshares, Inc.",
+"secteur": "finance"
+},
+"SBUX": {
+"indice": "sp500",
+"nom": "Starbucks",
+"secteur": "conso_discretionnaire"
+},
+"SCHL": {
+"indice": "sp600",
+"nom": "Scholastic Corporation",
+"secteur": "conso_discretionnaire"
+},
+"SCHW": {
+"indice": "sp500",
+"nom": "Charles Schwab Corporation",
+"secteur": "finance"
+},
+"SCI": {
+"indice": "sp400",
+"nom": "Service Corp Intl",
+"secteur": "conso_discretionnaire"
+},
+"SCL": {
+"indice": "sp600",
+"nom": "Stepan Company",
+"secteur": "materiaux"
+},
+"SCSC": {
+"indice": "sp600",
+"nom": "ScanSource, Inc.",
+"secteur": "tech"
+},
+"SDGR": {
+"indice": "sp600",
+"nom": "Schrödinger, Inc.",
+"secteur": "sante"
+},
+"SEDG": {
+"indice": "sp600",
+"nom": "SolarEdge",
+"secteur": "tech"
+},
+"SEI": {
+"indice": "sp600",
+"nom": "Solaris Energy Infrastructure, Inc.",
+"secteur": "energie"
+},
+"SEIC": {
+"indice": "sp400",
+"nom": "SEI Investments Company",
+"secteur": "finance"
+},
+"SEZL": {
+"indice": "sp600",
+"nom": "Sezzle",
+"secteur": "finance"
+},
+"SF": {
+"indice": "sp400",
+"nom": "Stifel",
+"secteur": "finance"
+},
+"SFBS": {
+"indice": "sp600",
+"nom": "ServisFirst Bancshares, Inc.",
+"secteur": "finance"
+},
+"SFM": {
+"indice": "sp400",
+"nom": "Sprouts Farmers Market",
+"secteur": "conso_base"
+},
+"SFNC": {
+"indice": "sp600",
+"nom": "Simmons First National Corporation",
+"secteur": "finance"
+},
+"SGI": {
+"indice": "sp400",
+"nom": "Somnigroup International",
+"secteur": "conso_discretionnaire"
+},
+"SHAK": {
+"indice": "sp600",
+"nom": "Shake Shack, Inc.",
+"secteur": "conso_discretionnaire"
+},
+"SHC": {
+"indice": "sp400",
+"nom": "Sotera Health",
+"secteur": "sante"
+},
+"SHEN": {
+"indice": "sp600",
+"nom": "Shenandoah Telecommunications Co",
+"secteur": "communication"
+},
+"SHO": {
+"indice": "sp600",
+"nom": "Sunstone Hotel Investors, Inc.",
+"secteur": "immobilier"
+},
+"SHOO": {
+"indice": "sp600",
+"nom": "Steven Madden, Ltd.",
+"secteur": "conso_discretionnaire"
+},
+"SHW": {
+"indice": "sp500",
+"nom": "Sherwin-Williams",
+"secteur": "materiaux"
+},
+"SIG": {
+"indice": "sp600",
+"nom": "Signet Jewelers",
+"secteur": "conso_discretionnaire"
+},
+"SIGI": {
+"indice": "sp400",
+"nom": "Selective Insurance Group",
+"secteur": "finance"
+},
+"SIRI": {
+"indice": "sp400",
+"nom": "SiriusXM",
+"secteur": "communication"
+},
+"SITM": {
+"indice": "sp400",
+"nom": "SiTime",
+"secteur": "tech"
+},
+"SJM": {
+"indice": "sp500",
+"nom": "J.M. Smucker Company (The)",
+"secteur": "conso_base"
+},
+"SKT": {
+"indice": "sp600",
+"nom": "Tanger Factory Outlet Centers, Inc.",
+"secteur": "immobilier"
+},
+"SKY": {
+"indice": "sp600",
+"nom": "Champion Homes, Inc.",
+"secteur": "conso_discretionnaire"
+},
+"SKYD": {
+"indice": "sp500",
+"nom": "Skydance",
+"secteur": "communication"
+},
+"SKYW": {
+"indice": "sp600",
+"nom": "SkyWest, Inc.",
+"secteur": "industrie"
+},
+"SLAB": {
+"indice": "sp400",
+"nom": "Silicon Labs",
+"secteur": "tech"
+},
+"SLB": {
+"indice": "sp500",
+"nom": "Schlumberger",
+"secteur": "energie"
+},
+"SLG": {
+"indice": "sp600",
+"nom": "SL Green Realty",
+"secteur": "immobilier"
+},
+"SLGN": {
+"indice": "sp400",
+"nom": "Silgan Holdings",
+"secteur": "materiaux"
+},
+"SLM": {
+"indice": "sp400",
+"nom": "SLM Corp",
+"secteur": "finance"
+},
+"SLVM": {
+"indice": "sp600",
+"nom": "Sylvamo Corp.",
+"secteur": "materiaux"
+},
+"SM": {
+"indice": "sp600",
+"nom": "SM Energy Company",
+"secteur": "energie"
+},
+"SMCI": {
+"indice": "sp500",
+"nom": "Supermicro",
+"secteur": "tech"
+},
+"SMG": {
+"indice": "sp400",
+"nom": "Scotts Miracle-Gro Company",
+"secteur": "materiaux"
+},
+"SMP": {
+"indice": "sp600",
+"nom": "Standard Motor Products, Inc.",
+"secteur": "conso_discretionnaire"
+},
+"SMPL": {
+"indice": "sp600",
+"nom": "Simply Good Foods Company",
+"secteur": "conso_base"
+},
+"SMTC": {
+"indice": "sp400",
+"nom": "Semtech",
+"secteur": "tech"
+},
+"SN": {
+"indice": "sp500",
+"nom": "SharkNinja",
+"secteur": "conso_discretionnaire"
+},
+"SNA": {
+"indice": "sp500",
+"nom": "Snap-on",
+"secteur": "industrie"
+},
+"SNDK": {
+"indice": "sp500",
+"nom": "Sandisk",
+"secteur": "tech"
+},
+"SNDR": {
+"indice": "sp600",
+"nom": "Schneider National",
+"secteur": "industrie"
+},
+"SNEX": {
+"indice": "sp600",
+"nom": "StoneX Group Inc.",
+"secteur": "finance"
+},
+"SNPS": {
+"indice": "sp500",
+"nom": "Synopsys",
+"secteur": "tech"
+},
+"SNX": {
+"indice": "sp400",
+"nom": "TD Synnex",
+"secteur": "tech"
+},
+"SO": {
+"indice": "sp500",
+"nom": "Southern Company",
+"secteur": "services_publics"
+},
+"SOLS": {
+"indice": "sp400",
+"nom": "Solstice Advanced Materials",
+"secteur": "materiaux"
+},
+"SOLV": {
+"indice": "sp500",
+"nom": "Solventum",
+"secteur": "sante"
+},
+"SON": {
+"indice": "sp400",
+"nom": "Sonoco",
+"secteur": "materiaux"
+},
+"SONO": {
+"indice": "sp600",
+"nom": "Sonos, Inc.",
+"secteur": "conso_discretionnaire"
+},
+"SPG": {
+"indice": "sp500",
+"nom": "Simon Property Group",
+"secteur": "immobilier"
+},
+"SPGI": {
+"indice": "sp500",
+"nom": "S&P Global",
+"secteur": "finance"
+},
+"SPHR": {
+"indice": "sp600",
+"nom": "Sphere Entertainment",
+"secteur": "communication"
+},
+"SPNT": {
+"indice": "sp600",
+"nom": "SiriusPoint Ltd.",
+"secteur": "finance"
+},
+"SPSC": {
+"indice": "sp600",
+"nom": "SPS Commerce, Inc.",
+"secteur": "tech"
+},
+"SPXC": {
+"indice": "sp400",
+"nom": "SPX Technologies",
+"secteur": "industrie"
+},
+"SR": {
+"indice": "sp400",
+"nom": "Spire",
+"secteur": "services_publics"
+},
+"SRE": {
+"indice": "sp500",
+"nom": "Sempra",
+"secteur": "services_publics"
+},
+"SRPT": {
+"indice": "sp600",
+"nom": "Sarepta Therapeutics",
+"secteur": "sante"
+},
+"SSB": {
+"indice": "sp400",
+"nom": "South State Bank",
+"secteur": "finance"
+},
+"SSD": {
+"indice": "sp400",
+"nom": "Simpson Manufacturing",
+"secteur": "industrie"
+},
+"ST": {
+"indice": "sp400",
+"nom": "Sensata Technologies",
+"secteur": "industrie"
+},
+"STAA": {
+"indice": "sp600",
+"nom": "STAAR Surgical Company",
+"secteur": "sante"
+},
+"STAG": {
+"indice": "sp400",
+"nom": "STAG Industrial",
+"secteur": "immobilier"
+},
+"STBA": {
+"indice": "sp600",
+"nom": "S&T Bancorp, Inc.",
+"secteur": "finance"
+},
+"STC": {
+"indice": "sp600",
+"nom": "Stewart Information Services Corporation",
+"secteur": "finance"
+},
+"STE": {
+"indice": "sp500",
+"nom": "Steris",
+"secteur": "sante"
+},
+"STEP": {
+"indice": "sp600",
+"nom": "StepStone Group",
+"secteur": "finance"
+},
+"STLD": {
+"indice": "sp500",
+"nom": "Steel Dynamics",
+"secteur": "materiaux"
+},
+"STRA": {
+"indice": "sp600",
+"nom": "Strategic Education, Inc.",
+"secteur": "conso_discretionnaire"
+},
+"STRL": {
+"indice": "sp400",
+"nom": "Sterling Infrastructure",
+"secteur": "industrie"
+},
+"STT": {
+"indice": "sp500",
+"nom": "State Street Corporation",
+"secteur": "finance"
+},
+"STWD": {
+"indice": "sp400",
+"nom": "Starwood Property Trust",
+"secteur": "finance"
+},
+"STX": {
+"indice": "sp500",
+"nom": "Seagate Technology",
+"secteur": "tech"
+},
+"STZ": {
+"indice": "sp500",
+"nom": "Constellation Brands",
+"secteur": "conso_base"
+},
+"SUI": {
+"indice": "sp400",
+"nom": "Sun Communities",
+"secteur": "immobilier"
+},
+"SUPN": {
+"indice": "sp600",
+"nom": "Supernus, Inc.",
+"secteur": "sante"
+},
+"SW": {
+"indice": "sp500",
+"nom": "Smurfit Westrock",
+"secteur": "materiaux"
+},
+"SWK": {
+"indice": "sp500",
+"nom": "Stanley Black & Decker",
+"secteur": "industrie"
+},
+"SWKS": {
+"indice": "sp500",
+"nom": "Skyworks Solutions",
+"secteur": "tech"
+},
+"SWX": {
+"indice": "sp400",
+"nom": "Southwest Gas Corp",
+"secteur": "services_publics"
+},
+"SXI": {
+"indice": "sp600",
+"nom": "Standex International Corporation",
+"secteur": "industrie"
+},
+"SXT": {
+"indice": "sp600",
+"nom": "Sensient Technologies",
+"secteur": "materiaux"
+},
+"SYF": {
+"indice": "sp500",
+"nom": "Synchrony Financial",
+"secteur": "finance"
+},
+"SYK": {
+"indice": "sp500",
+"nom": "Stryker Corporation",
+"secteur": "sante"
+},
+"SYNA": {
+"indice": "sp400",
+"nom": "Synaptics",
+"secteur": "tech"
+},
+"SYY": {
+"indice": "sp500",
+"nom": "Sysco",
+"secteur": "conso_base"
+},
+"T": {
+"indice": "sp500",
+"nom": "AT&T",
+"secteur": "communication"
+},
+"TALO": {
+"indice": "sp600",
+"nom": "Talos Energy, Inc.",
+"secteur": "energie"
+},
+"TBBK": {
+"indice": "sp600",
+"nom": "The Bancorp, Inc.",
+"secteur": "finance"
+},
+"TDC": {
+"indice": "sp600",
+"nom": "Teradata",
+"secteur": "tech"
+},
+"TDG": {
+"indice": "sp500",
+"nom": "TransDigm Group",
+"secteur": "industrie"
+},
+"TDS": {
+"indice": "sp600",
+"nom": "Telephone and Data Systems, Inc.",
+"secteur": "communication"
+},
+"TDW": {
+"indice": "sp600",
+"nom": "Tidewater, Inc.",
+"secteur": "energie"
+},
+"TDY": {
+"indice": "sp500",
+"nom": "Teledyne Technologies",
+"secteur": "tech"
+},
+"TEL": {
+"indice": "sp500",
+"nom": "TE Connectivity",
+"secteur": "tech"
+},
+"TENB": {
+"indice": "sp600",
+"nom": "Tenable, Inc.",
+"secteur": "tech"
+},
+"TER": {
+"indice": "sp500",
+"nom": "Teradyne",
+"secteur": "tech"
+},
+"TEX": {
+"indice": "sp400",
+"nom": "Terex",
+"secteur": "industrie"
+},
+"TFC": {
+"indice": "sp500",
+"nom": "Truist Financial",
+"secteur": "finance"
+},
+"TFIN": {
+"indice": "sp600",
+"nom": "Triumph Bancorp, Inc.",
+"secteur": "finance"
+},
+"TFX": {
+"indice": "sp600",
+"nom": "Teleflex",
+"secteur": "sante"
+},
+"TGT": {
+"indice": "sp500",
+"nom": "Target Corporation",
+"secteur": "conso_base"
+},
+"TGTX": {
+"indice": "sp600",
+"nom": "TG Therapeutics, Inc.",
+"secteur": "sante"
+},
+"THC": {
+"indice": "sp400",
+"nom": "Tenet Health",
+"secteur": "sante"
+},
+"THG": {
+"indice": "sp400",
+"nom": "Hanover Insurance",
+"secteur": "finance"
+},
+"THO": {
+"indice": "sp400",
+"nom": "Thor Industries",
+"secteur": "conso_discretionnaire"
+},
+"THRM": {
+"indice": "sp600",
+"nom": "Gentherm Incorporated",
+"secteur": "conso_discretionnaire"
+},
+"TILE": {
+"indice": "sp600",
+"nom": "Interface, Inc.",
+"secteur": "industrie"
+},
+"TJX": {
+"indice": "sp500",
+"nom": "TJX Companies",
+"secteur": "conso_discretionnaire"
+},
+"TKO": {
+"indice": "sp500",
+"nom": "TKO Group Holdings",
+"secteur": "communication"
+},
+"TKR": {
+"indice": "sp400",
+"nom": "Timken",
+"secteur": "industrie"
+},
+"TLN": {
+"indice": "sp400",
+"nom": "Talen Energy",
+"secteur": "services_publics"
+},
+"TMDX": {
+"indice": "sp600",
+"nom": "TransMedics Group, Inc.",
+"secteur": "sante"
+},
+"TMO": {
+"indice": "sp500",
+"nom": "Thermo Fisher Scientific",
+"secteur": "sante"
+},
+"TMP": {
+"indice": "sp600",
+"nom": "Tompkins Financial Corporation",
+"secteur": "finance"
+},
+"TMUS": {
+"indice": "sp500",
+"nom": "T-Mobile US",
+"secteur": "communication"
+},
+"TNC": {
+"indice": "sp600",
+"nom": "Tennant Company",
+"secteur": "industrie"
+},
+"TNDM": {
+"indice": "sp600",
+"nom": "Tandem Diabetes Care",
+"secteur": "sante"
+},
+"TNL": {
+"indice": "sp400",
+"nom": "Travel + Leisure Co.",
+"secteur": "conso_discretionnaire"
+},
+"TOL": {
+"indice": "sp400",
+"nom": "Toll Brothers",
+"secteur": "conso_discretionnaire"
+},
+"TOST": {
+"indice": "sp400",
+"nom": "Toast, Inc.",
+"secteur": "finance"
+},
+"TPC": {
+"indice": "sp600",
+"nom": "Tutor Perini Corporation",
+"secteur": "industrie"
+},
+"TPL": {
+"indice": "sp500",
+"nom": "Texas Pacific Land Corporation",
+"secteur": "energie"
+},
+"TPR": {
+"indice": "sp500",
+"nom": "Tapestry, Inc.",
+"secteur": "conso_discretionnaire"
+},
+"TR": {
+"indice": "sp600",
+"nom": "Tootsie Roll Industries, Inc.",
+"secteur": "conso_base"
+},
+"TREX": {
+"indice": "sp400",
+"nom": "Trex",
+"secteur": "industrie"
+},
+"TRGP": {
+"indice": "sp500",
+"nom": "Targa Resources",
+"secteur": "energie"
+},
+"TRIP": {
+"indice": "sp600",
+"nom": "TripAdvisor",
+"secteur": "communication"
+},
+"TRMB": {
+"indice": "sp500",
+"nom": "Trimble Inc.",
+"secteur": "tech"
+},
+"TRMK": {
+"indice": "sp600",
+"nom": "Trustmark Corp.",
+"secteur": "finance"
+},
+"TRN": {
+"indice": "sp600",
+"nom": "Trinity Industries, Inc.",
+"secteur": "industrie"
+},
+"TRNO": {
+"indice": "sp600",
+"nom": "Terreno Realty Corporation",
+"secteur": "immobilier"
+},
+"TROW": {
+"indice": "sp500",
+"nom": "T. Rowe Price",
+"secteur": "finance"
+},
+"TRST": {
+"indice": "sp600",
+"nom": "TrustCo Bank Corp NY",
+"secteur": "finance"
+},
+"TRU": {
+"indice": "sp400",
+"nom": "TransUnion",
+"secteur": "industrie"
+},
+"TRUP": {
+"indice": "sp600",
+"nom": "Trupanion",
+"secteur": "finance"
+},
+"TRV": {
+"indice": "sp500",
+"nom": "Travelers Companies (The)",
+"secteur": "finance"
+},
+"TSCO": {
+"indice": "sp500",
+"nom": "Tractor Supply",
+"secteur": "conso_discretionnaire"
+},
+"TSLA": {
+"indice": "sp500",
+"nom": "Tesla, Inc.",
+"secteur": "conso_discretionnaire"
+},
+"TSN": {
+"indice": "sp500",
+"nom": "Tyson Foods",
+"secteur": "conso_base"
+},
+"TT": {
+"indice": "sp500",
+"nom": "Trane Technologies",
+"secteur": "industrie"
+},
+"TTC": {
+"indice": "sp400",
+"nom": "Toro",
+"secteur": "industrie"
+},
+"TTEK": {
+"indice": "sp400",
+"nom": "Tetra Tech",
+"secteur": "industrie"
+},
+"TTMI": {
+"indice": "sp400",
+"nom": "TTM Technologies",
+"secteur": "tech"
+},
+"TTWO": {
+"indice": "sp500",
+"nom": "Take-Two Interactive",
+"secteur": "communication"
+},
+"TWLO": {
+"indice": "sp500",
+"nom": "Twilio",
+"secteur": "tech"
+},
+"TXCP": {
+"indice": "sp400",
+"nom": "Texas Capital Bancshares",
+"secteur": "finance"
+},
+"TXN": {
+"indice": "sp500",
+"nom": "Texas Instruments",
+"secteur": "tech"
+},
+"TXNM": {
+"indice": "sp400",
+"nom": "TXNM Energy",
+"secteur": "services_publics"
+},
+"TXRH": {
+"indice": "sp400",
+"nom": "Texas Roadhouse",
+"secteur": "conso_discretionnaire"
+},
+"TXT": {
+"indice": "sp500",
+"nom": "Textron",
+"secteur": "industrie"
+},
+"TYL": {
+"indice": "sp500",
+"nom": "Tyler Technologies",
+"secteur": "tech"
+},
+"UA": {
+"indice": "sp600",
+"nom": "Under Armour (Class C)",
+"secteur": "conso_discretionnaire"
+},
+"UAA": {
+"indice": "sp600",
+"nom": "Under Armour (Class A)",
+"secteur": "conso_discretionnaire"
+},
+"UAL": {
+"indice": "sp500",
+"nom": "United Airlines Holdings",
+"secteur": "industrie"
+},
+"UBER": {
+"indice": "sp500",
+"nom": "Uber",
+"secteur": "industrie"
+},
+"UBSI": {
+"indice": "sp400",
+"nom": "United Bankshares",
+"secteur": "finance"
+},
+"UCB": {
+"indice": "sp600",
+"nom": "United Community Banks, Inc.",
+"secteur": "finance"
+},
+"UCTT": {
+"indice": "sp600",
+"nom": "Ultra Clean Holdings, Inc.",
+"secteur": "tech"
+},
+"UDR": {
+"indice": "sp500",
+"nom": "UDR, Inc.",
+"secteur": "immobilier"
+},
+"UE": {
+"indice": "sp600",
+"nom": "Urban Edge Properties",
+"secteur": "immobilier"
+},
+"UFCS": {
+"indice": "sp600",
+"nom": "United Fire Group, Inc.",
+"secteur": "finance"
+},
+"UFPI": {
+"indice": "sp400",
+"nom": "UFP Industries",
+"secteur": "industrie"
+},
+"UFPT": {
+"indice": "sp600",
+"nom": "UFP Technologies, Inc.",
+"secteur": "sante"
+},
+"UGI": {
+"indice": "sp400",
+"nom": "UGI Corp",
+"secteur": "services_publics"
+},
+"UHS": {
+"indice": "sp500",
+"nom": "Universal Health Services",
+"secteur": "sante"
+},
+"ULS": {
+"indice": "sp400",
+"nom": "UL Solutions",
+"secteur": "industrie"
+},
+"ULTA": {
+"indice": "sp500",
+"nom": "Ulta Beauty",
+"secteur": "conso_discretionnaire"
+},
+"UMBF": {
+"indice": "sp400",
+"nom": "UMB Financial Corp.",
+"secteur": "finance"
+},
+"UNF": {
+"indice": "sp600",
+"nom": "UniFirst Corporation",
+"secteur": "industrie"
+},
+"UNFI": {
+"indice": "sp600",
+"nom": "United Natural Foods Inc",
+"secteur": "conso_base"
+},
+"UNH": {
+"indice": "sp500",
+"nom": "UnitedHealth Group",
+"secteur": "sante"
+},
+"UNIT": {
+"indice": "sp600",
+"nom": "Uniti Group",
+"secteur": "communication"
+},
+"UNM": {
+"indice": "sp400",
+"nom": "Unum",
+"secteur": "finance"
+},
+"UNP": {
+"indice": "sp500",
+"nom": "Union Pacific Corporation",
+"secteur": "industrie"
+},
+"UPBD": {
+"indice": "sp600",
+"nom": "Upbound Group, Inc.",
+"secteur": "conso_discretionnaire"
+},
+"UPS": {
+"indice": "sp500",
+"nom": "United Parcel Service",
+"secteur": "industrie"
+},
+"UPWK": {
+"indice": "sp600",
+"nom": "Upwork, Inc.",
+"secteur": "industrie"
+},
+"URBN": {
+"indice": "sp600",
+"nom": "Urban Outfitters, Inc.",
+"secteur": "conso_discretionnaire"
+},
+"URI": {
+"indice": "sp500",
+"nom": "United Rentals",
+"secteur": "industrie"
+},
+"USB": {
+"indice": "sp500",
+"nom": "U.S. Bancorp",
+"secteur": "finance"
+},
+"USFD": {
+"indice": "sp400",
+"nom": "US Foods",
+"secteur": "conso_base"
+},
+"USLM": {
+"indice": "sp600",
+"nom": "United States Lime & Minerals, Inc.",
+"secteur": "materiaux"
+},
+"USPH": {
+"indice": "sp600",
+"nom": "U.S. Physical Therapy, Inc.",
+"secteur": "sante"
+},
+"UTHR": {
+"indice": "sp400",
+"nom": "United Therapeutics",
+"secteur": "sante"
+},
+"UTI": {
+"indice": "sp600",
+"nom": "Universal Technical Institute",
+"secteur": "conso_discretionnaire"
+},
+"UTL": {
+"indice": "sp600",
+"nom": "Unitil Corporation",
+"secteur": "services_publics"
+},
+"UVV": {
+"indice": "sp600",
+"nom": "Universal Corporation",
+"secteur": "conso_base"
+},
+"V": {
+"indice": "sp500",
+"nom": "Visa Inc.",
+"secteur": "finance"
+},
+"VAC": {
+"indice": "sp600",
+"nom": "Marriott Vacations Worldwide",
+"secteur": "conso_discretionnaire"
+},
+"VC": {
+"indice": "sp400",
+"nom": "Visteon",
+"secteur": "conso_discretionnaire"
+},
+"VCEL": {
+"indice": "sp600",
+"nom": "Vericel",
+"secteur": "sante"
+},
+"VCTR": {
+"indice": "sp600",
+"nom": "Victory Capital Holdings, Inc.",
+"secteur": "finance"
+},
+"VCYT": {
+"indice": "sp600",
+"nom": "Veracyte, Inc.",
+"secteur": "sante"
+},
+"VECO": {
+"indice": "sp600",
+"nom": "Veeco Instruments Inc.",
+"secteur": "tech"
+},
+"VEEV": {
+"indice": "sp500",
+"nom": "Veeva Systems",
+"secteur": "sante"
+},
+"VFC": {
+"indice": "sp400",
+"nom": "VF Corporation",
+"secteur": "conso_discretionnaire"
+},
+"VGNT": {
+"indice": "sp600",
+"nom": "Versigent PLC",
+"secteur": "conso_discretionnaire"
+},
+"VIAV": {
+"indice": "sp400",
+"nom": "Viavi Solutions",
+"secteur": "tech"
+},
+"VICI": {
+"indice": "sp500",
+"nom": "Vici Properties",
+"secteur": "immobilier"
+},
+"VICR": {
+"indice": "sp400",
+"nom": "Vicor Corporation",
+"secteur": "industrie"
+},
+"VIR": {
+"indice": "sp600",
+"nom": "Vir Biotechnology, Inc.",
+"secteur": "sante"
+},
+"VIRT": {
+"indice": "sp600",
+"nom": "Virtu Financial, Inc.",
+"secteur": "finance"
+},
+"VLO": {
+"indice": "sp500",
+"nom": "Valero Energy",
+"secteur": "energie"
+},
+"VLTO": {
+"indice": "sp500",
+"nom": "Veralto",
+"secteur": "industrie"
+},
+"VLY": {
+"indice": "sp400",
+"nom": "Valley Bank",
+"secteur": "finance"
+},
+"VMC": {
+"indice": "sp500",
+"nom": "Vulcan Materials Company",
+"secteur": "materiaux"
+},
+"VMI": {
+"indice": "sp400",
+"nom": "Valmont Industries",
+"secteur": "industrie"
+},
+"VMRK": {
+"indice": "sp500",
+"nom": "Vivmark Residential",
+"secteur": "immobilier"
+},
+"VNO": {
+"indice": "sp400",
+"nom": "Vornado Realty Trust",
+"secteur": "immobilier"
+},
+"VNOM": {
+"indice": "sp400",
+"nom": "Viper Energy",
+"secteur": "energie"
+},
+"VNT": {
+"indice": "sp400",
+"nom": "Vontier",
+"secteur": "tech"
+},
+"VOYA": {
+"indice": "sp400",
+"nom": "Voya Financial",
+"secteur": "finance"
+},
+"VRRM": {
+"indice": "sp600",
+"nom": "Verra Mobility Corporation",
+"secteur": "industrie"
+},
+"VRSK": {
+"indice": "sp500",
+"nom": "Verisk Analytics",
+"secteur": "industrie"
+},
+"VRSN": {
+"indice": "sp500",
+"nom": "Verisign",
+"secteur": "tech"
+},
+"VRT": {
+"indice": "sp500",
+"nom": "Vertiv",
+"secteur": "industrie"
+},
+"VRTS": {
+"indice": "sp600",
+"nom": "Virtus Investment Partners, Inc.",
+"secteur": "finance"
+},
+"VRTX": {
+"indice": "sp500",
+"nom": "Vertex Pharmaceuticals",
+"secteur": "sante"
+},
+"VSAT": {
+"indice": "sp600",
+"nom": "Viasat, Inc.",
+"secteur": "tech"
+},
+"VSEC": {
+"indice": "sp600",
+"nom": "VSE Corporation",
+"secteur": "industrie"
+},
+"VSH": {
+"indice": "sp600",
+"nom": "Vishay Intertechnology",
+"secteur": "tech"
+},
+"VSNT": {
+"indice": "sp600",
+"nom": "Versant Media Group, Inc.",
+"secteur": "communication"
+},
+"VST": {
+"indice": "sp500",
+"nom": "Vistra Corp.",
+"secteur": "services_publics"
+},
+"VSTS": {
+"indice": "sp600",
+"nom": "Vestis",
+"secteur": "industrie"
+},
+"VSXY": {
+"indice": "sp600",
+"nom": "Victoria's Secret",
+"secteur": "conso_discretionnaire"
+},
+"VTOL": {
+"indice": "sp600",
+"nom": "Bristow Group Inc.",
+"secteur": "energie"
+},
+"VTR": {
+"indice": "sp500",
+"nom": "Ventas",
+"secteur": "immobilier"
+},
+"VTRS": {
+"indice": "sp500",
+"nom": "Viatris",
+"secteur": "sante"
+},
+"VVV": {
+"indice": "sp400",
+"nom": "Valvoline",
+"secteur": "conso_discretionnaire"
+},
+"VVX": {
+"indice": "sp600",
+"nom": "V2X, Inc.",
+"secteur": "industrie"
+},
+"VYLR": {
+"indice": "sp500",
+"nom": "Vylor",
+"secteur": "conso_base"
+},
+"VYX": {
+"indice": "sp600",
+"nom": "NCR Voyix",
+"secteur": "tech"
+},
+"VZ": {
+"indice": "sp500",
+"nom": "Verizon",
+"secteur": "communication"
+},
+"WAB": {
+"indice": "sp500",
+"nom": "Wabtec",
+"secteur": "industrie"
+},
+"WABC": {
+"indice": "sp600",
+"nom": "Westamerica Bank",
+"secteur": "finance"
+},
+"WAFD": {
+"indice": "sp600",
+"nom": "WaFd, Inc.",
+"secteur": "finance"
+},
+"WAL": {
+"indice": "sp400",
+"nom": "Western Alliance Bancorporation",
+"secteur": "finance"
+},
+"WAT": {
+"indice": "sp500",
+"nom": "Waters Corporation",
+"secteur": "sante"
+},
+"WAY": {
+"indice": "sp600",
+"nom": "Waystar Holding Corp",
+"secteur": "sante"
+},
+"WCC": {
+"indice": "sp400",
+"nom": "WESCO International",
+"secteur": "industrie"
+},
+"WD": {
+"indice": "sp600",
+"nom": "Walker & Dunlop, Inc.",
+"secteur": "finance"
+},
+"WDAY": {
+"indice": "sp500",
+"nom": "Workday, Inc.",
+"secteur": "tech"
+},
+"WDC": {
+"indice": "sp500",
+"nom": "Western Digital",
+"secteur": "tech"
+},
+"WDFC": {
+"indice": "sp600",
+"nom": "WD-40 Company",
+"secteur": "conso_base"
+},
+"WEC": {
+"indice": "sp500",
+"nom": "WEC Energy Group",
+"secteur": "services_publics"
+},
+"WELL": {
+"indice": "sp500",
+"nom": "Welltower",
+"secteur": "immobilier"
+},
+"WEN": {
+"indice": "sp600",
+"nom": "The Wendy's Company",
+"secteur": "conso_discretionnaire"
+},
+"WERN": {
+"indice": "sp600",
+"nom": "Werner Enterprises",
+"secteur": "industrie"
+},
+"WEX": {
+"indice": "sp400",
+"nom": "WEX Inc.",
+"secteur": "finance"
+},
+"WFC": {
+"indice": "sp500",
+"nom": "Wells Fargo",
+"secteur": "finance"
+},
+"WFRD": {
+"indice": "sp400",
+"nom": "Weatherford International",
+"secteur": "energie"
+},
+"WGO": {
+"indice": "sp600",
+"nom": "Winnebago Industries, Inc.",
+"secteur": "conso_discretionnaire"
+},
+"WH": {
+"indice": "sp400",
+"nom": "Wyndham Hotels & Resorts",
+"secteur": "conso_discretionnaire"
+},
+"WHD": {
+"indice": "sp600",
+"nom": "Cactus, Inc.",
+"secteur": "energie"
+},
+"WHR": {
+"indice": "sp400",
+"nom": "Whirlpool Corporation",
+"secteur": "conso_discretionnaire"
+},
+"WINA": {
+"indice": "sp600",
+"nom": "Winmark",
+"secteur": "conso_discretionnaire"
+},
+"WING": {
+"indice": "sp400",
+"nom": "Wingstop",
+"secteur": "conso_discretionnaire"
+},
+"WKC": {
+"indice": "sp600",
+"nom": "World Kinect Corporation",
+"secteur": "energie"
+},
+"WLK": {
+"indice": "sp400",
+"nom": "Westlake Corporation",
+"secteur": "materiaux"
+},
+"WLY": {
+"indice": "sp600",
+"nom": "John Wiley & Sons",
+"secteur": "communication"
+},
+"WM": {
+"indice": "sp500",
+"nom": "Waste Management",
+"secteur": "industrie"
+},
+"WMB": {
+"indice": "sp500",
+"nom": "Williams Companies",
+"secteur": "energie"
+},
+"WMG": {
+"indice": "sp400",
+"nom": "Warner Music Group",
+"secteur": "communication"
+},
+"WMS": {
+"indice": "sp400",
+"nom": "Advanced Drainage Systems",
+"secteur": "industrie"
+},
+"WMT": {
+"indice": "sp500",
+"nom": "Walmart",
+"secteur": "conso_base"
+},
+"WOR": {
+"indice": "sp600",
+"nom": "Worthington Enterprises",
+"secteur": "industrie"
+},
+"WPC": {
+"indice": "sp400",
+"nom": "W. P. Carey",
+"secteur": "immobilier"
+},
+"WRB": {
+"indice": "sp500",
+"nom": "W. R. Berkley Corporation",
+"secteur": "finance"
+},
+"WRBY": {
+"indice": "sp600",
+"nom": "Warby Parker",
+"secteur": "conso_discretionnaire"
+},
+"WRLD": {
+"indice": "sp600",
+"nom": "World Acceptance Corporation",
+"secteur": "finance"
+},
+"WS": {
+"indice": "sp600",
+"nom": "Worthington Steel",
+"secteur": "materiaux"
+},
+"WSBC": {
+"indice": "sp600",
+"nom": "WesBanco",
+"secteur": "finance"
+},
+"WSC": {
+"indice": "sp600",
+"nom": "WillScot Holdings Corp.",
+"secteur": "industrie"
+},
+"WSFS": {
+"indice": "sp600",
+"nom": "WSFS Financial Corporation",
+"secteur": "finance"
+},
+"WSM": {
+"indice": "sp500",
+"nom": "Williams-Sonoma, Inc.",
+"secteur": "conso_discretionnaire"
+},
+"WSO": {
+"indice": "sp400",
+"nom": "Watsco",
+"secteur": "industrie"
+},
+"WST": {
+"indice": "sp500",
+"nom": "West Pharmaceutical Services",
+"secteur": "sante"
+},
+"WT": {
+"indice": "sp600",
+"nom": "WisdomTree Investments, Inc.",
+"secteur": "finance"
+},
+"WTFC": {
+"indice": "sp400",
+"nom": "Wintrust Financial",
+"secteur": "finance"
+},
+"WTRG": {
+"indice": "sp400",
+"nom": "Essential Utilities",
+"secteur": "services_publics"
+},
+"WTS": {
+"indice": "sp400",
+"nom": "Watts Water Technologies",
+"secteur": "industrie"
+},
+"WTW": {
+"indice": "sp500",
+"nom": "Willis Towers Watson",
+"secteur": "finance"
+},
+"WU": {
+"indice": "sp600",
+"nom": "Western Union",
+"secteur": "finance"
+},
+"WWD": {
+"indice": "sp400",
+"nom": "Woodward, Inc.",
+"secteur": "industrie"
+},
+"WWW": {
+"indice": "sp600",
+"nom": "Wolverine World Wide, Inc.",
+"secteur": "conso_discretionnaire"
+},
+"WY": {
+"indice": "sp500",
+"nom": "Weyerhaeuser",
+"secteur": "immobilier"
+},
+"WYNN": {
+"indice": "sp500",
+"nom": "Wynn Resorts",
+"secteur": "conso_discretionnaire"
+},
+"XEL": {
+"indice": "sp500",
+"nom": "Xcel Energy",
+"secteur": "services_publics"
+},
+"XHR": {
+"indice": "sp600",
+"nom": "Xenia Hotels & Resorts, Inc.",
+"secteur": "immobilier"
+},
+"XNCR": {
+"indice": "sp600",
+"nom": "Xencor Inc",
+"secteur": "sante"
+},
+"XOM": {
+"indice": "sp500",
+"nom": "ExxonMobil",
+"secteur": "energie"
+},
+"XPEL": {
+"indice": "sp600",
+"nom": "XPEL, Inc.",
+"secteur": "conso_discretionnaire"
+},
+"XPO": {
+"indice": "sp400",
+"nom": "XPO, Inc.",
+"secteur": "industrie"
+},
+"XRAY": {
+"indice": "sp400",
+"nom": "Dentsply Sirona",
+"secteur": "sante"
+},
+"XYL": {
+"indice": "sp500",
+"nom": "Xylem Inc.",
+"secteur": "industrie"
+},
+"XYZ": {
+"indice": "sp500",
+"nom": "Block, Inc.",
+"secteur": "finance"
+},
+"YELP": {
+"indice": "sp600",
+"nom": "Yelp, Inc.",
+"secteur": "communication"
+},
+"YETI": {
+"indice": "sp400",
+"nom": "Yeti Holdings",
+"secteur": "conso_discretionnaire"
+},
+"YOU": {
+"indice": "sp600",
+"nom": "Clear Secure, Inc.",
+"secteur": "tech"
+},
+"YUM": {
+"indice": "sp500",
+"nom": "Yum! Brands",
+"secteur": "conso_discretionnaire"
+},
+"ZBH": {
+"indice": "sp500",
+"nom": "Zimmer Biomet",
+"secteur": "sante"
+},
+"ZBRA": {
+"indice": "sp500",
+"nom": "Zebra Technologies",
+"secteur": "tech"
+},
+"ZD": {
+"indice": "sp600",
+"nom": "Ziff Davis",
+"secteur": "communication"
+},
+"ZION": {
+"indice": "sp400",
+"nom": "Zions Bancorporation",
+"secteur": "finance"
+},
+"ZTS": {
+"indice": "sp500",
+"nom": "Zoetis",
+"secteur": "sante"
+},
+"ZWS": {
+"indice": "sp600",
+"nom": "Zurn Elkay Water Solutions Corp.",
+"secteur": "industrie"
+}
+}
+}
