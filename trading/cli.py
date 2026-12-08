@@ -1,8 +1,10 @@
 """Point d'entrée des scripts : python -m trading.cli <commande>
 
   prepare   photo figée du compte et du marché, accords en attente, contexte mémoire
-  quote     cours d'1 à 3 titres US quelconques (nombre d'appels par agent dans le budget)
-  news      actualités des 7 derniers jours d'1 à 3 titres, ou du marché entier (budget compté)
+  fiche     tout sur 1 à 3 titres US : cours, courbes, ratios, comptes SEC, actualités (agents, crédits comptés)
+  screener  trie et filtre ~1 700 actions et ETF (agents, crédits comptés)
+  news      actualités des 7 derniers jours d'1 à 3 titres, ou du marché entier (agents, crédits comptés)
+  reddit    ambiance Reddit sur un titre (Bull et Bear, crédits comptés)
   execute   vérifie puis exécute work/intents.json sur Alpaca papier
   finish    enregistre la décision, les résumés, archive le réveil et régénère le carnet
   releve    note les réponses Telegram (toutes les heures, par GitHub)
@@ -21,7 +23,7 @@ import sys
 from datetime import date, datetime, timezone
 from decimal import Decimal
 
-from . import alpaca, config, costs, data_sources, db, integrity, journal, memory, protections, screener, telegram
+from . import alpaca, config, costs, data_sources, db, fiche, integrity, journal, memory, protections, screener, telegram
 from .verify import NEEDS_APPROVAL, OK, SYMBOL_RE, MarketContext, verify_order
 
 W = config.WORK_DIR
@@ -74,31 +76,6 @@ def market_info(symbols: list[str]) -> dict:
             "plus_bas_20j": float(min(D(x["l"]) for x in b[-20:])) if b else None,
             "volume_moyen_iex_20j": int(sum(vols) / len(vols)) if vols else None,
         }
-    return out
-
-
-def _num(x: float) -> str:
-    return f"{x:.4g}" if abs(x) < 10000 else f"{x:.0f}"
-
-
-def weekly_curves(symbols: list[str], weeks: int = 52) -> dict:
-    """Courbe en texte : clôture de chaque semaine sur environ un an (semaine en cours comprise)."""
-    symbols = sorted({s.upper() for s in symbols})
-    if not symbols:
-        return {}
-    bars = alpaca.get_daily_bars(symbols, days=260, calendar_days=380)
-    out = {}
-    for s in symbols:
-        last: dict = {}
-        for b in bars.get(s) or []:
-            day = date.fromisoformat(str(b["t"])[:10])
-            last[day.isocalendar()[:2]] = (day, float(b["c"]))
-        points = [last[k] for k in sorted(last)][-weeks:]
-        if len(points) >= 2:
-            out[s] = (f"{len(points)} clôtures hebdo du {points[0][0]:%d/%m/%Y} au {points[-1][0]:%d/%m/%Y} : "
-                      + " ".join(_num(c) for _, c in points))
-        else:
-            out[s] = "historique indisponible"
     return out
 
 
@@ -291,6 +268,9 @@ def _process_approvals(conn, wake_id: str, state: dict) -> list[str]:
 KEEP_ON_RESET = ("session.json", "agents.json")  # écrits par le garde-fou pour le suivi des coûts
 
 
+_NAMES = {"bull-analyst": "Bull", "bear-analyst": "Bear", "arbitre": "Arbitre"}
+
+
 def cmd_prepare(_args):
     try:  # vérification d'accès AVANT de toucher à quoi que ce soit (base, work/)
         alpaca.get_account()
@@ -356,7 +336,7 @@ def cmd_prepare(_args):
     }
     snapshot["tableau_de_bord"] = market_dashboard()
     try:
-        snapshot["courbes_positions"] = weekly_curves(held)
+        snapshot["courbes_positions"] = fiche.price_history(held)
     except Exception:
         snapshot["courbes_positions"] = {}
     _write_json(W / "snapshot.json", snapshot)
@@ -396,15 +376,10 @@ def cmd_prepare(_args):
             print(f"Screener indisponible ce réveil ({type(e).__name__}) : les agents le recalculeront s'ils l'appellent.")
     print(f"Budget IA : mode {budget['mode']}, enveloppe {budget['enveloppe_reveil_eur']} € "
           f"({budget['depense_mois_eur']} € dépensés ce mois-ci, objectif {budget['objectif_mois_eur']} €, plafond {budget['budget_mois_eur']} €). "
-          f"Recherches par analyste : {budget['recherches_par_analyste']}, lectures : {budget['lectures_par_analyste']}.")
+          f"Recherches par analyste : {budget['recherches_par_analyste']}, lectures : {budget['lectures_par_analyste']}. "
+          "Crédits du terminal : " + ", ".join(f"{_NAMES[a]} {n}" for a, n in budget["credits"].items()) + ".")
     print(f"Résumés à rédiger : {[d['period_type'] + ' ' + d['period_key'] for d in due] or 'aucun'}")
     print("Fichiers : work/contexte.md, work/snapshot.json, work/resumes_a_faire.json")
-
-
-def cmd_fundamentals(args):
-    """Bilans et ratios d'une société (SEC EDGAR + Finnhub). Budget compté par le garde-fou."""
-    _wake()
-    print(json.dumps(data_sources.fundamentals(args.symbol), indent=1, ensure_ascii=False, default=str))
 
 
 def cmd_news(args):
@@ -433,24 +408,18 @@ def cmd_reddit(args):
     print(json.dumps(data_sources.reddit(args.symbol), indent=1, ensure_ascii=False))
 
 
-def cmd_quote(args):
-    """Cours de 1 à 3 titres US quelconques. Le nombre d'appels par agent est compté par le garde-fou."""
+def cmd_fiche(args):
+    """Tout sur 1 à 3 titres : cours, courbes, ratios, comptes SEC, actualités. Crédits comptés par le garde-fou."""
     _wake()
-    symbols = [s.upper() for s in args.symbols if SYMBOL_RE.match(s.upper())][:3]
+    symbols = list(dict.fromkeys(s.upper() for s in args.symbols if SYMBOL_RE.match(s.upper())))[:3]
     if not symbols:
         sys.exit("Symbole invalide.")
-    info = market_info(symbols)
-    for s in symbols:
-        a = alpaca.get_asset(s) or {}
-        info[s]["negociable"] = bool(a.get("tradable")) and a.get("status") == "active"
-        info[s]["nom"] = a.get("name")
     try:
-        curves = weekly_curves(symbols)
-    except Exception:  # la courbe est un plus : jamais bloquante
-        curves = {}
-    for s in symbols:
-        info[s]["courbe_1an"] = curves.get(s, "indisponible")
-    print(json.dumps(info, indent=2, ensure_ascii=False))
+        quotes = market_info(symbols)
+    except Exception as e:  # cours indisponibles : le reste de la fiche reste utile
+        print(f"Cours indisponibles ({type(e).__name__}).")
+        quotes = {}
+    print(fiche.build(symbols, quotes))
 
 
 def cmd_execute(_args):
@@ -621,9 +590,8 @@ def cmd_finish(_args):
     shutil.copy2(W / "couts.json", dest / "couts.json")
     usage = _tool_usage(W)
     _write_json(dest / "outils.json", usage)
-    names = {"bull-analyst": "Bull", "bear-analyst": "Bear", "arbitre": "Arbitre"}
     usage_line = "Outils : " + " · ".join(
-        f"{names[a]} " + ", ".join(f"{v} {k}" for k, v in row.items()) for a, row in usage.items())
+        f"{_NAMES[a]} " + ", ".join(f"{v} {k}" for k, v in row.items()) for a, row in usage.items())
     proj = costs.projection_eur(conn, memory.paris_today())
     cost_line = (f"Coût IA simulé : {costs.eur(total_usd)} € ce réveil · {proj['depense']} € ce mois-ci, "
                  f"projection {proj['projection']} € (objectif {proj['objectif']} €, plafond {proj['budget']} €)")
@@ -650,7 +618,9 @@ def cmd_finish(_args):
 
 
 def _tool_usage(work_dir) -> dict[str, dict[str, str]]:
-    """Outils utilisés par agent pendant le réveil (compteurs du hook) face au budget : {"bull-analyst": {"recherches": "3/10", ...}}."""
+    """Outils utilisés par agent pendant le réveil (compteurs du hook) face au budget.
+
+    {"bull-analyst": {"recherches": "3/10", "pages lues": "2/5", "crédits": "9/24", "fiche": "5", "screener": "3", ...}}"""
     counters = _read_json(work_dir / "compteurs.json", {})
     budget = _read_json(work_dir / "budget.json", {})
     out: dict[str, dict[str, str]] = {}
@@ -659,12 +629,10 @@ def _tool_usage(work_dir) -> dict[str, dict[str, str]]:
         if agent != "arbitre":
             row["recherches"] = f"{counters.get(f'{agent}:WebSearch', 0)}/{budget.get('recherches_par_analyste', 0)}"
             row["pages lues"] = f"{counters.get(f'{agent}:WebFetch', 0)}/{budget.get('lectures_par_analyste', 0)}"
-        for kind in ("screener", "actus", "bilans", "cours", "reddit"):
-            limit = budget.get(kind, {}).get(agent)
-            if kind == "cours" and agent == "arbitre" and limit is None:
-                limit = budget.get("verifications_arbitre", 0)
-            if limit is not None:
-                row[kind] = f"{counters.get(f'{agent}:{kind}', 0)}/{limit}"
+        row["crédits"] = f"{counters.get(f'{agent}:credits', 0)}/{(budget.get('credits') or {}).get(agent, 0)}"
+        for kind in ("fiche", "screener", "news", "reddit"):
+            if counters.get(f"{agent}:{kind}"):
+                row[kind] = str(counters[f"{agent}:{kind}"])
         bonus = counters.get(f"{agent}:bonus_utilise", 0)
         if bonus:
             row["réserve"] = str(bonus)
@@ -687,12 +655,9 @@ def main(argv=None):
     p = argparse.ArgumentParser(prog="python -m trading.cli")
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("prepare").set_defaults(func=cmd_prepare)
-    q = sub.add_parser("quote")
-    q.add_argument("symbols", nargs="+")
-    q.set_defaults(func=cmd_quote)
-    f = sub.add_parser("fundamentals")
-    f.add_argument("symbol")
-    f.set_defaults(func=cmd_fundamentals)
+    fi = sub.add_parser("fiche")
+    fi.add_argument("symbols", nargs="+")
+    fi.set_defaults(func=cmd_fiche)
     nw = sub.add_parser("news")
     nw.add_argument("symbols", nargs="*")
     nw.set_defaults(func=cmd_news)

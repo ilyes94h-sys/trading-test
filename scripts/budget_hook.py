@@ -2,7 +2,8 @@
 """Garde-fou appelé par Claude Code (voir .claude/settings.json).
 
 1. Compteurs : Bull et Bear ont un nombre de recherches et de lectures web fixé à chaque
-   réveil par le budget adaptatif (work/budget.json). Au-delà, l'outil est refusé.
+   réveil par le budget adaptatif (work/budget.json). Au-delà, l'outil est refusé. Les commandes
+   du terminal (fiche, screener, news, reddit) puisent dans un crédit unique par agent.
 2. Rôles : l'orchestrateur exécute les commandes, l'Arbitre décide, Bull et Bear cherchent.
    Personne ne parle directement à Alpaca ou Telegram, ni ne touche aux règles de risque,
    aux scripts, à la base ou au fichier d'accords manuels. Seuls les scripts passent des ordres.
@@ -23,11 +24,11 @@ PROTECTED = ("trading/", "tests/", "scripts/", ".claude/", "CLAUDE.md", "trading
 FORBIDDEN_IN_BASH = ("alpaca.markets", "APCA", "api.telegram.org", "TELEGRAM_BOT_TOKEN", "sqlite3",
                      "approbations_manuelles", "reponses_telegram", "releve", "trading/config.py", "submit_limit_order", "from trading",
                      "budget.json", "compteurs.json", "session.json", "agents.json", "reserve.json", "RISK_FILES_SHA256", "export ", "env ")
-QUOTE_RE = re.compile(r"^\s*python3? -m trading\.cli quote( [A-Za-z.]{1,6}){1,3}\s*$")
-FUND_RE = re.compile(r"^\s*python3? -m trading\.cli fundamentals [A-Za-z.]{1,6}\s*$")
+FICHE_RE = re.compile(r"^\s*python3? -m trading\.cli fiche((?: [A-Za-z.]{1,6}){1,3})\s*$")
 NEWS_RE = re.compile(r"^\s*python3? -m trading\.cli news( [A-Za-z.]{1,6}){0,3}\s*$")
 SCREENER_RE = re.compile(r"^\s*python3? -m trading\.cli screener( [a-z0-9_]{1,20}=[A-Za-z0-9_.,\-]{1,60}){0,12}\s*$")
 REDDIT_RE = re.compile(r"^\s*python3? -m trading\.cli reddit [A-Za-z.]{1,6}\s*$")
+OLD_CMDS_RE = re.compile(r"^\s*python3? -m trading\.cli (quote|fundamentals)\b")
 RESERVE_RE = re.compile(r'^\s*python3? -m trading\.cli reserve ([1-9]) "([^"`$\\;|&<>\n]{10,200})"\s*$')
 RESERVE_PER_REQUEST = 3
 # L'orchestrateur n'a droit qu'à ces commandes (liste blanche) : impossible de réécrire un fichier,
@@ -222,26 +223,44 @@ def handle(event: dict):
             log.append({"agent": agent, "demande": int(m.group(1)), "accorde": n, "raison": m.group(2).strip()})
             _save("reserve.json", log)
             sys.exit(0)
-        kind = "bilans" if FUND_RE.match(cmd) else "reddit" if REDDIT_RE.match(cmd) else \
-            "cours" if QUOTE_RE.match(cmd) else "actus" if NEWS_RE.match(cmd) else \
-            "screener" if SCREENER_RE.match(cmd) else None
-        if kind == "reddit" and agent not in ANALYSTS:
-            deny("Reddit est réservé à Bull et Bear, comme indicateur d'ambiance.")
+        kind, cost = None, 1
+        m = FICHE_RE.match(cmd)
+        if m:
+            kind, cost = "fiche", len(dict.fromkeys(m.group(1).upper().split()))  # 1 crédit par titre
+        elif SCREENER_RE.match(cmd):
+            kind = "screener"
+        elif NEWS_RE.match(cmd):
+            kind = "news"
+        elif REDDIT_RE.match(cmd):
+            kind = "reddit"
         if kind and agent in ANALYSTS + ("arbitre",):
             budget = _load("budget.json", {})
-            default = budget.get("verifications_arbitre", 2) if (kind, agent) == ("cours", "arbitre") else 0
-            limit = budget.get(kind, {}).get(agent, default)
+            if kind == "reddit":
+                if agent not in ANALYSTS:
+                    deny("Reddit est réservé à Bull et Bear, comme indicateur d'ambiance.")
+                if not budget.get("reddit_autorise", False):
+                    deny("Reddit est coupé à ce réveil (budget du mois en mode économie).")
+            limit = (budget.get("credits") or {}).get(agent, 0)
             counters = _load("compteurs.json", {})
-            key = f"{agent}:{kind}"
-            if counters.get(key, 0) >= limit:
-                deny(f"Budget atteint ({limit} appels `{kind}` pour ce réveil).")
-            counters[key] = counters.get(key, 0) + 1
+            used = counters.get(f"{agent}:credits", 0)
+            if used + cost > limit:
+                left = max(limit - used, 0)
+                deny(f"Crédits du terminal épuisés : {used}/{limit} utilisés, il en reste {left}"
+                     + (f", et `fiche` coûte 1 crédit par titre (ici {cost}). Demande moins de titres." if left and cost > left
+                        else ". Rédige avec ce que tu as."))
+            counters[f"{agent}:credits"] = used + cost
+            counters[f"{agent}:{kind}"] = counters.get(f"{agent}:{kind}", 0) + cost
             _save("compteurs.json", counters)
             sys.exit(0)
+        if OLD_CMDS_RE.match(cmd) and agent in ANALYSTS + ("arbitre",):
+            deny("`quote` et `fundamentals` n'existent plus : `python -m trading.cli fiche SYM [SYM2 SYM3]` donne tout d'un coup "
+                 "(cours, courbes, ratios, comptes SEC, actualités).")
         if agent in ANALYSTS:
-            deny("Bull et Bear n'utilisent le terminal que pour `quote`, `news`, `fundamentals SYMBOLE`, `reddit SYMBOLE` et `screener clé=valeur ...`.")
+            deny("Bull et Bear n'utilisent le terminal que pour `fiche`, `screener`, `news`, `reddit` et `reserve` "
+                 "(mode d'emploi dans work/contexte.md, rubrique « Outils et budget »).")
         if agent == "arbitre":
-            deny("L'Arbitre n'utilise le terminal que pour `quote`, `news`, `fundamentals` et `screener`.")
+            deny("L'Arbitre n'utilise le terminal que pour `fiche`, `screener` et `news` "
+                 "(mode d'emploi dans work/contexte.md, rubrique « Outils et budget »).")
         if agent == "orchestrateur" and not orchestrator_cmd_ok(cmd):
             deny("L'orchestrateur n'a droit qu'aux commandes de CLAUDE.md (trading.cli prepare/execute/finish, "
                  "git add/commit/push/pull). Lance-les telles quelles, une par une si besoin.")
