@@ -72,25 +72,36 @@ def transcript_usage(path: Path, skip_sidechain: bool = False) -> dict:
     return tot if per_msg else {}
 
 
-def collect_wake_costs(work_dir: Path) -> dict[str, dict]:
-    """Coûts du réveil par agent, à partir des chemins notés par scripts/budget_hook.py."""
+def agent_transcripts(work_dir: Path) -> tuple[Path | None, list[tuple[str, Path]]]:
+    """Transcription de l'orchestrateur et celles des sous-agents [(type, chemin)], notées par scripts/budget_hook.py."""
     session = json.loads((work_dir / "session.json").read_text()) if (work_dir / "session.json").exists() else {}
     agents = json.loads((work_dir / "agents.json").read_text()) if (work_dir / "agents.json").exists() else {}
+    main = session.get("transcript_path")
+    if not main:
+        return None, []
+    sub_dir = Path(main).with_suffix("") / "subagents"
+    known = {Path(v["path"]).name: v["type"] for v in agents.values() if v.get("path")}
+    subs = []
+    for f in sorted(sub_dir.glob("agent-*.jsonl")) if sub_dir.exists() else []:
+        kind = known.get(f.name)
+        if not kind:
+            meta = f.with_name(f.stem + ".meta.json")
+            txt = meta.read_text(errors="ignore") if meta.exists() else ""
+            kind = next((k for k in ("bull-analyst", "bear-analyst", "arbitre") if k in txt), "autre-sous-agent")
+        subs.append((kind, f))
+    return Path(main), subs
+
+
+def collect_wake_costs(work_dir: Path) -> dict[str, dict]:
+    """Coûts du réveil par agent, à partir des chemins notés par scripts/budget_hook.py."""
     counters = json.loads((work_dir / "compteurs.json").read_text()) if (work_dir / "compteurs.json").exists() else {}
     out: dict[str, dict] = {}
-    main = session.get("transcript_path")
+    main, subs = agent_transcripts(work_dir)
     if main:
-        u = transcript_usage(Path(main), skip_sidechain=True)
+        u = transcript_usage(main, skip_sidechain=True)
         if u:
             out["orchestrateur"] = u
-        sub_dir = Path(main).with_suffix("") / "subagents"
-        known = {Path(v["path"]).name: v["type"] for v in agents.values() if v.get("path")}
-        for f in sorted(sub_dir.glob("agent-*.jsonl")) if sub_dir.exists() else []:
-            kind = known.get(f.name)
-            if not kind:
-                meta = f.with_name(f.stem + ".meta.json")
-                txt = meta.read_text(errors="ignore") if meta.exists() else ""
-                kind = next((k for k in ("bull-analyst", "bear-analyst", "arbitre") if k in txt), "autre-sous-agent")
+        for kind, f in subs:
             u = transcript_usage(f)
             if u:
                 prev = out.get(kind)

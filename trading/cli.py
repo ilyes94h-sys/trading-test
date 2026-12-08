@@ -23,7 +23,8 @@ import sys
 from datetime import date, datetime, timezone
 from decimal import ROUND_HALF_UP, Decimal
 
-from . import alpaca, config, costs, data_sources, db, fiche, integrity, journal, memory, protections, screener, telegram
+from . import (alpaca, config, costs, data_sources, db, fiche, integrity, journal, memory, protections, screener,
+               telegram, terminal_log)
 from .verify import NEEDS_APPROVAL, OK, SYMBOL_RE, MarketContext, verify_order
 
 W = config.WORK_DIR
@@ -624,6 +625,13 @@ def cmd_finish(_args):
     shutil.copy2(W / "couts.json", dest / "couts.json")
     usage = _tool_usage(W)
     _write_json(dest / "outils.json", usage)
+    try:  # détail des commandes et de leurs résultats, pour qu'Ilyes puisse les relire (aucun token)
+        log = terminal_log.build(W, wake_id)
+        if log:
+            (dest / "terminal.md").write_text(log)
+        terminal_log.purge_old(config.ARCHIVE_DIR, memory.paris_today())
+    except Exception as e:  # un journal illisible ne doit pas empêcher d'enregistrer le réveil
+        print(f"ATTENTION : journal des outils non écrit ({type(e).__name__}).")
     usage_line = "Outils : " + " · ".join(
         f"{_NAMES[a]} " + ", ".join(f"{v} {k}" for k, v in row.items()) for a, row in usage.items())
     proj = costs.projection_eur(conn, memory.paris_today())
