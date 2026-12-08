@@ -45,10 +45,67 @@ def _call(method: str, payload: dict) -> dict:
         return json.loads(resp.read())
 
 
-def send(text: str, approval_code: str | None = None) -> bool:
+TAG_RE = re.compile(r"</?b>")
+BOLD_RE = re.compile(r"\*\*(.+?)\*\*")
+STATUTS = {"submitted": "envoyé", "filled": "exécuté", "pending_approval": "attend ton accord",
+           "rejected": "refusé par le script", "error": "erreur"}
+
+
+def esc(text) -> str:
+    return str(text).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def md_bold(text: str) -> str:
+    """Texte échappé pour le HTML de Telegram, avec les **gras** du Markdown convertis."""
+    return BOLD_RE.sub(r"<b>\1</b>", esc(text))
+
+
+def money(x) -> str:
+    try:
+        return f"{float(x):,.2f}".replace(",", " ").replace(".", ",")
+    except (TypeError, ValueError):
+        return str(x)
+
+
+def wake_summary(snap: dict, wake_id: str, executions: list, prot_log: list, decision: str,
+                 cost_line: str, usage: dict, limit: int = 3900) -> str:
+    """Message de fin de réveil, aéré : une section par bloc, une ligne vide entre chaque paragraphe."""
+    compte = snap.get("compte", {})
+    when = str(snap.get("horodatage_paris", wake_id))
+    m = re.match(r"\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})", when)
+    when = f"{m.group(2)}/{m.group(1)} à {m.group(3)}" if m else when
+    head = [f"📒 <b>Réveil du {esc(when)}</b>",
+            f"💼 Portefeuille : {money(compte.get('valeur_totale'))} $ (cash {money(compte.get('cash'))} $)"]
+    orders = [r for r in executions if r.get("symbol") != "protections"]
+    order_lines = [f"• {'Achat' if r.get('side') == 'buy' else 'Vente'} {esc(r.get('quantity'))} {esc(r.get('symbol'))} "
+                   f"→ {esc(STATUTS.get(str(r.get('statut')), r.get('statut')))}" for r in orders] or ["Aucun ordre."]
+    sections = ["\n".join(head), "<b>Ordres</b>\n" + "\n".join(order_lines)]
+    if prot_log:
+        sections.append("<b>Protections</b>\n" + "\n".join(f"🛡️ {esc(x)}" for x in prot_log))
+    names = {"bull-analyst": "Bull", "bear-analyst": "Bear", "arbitre": "Arbitre"}
+    tools = [f"🔎 {names.get(a, a)} : " + ", ".join(f"{v} {k}" for k, v in row.items()) for a, row in usage.items() if row]
+    tail = "<b>Coût IA et outils</b>\n💶 " + esc(cost_line) + ("\n" + "\n".join(esc(t) for t in tools) if tools else "")
+    paras = [part for x in decision.strip().splitlines() if x.strip()
+             for part in md_bold(x.strip()).replace(". <b>", ".\n\n<b>").split("\n\n")]
+    room = limit - len("\n\n".join(sections + [tail])) - 40
+    kept = []
+    for para in paras:
+        if len("\n\n".join(kept + [para])) > room:
+            kept.append("<i>… suite dans le carnet de bord.</i>")
+            break
+        kept.append(para)
+    if kept:
+        sections.append("<b>Décision de l'Arbitre</b>\n\n" + "\n\n".join(kept))
+    sections.append(tail)
+    return "\n\n".join(sections)
+
+
+def send(text: str, approval_code: str | None = None, html: bool = False) -> bool:
     if not configured():
         return False
     payload = {"chat_id": os.environ["TELEGRAM_CHAT_ID"], "text": text[:4000]}
+    if html:
+        payload["parse_mode"] = "HTML"
     if approval_code:
         payload["reply_markup"] = {"inline_keyboard": [[
             {"text": "✅ Approuver", "callback_data": f"OUI {approval_code}"},
@@ -58,6 +115,9 @@ def send(text: str, approval_code: str | None = None) -> bool:
         _call("sendMessage", payload)
         return True
     except Exception as e:  # une notification ratée ne doit jamais bloquer le réveil
+        if html:  # HTML refusé par Telegram : on renvoie le même texte sans mise en forme
+            plain = TAG_RE.sub("", re.sub(r"</?i>", "", text)).replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&")
+            return send(plain, approval_code)
         print(f"[telegram] envoi impossible : {e}")
         return False
 
