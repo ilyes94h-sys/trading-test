@@ -318,7 +318,7 @@ def cmd_prepare(_args):
                             "prix_limite": o.get("limit_price"), "statut": o["status"]} for o in state["open_orders"]],
         "cours": info,
         "accords_traites": approvals_log,
-        "protections": {"actives_chez_alpaca": protections.summary(conn), "evenements": protections_log,
+        "protections": {"niveaux_par_titre": protections.summary(conn), "evenements": protections_log,
                         "stop_de_secours": f"-{config.SAFETY_STOP_PCT:.0%} sous le prix d'achat moyen (actions ; ETF larges exemptés)"},
     }
     # Sources externes (facultatives : « indisponible » si clé absente ou erreur)
