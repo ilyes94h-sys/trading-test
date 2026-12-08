@@ -51,5 +51,46 @@ class TestReleve(unittest.TestCase):
             self.assertEqual(telegram.fetch_answers(db.connect(":memory:")), {"ABC123": False})
 
 
+class TestWakeSummary(unittest.TestCase):
+    SNAP = {"horodatage_paris": "2026-12-07 21:13", "compte": {"valeur_totale": 2999.3, "cash": 2735.01}}
+
+    def test_layout_is_airy_and_html_safe(self):
+        decision = ("**Marché** : SPY <1 % & tech en baisse.\n**Bull a dit** : LLY. **Bear a dit** : attendre.\n"
+                    "**Décision** : 1 ordre.\n")
+        ex = [{"symbol": "LLY", "side": "buy", "quantity": 0.0634, "statut": "submitted"},
+              {"symbol": "protections", "side": "-", "quantity": None, "statut": "info"}]
+        m = telegram.wake_summary(self.SNAP, "w", ex, ["LLY : stop 1335"], decision, "0,69 € ce réveil",
+                                  {"bull-analyst": {"recherches": "3/10"}, "arbitre": {}})
+        self.assertIn("📒 <b>Réveil du 07/12 à 21:13</b>", m)
+        self.assertIn("2 999,30 $", m)
+        self.assertIn("• Achat 0.0634 LLY → envoyé", m)
+        self.assertIn("SPY &lt;1 % &amp; tech", m)                       # échappé pour le HTML
+        self.assertIn("\n\n<b>Bull a dit</b> : LLY.\n\n<b>Bear a dit</b>", m)  # un paragraphe chacun
+        self.assertIn("🔎 Bull : 3/10 recherches", m)
+        self.assertNotIn("Arbitre :", m)
+        self.assertNotIn("protections", m)
+
+    def test_long_decision_is_cut_between_paragraphs(self):
+        decision = "\n".join(f"**Point {i}** : " + "x" * 400 for i in range(20))
+        m = telegram.wake_summary(self.SNAP, "w", [], [], decision, "c", {})
+        self.assertLessEqual(len(m), 4000)
+        self.assertIn("Aucun ordre.", m)
+        self.assertIn("suite dans le carnet de bord", m)
+        self.assertEqual(m.count("<b>"), m.count("</b>"))
+
+    def test_html_refused_falls_back_to_plain_text(self):
+        sent = []
+
+        def fake(method, payload):
+            if payload.get("parse_mode"):
+                raise RuntimeError("400 can't parse entities")
+            sent.append(payload["text"])
+            return {"ok": True}
+        with mock.patch.dict(os.environ, {"TELEGRAM_BOT_TOKEN": "t", "TELEGRAM_CHAT_ID": "42"}), \
+                mock.patch.object(telegram, "_call", fake):
+            self.assertTrue(telegram.send("<b>Ordres</b> &lt;1 %", html=True))
+        self.assertEqual(sent, ["Ordres <1 %"])
+
+
 if __name__ == "__main__":
     unittest.main()

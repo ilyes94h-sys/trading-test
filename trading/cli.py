@@ -453,9 +453,11 @@ def cmd_execute(_args):
             conn.execute("UPDATE orders SET status='pending_approval', approval_code=? WHERE id=?", (code, row_id))
             conn.commit()
             sent = telegram.send(
-                f"🔔 Accord demandé ({code})\n{side.upper()} {intent.get('quantity')} {sym} à {intent.get('limit_price')} $ "
-                f"= {v.order_value:.2f} $\nThèse : {str(intent.get('thesis'))[:600]}\n\n"
-                f"Sans réponse avant le prochain réveil, l'ordre expire.", approval_code=code)
+                f"🔔 <b>Accord demandé</b> (code {code})\n\n"
+                f"{'Achat' if side == 'buy' else 'Vente'} de {telegram.esc(intent.get('quantity'))} {telegram.esc(sym)} "
+                f"à {telegram.esc(intent.get('limit_price'))} $, soit {telegram.money(v.order_value)} $\n\n"
+                f"<b>Thèse</b>\n{telegram.esc(str(intent.get('thesis'))[:1500])}\n\n"
+                f"Sans réponse avant le prochain réveil, l'ordre expire.", approval_code=code, html=True)
             status = "pending_approval" + ("" if sent else " (Telegram non configuré)")
             n += 1
         else:
@@ -581,14 +583,12 @@ def cmd_finish(_args):
         conn.commit()
     journal.write_carnet(conn)
     snap = _read_json(W / "snapshot.json", {})
-    lines = [f"📒 Réveil {snap.get('horodatage_paris', wake_id)} — portefeuille {snap.get('compte', {}).get('valeur_totale')} $",
-             cost_line, usage_line]
-    for r in _read_json(W / "execution.json", []):
-        if r["symbol"] != "protections":
-            lines.append(f"• {r['side']} {r['quantity']} {r['symbol']} → {r['statut']}")
-    lines += [f"🛡️ {line}" for line in prot_log]
-    lines.append(decision.strip()[:1500])
-    telegram.send("\n".join(lines))
+    tg_cost = (f"{costs.eur(total_usd)} € ce réveil · {proj['depense']} € ce mois\n"
+               f"📈 Projection {proj['projection']} € (objectif {proj['objectif']} €, plafond {proj['budget']} €)")
+    if not wake_costs:
+        tg_cost += " (coût non mesuré)"
+    telegram.send(telegram.wake_summary(snap, wake_id, _read_json(W / "execution.json", []), prot_log, decision,
+                                        tg_cost, usage), html=True)
     print(cost_line)
     print(usage_line)
     if grants:
