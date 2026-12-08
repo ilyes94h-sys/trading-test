@@ -113,7 +113,7 @@ class TestFlow(unittest.TestCase):
 
         (work / "intents.json").write_text(json.dumps({"orders": [
             {"symbol": "MSFT", "side": "buy", "quantity": 40, "limit_price": 100.2, "intended_amount": 4008, "thesis": "a"},
-            {"symbol": "AAPL", "side": "buy", "quantity": 80, "limit_price": 100.1, "intended_amount": 8008, "thesis": "b"},
+            {"symbol": "AAPL", "side": "buy", "quantity": 110, "limit_price": 100.1, "intended_amount": 11011, "thesis": "b"},
             {"symbol": "NVDA", "side": "buy", "quantity": 10, "limit_price": 100, "intended_amount": 5000, "thesis": "c"},
         ]}))
         out = self.run_cli("execute")
@@ -270,7 +270,7 @@ class TestFlow(unittest.TestCase):
         self.run_cli("prepare")
         work = self.tmp / "work"
         (work / "intents.json").write_text(json.dumps({"orders": [
-            {"symbol": "AAPL", "side": "buy", "quantity": 80, "limit_price": 100.1, "intended_amount": 8008, "thesis": "b"}]}))
+            {"symbol": "AAPL", "side": "buy", "quantity": 110, "limit_price": 100.1, "intended_amount": 11011, "thesis": "b"}]}))
         self.run_cli("execute")
         (work / "decision.md").write_text("x")
         self.run_cli("finish")

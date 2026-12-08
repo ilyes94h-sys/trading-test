@@ -25,7 +25,7 @@ Les tokens sont comptés **comme si tu les payais au prix de l'API** : objectif 
         │
         ▼
 4. execute   Python revérifie chaque ordre (Decimal) puis l'envoie à Alpaca papier
-             gros achat (> 5 % du portefeuille) → notification Telegram, tu acceptes ou non
+             gros achat (> 10 % du portefeuille) → notification Telegram, tu acceptes ou non
         │
         ▼
 5. finish    coût IA du réveil, résumés périodiques, archive, carnet_de_bord.md, commit + push
@@ -40,7 +40,7 @@ Les tokens sont comptés **comme si tu les payais au prix de l'API** : objectif 
 - Vente : jamais plus que ce qui est détenu (pas de vente à découvert)
 - Coupe-circuit : achats bloqués si le portefeuille perd plus de 15 % depuis son plus haut
 - Stop loss et take profit : l'Arbitre peut en fixer (facultatif) ; le script les pose chez Alpaca en ordres GTC, actifs même la nuit, sur les actions entières (Alpaca refuse les GTC sur une fraction). Une fraction est vérifiée à chaque réveil et vendue par le script si son cours est passé sous le stop. Stop de secours à -30 % sous le prix d'achat pour toute action (ETF larges exemptés), que l'IA peut resserrer mais pas élargir
-- Ton accord est demandé pour tout achat de plus de 5 %, et dès que les achats cumulés d'un réveil dépassent 15 %
+- Ton accord est demandé pour tout achat de plus de 10 %, et dès que les achats cumulés d'un réveil dépassent 25 %
 - 5 ordres max par réveil, ordres à cours limité uniquement, pas de levier
 
 Toutes ces valeurs sont dans `trading/config.py`. **Toi seul les modifies**, les agents n'y ont pas accès.
