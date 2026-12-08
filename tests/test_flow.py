@@ -234,6 +234,21 @@ class TestFlow(unittest.TestCase):
         self.assertIsNotNone(conn.execute("SELECT finished_at FROM wakes").fetchone()[0])
         self.assertEqual(json.loads((self.tmp / "data" / "watchlist.json").read_text())["symboles"], ["MSFT", "BRK.B"])
 
+    def test_finish_archives_tool_usage(self):
+        self.run_cli("prepare")
+        work = self.tmp / "work"
+        (work / "compteurs.json").write_text(json.dumps(
+            {"bull-analyst:WebSearch": 3, "bull-analyst:WebFetch": 4, "bear-analyst:actus": 2, "arbitre:cours": 1}))
+        out = self.run_cli("finish")
+        self.assertIn("Outils : Bull 3/", out)
+        archive = next((self.tmp / "archives").rglob("outils.json"))
+        usage = json.loads(archive.read_text())
+        self.assertTrue(usage["bull-analyst"]["recherches"].startswith("3/"))
+        self.assertTrue(usage["bull-analyst"]["pages lues"].startswith("4/"))
+        self.assertEqual(usage["bear-analyst"]["actus"], "2/4")
+        self.assertTrue(usage["arbitre"]["cours"].startswith("1/"))
+        self.assertNotIn("recherches", usage["arbitre"])
+
     def test_strategy_changes_are_logged(self):
         (self.tmp / "memoire" / "strategie.md").write_text("Cap : SPY d'abord.")
         self.run_cli("prepare")
