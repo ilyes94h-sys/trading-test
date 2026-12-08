@@ -564,6 +564,11 @@ def cmd_finish(_args):
     total_usd = costs.record(conn, wake_id, wake_costs)
     _write_json(W / "couts.json", {k: {**v, "cost_usd": str(v["cost_usd"])} for k, v in wake_costs.items()})
     shutil.copy2(W / "couts.json", dest / "couts.json")
+    usage = _tool_usage(W)
+    _write_json(dest / "outils.json", usage)
+    names = {"bull-analyst": "Bull", "bear-analyst": "Bear", "arbitre": "Arbitre"}
+    usage_line = "Outils : " + " · ".join(
+        f"{names[a]} " + ", ".join(f"{v} {k}" for k, v in row.items()) for a, row in usage.items())
     proj = costs.projection_eur(conn, memory.paris_today())
     cost_line = (f"Coût IA simulé : {costs.eur(total_usd)} € ce réveil · {proj['depense']} € ce mois-ci, "
                  f"projection {proj['projection']} € (objectif {proj['objectif']} €, plafond {proj['budget']} €)")
@@ -577,7 +582,7 @@ def cmd_finish(_args):
     journal.write_carnet(conn)
     snap = _read_json(W / "snapshot.json", {})
     lines = [f"📒 Réveil {snap.get('horodatage_paris', wake_id)} — portefeuille {snap.get('compte', {}).get('valeur_totale')} $",
-             cost_line]
+             cost_line, usage_line]
     for r in _read_json(W / "execution.json", []):
         if r["symbol"] != "protections":
             lines.append(f"• {r['side']} {r['quantity']} {r['symbol']} → {r['statut']}")
@@ -585,9 +590,33 @@ def cmd_finish(_args):
     lines.append(decision.strip()[:1500])
     telegram.send("\n".join(lines))
     print(cost_line)
+    print(usage_line)
     if grants:
         print("Réserve utilisée : " + " ; ".join(f"{g['agent']} +{g['accorde']} ({g['raison']})" for g in grants))
     print(f"Réveil {wake_id} terminé. Résumés enregistrés : {saved or 'aucun'}. Archive : {dest.relative_to(config.ROOT)}")
+
+
+def _tool_usage(work_dir) -> dict[str, dict[str, str]]:
+    """Outils utilisés par agent pendant le réveil (compteurs du hook) face au budget : {"bull-analyst": {"recherches": "3/10", ...}}."""
+    counters = _read_json(work_dir / "compteurs.json", {})
+    budget = _read_json(work_dir / "budget.json", {})
+    out: dict[str, dict[str, str]] = {}
+    for agent in ("bull-analyst", "bear-analyst", "arbitre"):
+        row = {}
+        if agent != "arbitre":
+            row["recherches"] = f"{counters.get(f'{agent}:WebSearch', 0)}/{budget.get('recherches_par_analyste', 0)}"
+            row["pages lues"] = f"{counters.get(f'{agent}:WebFetch', 0)}/{budget.get('lectures_par_analyste', 0)}"
+        for kind in ("actus", "bilans", "cours", "reddit"):
+            limit = budget.get(kind, {}).get(agent)
+            if kind == "cours" and agent == "arbitre" and limit is None:
+                limit = budget.get("verifications_arbitre", 0)
+            if limit is not None:
+                row[kind] = f"{counters.get(f'{agent}:{kind}', 0)}/{limit}"
+        bonus = counters.get(f"{agent}:bonus_utilise", 0)
+        if bonus:
+            row["réserve"] = str(bonus)
+        out[agent] = row
+    return out
 
 
 def cmd_releve(_args):
