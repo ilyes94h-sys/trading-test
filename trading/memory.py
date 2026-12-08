@@ -202,7 +202,7 @@ def risk_rules_text() -> str:
     c = config
     return "\n".join([
         f"- Un ordre ≤ {c.MAX_TRADE_PCT:.0%} du portefeuille, une action ≤ {c.MAX_POSITION_PCT:.0%} ; "
-        f"un ETF large ({', '.join(sorted(c.BROAD_ETFS))}) ≤ {c.BROAD_ETF_MAX_POSITION_PCT:.0%}. Max {c.MAX_POSITIONS} lignes.",
+        f"un ETF large ({', '.join(sorted(c.BROAD_ETFS))}) ≤ {c.BROAD_ETF_MAX_POSITION_PCT:.0%}. Au plus {c.MAX_POSITIONS} titres différents détenus en même temps (achats en attente compris).",
         f"- Au-dessus de {c.APPROVAL_THRESHOLD_PCT:.0%} du portefeuille, un achat attend l'accord d'Ilyes (exécuté au réveil suivant s'il accepte). "
         f"Idem dès que les achats cumulés du réveil dépassent {c.WAKE_BUYS_APPROVAL_PCT:.0%}.",
         f"- Réserve de cash {c.CASH_RESERVE_PCT:.0%}. Pas de levier, pas de vente à découvert, ordres à cours limité seulement.",
