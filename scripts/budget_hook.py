@@ -26,6 +26,7 @@ FORBIDDEN_IN_BASH = ("alpaca.markets", "APCA", "api.telegram.org", "TELEGRAM_BOT
 QUOTE_RE = re.compile(r"^\s*python3? -m trading\.cli quote( [A-Za-z.]{1,6}){1,3}\s*$")
 FUND_RE = re.compile(r"^\s*python3? -m trading\.cli fundamentals [A-Za-z.]{1,6}\s*$")
 NEWS_RE = re.compile(r"^\s*python3? -m trading\.cli news( [A-Za-z.]{1,6}){0,3}\s*$")
+SCREENER_RE = re.compile(r"^\s*python3? -m trading\.cli screener( [a-z0-9_]{1,20}=[A-Za-z0-9_.,\-]{1,60}){0,12}\s*$")
 REDDIT_RE = re.compile(r"^\s*python3? -m trading\.cli reddit [A-Za-z.]{1,6}\s*$")
 RESERVE_RE = re.compile(r'^\s*python3? -m trading\.cli reserve ([1-9]) "([^"`$\\;|&<>\n]{10,200})"\s*$')
 RESERVE_PER_REQUEST = 3
@@ -60,7 +61,7 @@ def orchestrator_cmd_ok(cmd: str) -> bool:
 ARBITRE_WRITABLE_FILES = ("memoire/strategie.md", "data/watchlist.json")
 ARBITRE_NOT_WRITABLE = ("bull.md", "bear.md", "budget.json", "compteurs.json", "session.json",
                         "agents.json", "snapshot.json", "wake.json", "execution.json", "couts.json", "reserve.json",
-                        "strategie_avant.md")
+                        "strategie_avant.md", "screener.json")
 ORCHESTRATOR_WRITABLE = ("work/bull.md", "work/bear.md")
 # Lecture : le dépôt, plus les gros résultats d'outils que Claude Code range sous ~/.claude/projects.
 # Tout le reste (/proc/self/environ, fichiers de configuration…) contient des clés : refusé.
@@ -222,7 +223,8 @@ def handle(event: dict):
             _save("reserve.json", log)
             sys.exit(0)
         kind = "bilans" if FUND_RE.match(cmd) else "reddit" if REDDIT_RE.match(cmd) else \
-            "cours" if QUOTE_RE.match(cmd) else "actus" if NEWS_RE.match(cmd) else None
+            "cours" if QUOTE_RE.match(cmd) else "actus" if NEWS_RE.match(cmd) else \
+            "screener" if SCREENER_RE.match(cmd) else None
         if kind == "reddit" and agent not in ANALYSTS:
             deny("Reddit est réservé à Bull et Bear, comme indicateur d'ambiance.")
         if kind and agent in ANALYSTS + ("arbitre",):
@@ -237,9 +239,9 @@ def handle(event: dict):
             _save("compteurs.json", counters)
             sys.exit(0)
         if agent in ANALYSTS:
-            deny("Bull et Bear n'utilisent le terminal que pour `quote`, `news`, `fundamentals SYMBOLE` et `reddit SYMBOLE`.")
+            deny("Bull et Bear n'utilisent le terminal que pour `quote`, `news`, `fundamentals SYMBOLE`, `reddit SYMBOLE` et `screener clé=valeur ...`.")
         if agent == "arbitre":
-            deny("L'Arbitre n'utilise le terminal que pour `quote`, `news` et `fundamentals`.")
+            deny("L'Arbitre n'utilise le terminal que pour `quote`, `news`, `fundamentals` et `screener`.")
         if agent == "orchestrateur" and not orchestrator_cmd_ok(cmd):
             deny("L'orchestrateur n'a droit qu'aux commandes de CLAUDE.md (trading.cli prepare/execute/finish, "
                  "git add/commit/push/pull). Lance-les telles quelles, une par une si besoin.")

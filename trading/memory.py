@@ -234,7 +234,11 @@ def budget_text(b: dict) -> str:
             f"{b.get('cours', {}).get('arbitre', b['verifications_arbitre'])} pour l'Arbitre.\n"
             f"- Actualités à la demande (`python -m trading.cli news [SYM SYM2 SYM3]`, 7 derniers jours, sans symbole = tout le marché) : "
             f"{b.get('actus', {}).get('bull-analyst', 0)} pour Bull, {b.get('actus', {}).get('bear-analyst', 0)} pour Bear, "
-            f"{b.get('actus', {}).get('arbitre', 0)} pour l'Arbitre.{warn}")
+            f"{b.get('actus', {}).get('arbitre', 0)} pour l'Arbitre.\n"
+            f"- Screener sur ~1 600 titres (S&P 500, 400, 600 et ETF de toutes classes d'actifs) "
+            f"(`python -m trading.cli screener clé=valeur ...`, syntaxe dans tes consignes) : "
+            f"{b.get('screener', {}).get('bull-analyst', 0)} pour Bull, {b.get('screener', {}).get('bear-analyst', 0)} pour Bear, "
+            f"{b.get('screener', {}).get('arbitre', 0)} pour l'Arbitre.{warn}")
 
 
 def _is_mover(c: dict) -> bool:
