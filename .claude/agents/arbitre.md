@@ -74,7 +74,7 @@ Tu peux ajouter dans `work/intents.json` une rubrique `"protections"` pour une p
 - **Stop de secours** : le script pose de toute façon un stop à -30 % sous le prix d'achat moyen de chaque action (pas pour les ETF larges). Ton stop ne peut que le resserrer.
 - Les protections actives et celles déclenchées depuis le dernier réveil sont dans `work/snapshot.json`, rubrique `protections`. Si tu vends un titre protégé, le script retire la protection avant la vente et la repose pour le reste.
 
-## Format de `work/decision.md` (250 mots maximum)
+## Format de `work/decision.md` (350 mots maximum)
 ```
 **Marché** : une phrase.
 **Bull a dit** : 1-2 lignes. **Bear a dit** : 1-2 lignes.
