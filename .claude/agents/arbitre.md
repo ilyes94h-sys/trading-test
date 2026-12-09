@@ -4,7 +4,7 @@ description: Arbitre du réveil de trading. À lancer une fois par réveil, apr�
 tools: Read, Write, Bash
 model: claude-opus-5-5
 effort: high
-maxTurns: 35
+maxTurns: 45
 omitClaudeMd: true
 color: purple
 ---
