@@ -84,7 +84,7 @@ Les estimations de départ sont prudentes et se recalent toutes seules sur les c
 | Reddit | Ambiance des forums boursiers sur un titre (7 derniers jours) | `REDDIT_CLIENT_ID` + `REDDIT_CLIENT_SECRET` (application gratuite) | `reddit`, Bull et Bear seulement |
 
 **Outils des agents.** Quatre commandes, qui puisent dans un seul crédit par agent et par réveil (24 pour Bull, 20 pour Bear, 10 pour l'Arbitre ; 4 chacun en mode économie, 0 en arrêt) :
-- `python -m trading.cli fiche SYM [SYM2 SYM3]` : tout sur un titre (cours, courbe sur un an, 20 dernières séances, ratios et avis d'analystes Finnhub, comptes SEC, actualités des 7 derniers jours). 1 crédit par titre.
+- `python -m trading.cli fiche SYM [SYM2 SYM3]` : tout sur un titre (cours, courbes sur 3 ans en mensuel et un an en hebdo, 20 dernières séances, ratios et avis d'analystes Finnhub, comptes SEC, actualités des 7 derniers jours). 1 crédit par titre.
 - `python -m trading.cli screener clé=valeur ...` : chercher dans ~1 700 titres. 1 crédit.
 - `python -m trading.cli news [SYM ...]` : actualités du marché, ou de 1 à 3 titres. 1 crédit.
 - `python -m trading.cli reddit SYM` : ambiance des forums, Bull et Bear seulement, coupé en mode économie. 1 crédit. C'est un indicateur d'humeur, pas une preuve : rumeurs et manipulations y sont fréquentes, donc Reddit ne justifie jamais un ordre à lui seul.

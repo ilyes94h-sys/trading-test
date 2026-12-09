@@ -1,6 +1,6 @@
 """Fiche d'un titre : tout ce qu'un agent peut vouloir savoir sur une action ou un ETF, en une commande.
 
-Cours et variations (Alpaca), courbe sur un an et 20 dernières séances (Alpaca), ratios et avis
+Cours et variations (Alpaca), courbes sur 3 ans (mensuelle), un an (hebdo) et 20 dernières séances (Alpaca), ratios et avis
 d'analystes (Finnhub), comptes officiels (SEC EDGAR), actualités des 7 derniers jours (Alpaca News
 et Finnhub). Chaque partie est facultative : une source en panne affiche « indisponible » sans
 empêcher le reste.
@@ -31,14 +31,15 @@ def _amount(v) -> str:
     return _num(v)
 
 
-def price_history(symbols: list[str], weeks: int = 52, days: int = 20) -> dict:
-    """Courbes en texte : clôture de chaque semaine sur environ un an, et clôtures des dernières séances.
+def price_history(symbols: list[str], months: int = 36, weeks: int = 52, days: int = 20) -> dict:
+    """Courbes en texte, trois niveaux de zoom : clôture de chaque mois sur 3 ans, de chaque semaine sur un an,
+    et des dernières séances.
 
-    {"SYM": {"hebdo": "...", "seances": "..."}}. Si le marché est ouvert, le dernier point est la séance en cours."""
+    {"SYM": {"mensuel": "...", "hebdo": "...", "seances": "..."}}. Si le marché est ouvert, le dernier point est la séance en cours."""
     symbols = sorted({s.upper() for s in symbols})
     if not symbols:
         return {}
-    bars = alpaca.get_daily_bars(symbols, days=260, calendar_days=380)
+    bars = alpaca.get_daily_bars(symbols, days=800, calendar_days=1130)  # ~3 ans de séances
     out = {}
     for s in symbols:
         daily = []
@@ -51,8 +52,14 @@ def price_history(symbols: list[str], weeks: int = 52, days: int = 20) -> dict:
         for d, c in daily:
             last_of_week[d.isocalendar()[:2]] = (d, c)
         weekly = [last_of_week[k] for k in sorted(last_of_week)][-weeks:]
+        last_of_month: dict = {}
+        for d, c in daily:
+            last_of_month[(d.year, d.month)] = (d, c)
+        monthly = [last_of_month[k] for k in sorted(last_of_month)][-months:]
         recent = daily[-days:]
         out[s] = {
+            "mensuel": (f"{len(monthly)} clôtures mensuelles de {monthly[0][0]:%m/%Y} à {monthly[-1][0]:%m/%Y} : "
+                        + " ".join(_num(c) for _, c in monthly)) if len(monthly) >= 2 else "indisponible",
             "hebdo": (f"{len(weekly)} clôtures hebdo du {weekly[0][0]:%d/%m/%Y} au {weekly[-1][0]:%d/%m/%Y} : "
                       + " ".join(_num(c) for _, c in weekly)) if len(weekly) >= 2 else "indisponible",
             "seances": (f"{len(recent)} dernières séances du {recent[0][0]:%d/%m/%Y} au {recent[-1][0]:%d/%m/%Y} : "
@@ -86,6 +93,7 @@ def _price_lines(sym: str, q: dict, asset: dict, hist: dict) -> list[str]:
             f"jour {_pct(q.get('var_jour_pct'))} · 5 séances {_pct(q.get('var_5j_pct'))} · 20 séances {_pct(q.get('var_20j_pct'))} · "
             f"plus haut / plus bas 20 séances : {_px(q.get('plus_haut_20j'))} / {_px(q.get('plus_bas_20j'))} · "
             f"volume moyen IEX 20 séances : {q.get('volume_moyen_iex_20j') or 'n/d'}")
+    lines.append(f"Courbe sur 3 ans (clôture de chaque mois, de la plus ancienne à la plus récente) : {hist.get('mensuel', 'indisponible')}")
     lines.append(f"Courbe sur un an (clôture de chaque semaine, de la plus ancienne à la plus récente) : {hist.get('hebdo', 'indisponible')}")
     lines.append(f"Séances récentes (clôtures quotidiennes) : {hist.get('seances', 'indisponible')}")
     return lines

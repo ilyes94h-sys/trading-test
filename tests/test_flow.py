@@ -412,8 +412,9 @@ class TestFlow(unittest.TestCase):
 
 class TestMemory(unittest.TestCase):
     def test_curves_and_tools_text(self):
-        txt = memory.curves_text({"MSFT": {"hebdo": "52 clôtures hebdo ...", "seances": "20 dernières séances ..."}})
-        self.assertEqual(txt, "- MSFT : 52 clôtures hebdo ...\n  20 dernières séances ...")
+        txt = memory.curves_text({"MSFT": {"mensuel": "36 clôtures mensuelles ...", "hebdo": "52 clôtures hebdo ...",
+                                           "seances": "20 dernières séances ..."}})
+        self.assertEqual(txt, "- MSFT : 36 clôtures mensuelles ...\n  52 clôtures hebdo ...\n  20 dernières séances ...")
         self.assertEqual(memory.curves_text({}), "Aucune position.")
         b = {"mode": "économie", "enveloppe_reveil_eur": 0.2, "depense_mois_eur": 14.6, "objectif_mois_eur": 15,
              "budget_mois_eur": 20, "reveils_restants": 5, "recherches_par_analyste": 2, "lectures_par_analyste": 0,
