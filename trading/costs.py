@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import calendar
 import json
+import os
 from datetime import date, datetime, timedelta, timezone
 from decimal import ROUND_FLOOR, Decimal
 from pathlib import Path
@@ -216,6 +217,8 @@ def compute_budget(conn, today: date) -> dict:
         "credits": {a: (0 if mode == "arrêt" else min(n, config.TERMINAL_CREDITS_ECONOMY) if mode == "économie" else n)
                     for a, n in config.TERMINAL_CREDITS.items()},
         "reddit_autorise": mode in ("normal", "large"),
+        # Sans application Reddit, Reddit bloque le cloud (403) : la commande est masquée pour ne pas gâcher de crédit.
+        "reddit_disponible": bool(os.environ.get("REDDIT_CLIENT_ID", "").strip() and os.environ.get("REDDIT_CLIENT_SECRET", "").strip()),
     }
 
 

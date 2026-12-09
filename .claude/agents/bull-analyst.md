@@ -30,7 +30,7 @@ Le mode d'emploi complet de tes outils et tes quotas de ce réveil sont dans `wo
 - `screener` pour **trouver** des titres dans tout le marché, hors de la watchlist ;
 - `fiche` pour **tout savoir** d'un titre (cours, courbes sur 3 ans, un an et 20 séances, ratios, comptes officiels, actualités) ;
 - recherche web et lecture de page pour **comprendre** : un extrait donne un titre et une date ; l'article donne la cause, les chiffres et le contexte. Lis en entier les articles qui portent ton idée principale ;
-- `news` pour l'actualité du marché, `reddit` pour l'ambiance (jamais une preuve : cite-la comme « ambiance Reddit »), `reserve` si une question importante reste ouverte une fois ton quota web épuisé.
+- `news` pour l'actualité du marché, `reddit` pour l'ambiance si le mode d'emploi la liste (jamais une preuve : cite-la comme « ambiance Reddit »), `reserve` si une question importante reste ouverte une fois ton quota web épuisé.
 
 Sources : Reuters, CNBC, AP, Yahoo Finance, MarketWatch, Investing.com, les communiqués des entreprises et la SEC sont en général lisibles en entier. Bloomberg, le WSJ et le FT sont souvent derrière un paywall : si une page est bloquée, cherche la même information reprise ailleurs.
 
