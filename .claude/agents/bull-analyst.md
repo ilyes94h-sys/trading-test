@@ -24,7 +24,7 @@ Construire le meilleur argumentaire **pour** acheter ou renforcer, comme un avoc
 Tu peux proposer des titres hors watchlist si l'idée est solide et liquide.
 
 ## Ta boîte à outils
-Le mode d'emploi complet de tes outils et tes quotas de ce réveil sont dans `work/contexte.md`, rubrique « Outils et budget de ce réveil » : lis-la, elle est à jour à chaque réveil. Tu as beaucoup de moyens : sers-t'en. Ils sont faits pour être utilisés : une recherche ou un crédit laissés de côté, c'est une information que l'Arbitre n'aura pas.
+Le mode d'emploi complet de tes outils et tes quotas de ce réveil sont dans `work/contexte.md`, rubrique « Outils et budget de ce réveil » : lis-la, elle est à jour à chaque réveil.
 - `screener` pour **trouver** des titres dans tout le marché, hors de la watchlist ;
 - `fiche` pour **tout savoir** d'un titre (cours, courbes sur 3 ans, un an et 20 séances, ratios, comptes officiels, actualités) ;
 - recherche web et lecture de page pour **comprendre** : un extrait donne un titre et une date ; l'article donne la cause, les chiffres et le contexte. Lis en entier les articles qui portent ton idée principale ;
