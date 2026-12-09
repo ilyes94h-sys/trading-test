@@ -239,6 +239,8 @@ def handle(event: dict):
             if kind == "reddit":
                 if agent not in ANALYSTS:
                     deny("Reddit est réservé à Bull et Bear, comme indicateur d'ambiance.")
+                if not budget.get("reddit_disponible", True):
+                    deny("Reddit est indisponible (pas d'application Reddit configurée) : la commande ne marche pas, n'insiste pas.")
                 if not budget.get("reddit_autorise", False):
                     deny("Reddit est coupé à ce réveil (budget du mois en mode économie).")
             limit = (budget.get("credits") or {}).get(agent, 0)
@@ -257,7 +259,8 @@ def handle(event: dict):
             deny("`quote` et `fundamentals` n'existent plus : `python -m trading.cli fiche SYM [SYM2 SYM3]` donne tout d'un coup "
                  "(cours, courbes, ratios, comptes SEC, actualités).")
         if agent in ANALYSTS:
-            deny("Bull et Bear n'utilisent le terminal que pour `fiche`, `screener`, `news`, `reddit` et `reserve` "
+            deny("Bull et Bear n'utilisent le terminal que pour `fiche`, `screener`, `news`, `reddit` et `reserve`, "
+                 "chaque commande seule et telle quelle, sans pipe ni redirection "
                  "(mode d'emploi dans work/contexte.md, rubrique « Outils et budget »).")
         if agent == "arbitre":
             deny("L'Arbitre n'utilise le terminal que pour `fiche`, `screener` et `news` "

@@ -390,7 +390,7 @@ class TestFlow(unittest.TestCase):
         self.assertIn("**24 pour Bull, 20 pour Bear, 10 pour l'Arbitre**", ctx)
         self.assertIn("`haut52` écart au plus haut 52 semaines", ctx)           # mode d'emploi tiré du code du screener
         self.assertIn("`categorie=indices,facteurs,secteurs", ctx)
-        self.assertIn("reddit SYM` (1 crédit, Bull et Bear seulement)", ctx)
+        self.assertNotIn("cli reddit", ctx)                                     # pas d'application Reddit : masqué
         self.assertNotIn("quote", ctx)
         self.assertNotIn("fundamentals", ctx)
         self.assertIn("Tableau de bord du marché", ctx)
@@ -423,6 +423,10 @@ class TestMemory(unittest.TestCase):
         self.assertIn("**4 pour Bull, 4 pour Bear, 4 pour l'Arbitre**", txt)
         self.assertIn("coupé à ce réveil (mode économie)", txt)
         self.assertIn("Le mois chauffe", txt)
+        self.assertIn("sans pipe", txt)
+        self.assertNotIn("cli reddit", memory.budget_text({**b, "reddit_disponible": False}))  # pas de clés : masqué
+        self.assertIn("reddit SYM` (1 crédit, Bull et Bear seulement)",
+                      memory.budget_text({**b, "reddit_autorise": True, "reddit_disponible": True}))
 
     def test_periods(self):
         self.assertEqual(memory.period_of(date(2026, 12, 5), "weekly")[0], "2026-W49")
@@ -565,6 +569,11 @@ class TestHook(unittest.TestCase):
         (d / "work" / "budget.json").write_text(json.dumps({"credits": {"bull-analyst": 4}, "reddit_autorise": False}))
         (d / "work" / "compteurs.json").write_text("{}")
         self.assertIn("mode économie", self.reason(bash("python -m trading.cli reddit GME", "bull-analyst"), d))
+        (d / "work" / "budget.json").write_text(json.dumps(
+            {"credits": {"bull-analyst": 4}, "reddit_autorise": True, "reddit_disponible": False}))
+        self.assertIn("indisponible", self.reason(bash("python -m trading.cli reddit GME", "bull-analyst"), d))
+        self.assertEqual(json.loads((d / "work" / "compteurs.json").read_text()), {})           # aucun crédit perdu
+        (d / "work" / "budget.json").write_text(json.dumps({"credits": {"bull-analyst": 4}, "reddit_autorise": False}))
         self.assertEqual(cmd("fiche NVDA", "bear-analyst"), "deny")                         # pas de crédit prévu : 0
         nw = lambda a, args="": bash("python -m trading.cli news" + args, a)
         self.assertEqual(self.call(nw("bear-analyst", " A B C D"), d), "deny")       # 3 titres au plus

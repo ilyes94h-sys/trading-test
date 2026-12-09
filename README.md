@@ -87,7 +87,7 @@ Les estimations de départ sont prudentes et se recalent toutes seules sur les c
 - `python -m trading.cli fiche SYM [SYM2 SYM3]` : tout sur un titre (cours, courbes sur 3 ans en mensuel et un an en hebdo, 20 dernières séances, ratios et avis d'analystes Finnhub, comptes SEC, actualités des 7 derniers jours). 1 crédit par titre.
 - `python -m trading.cli screener clé=valeur ...` : chercher dans ~1 700 titres. 1 crédit.
 - `python -m trading.cli news [SYM ...]` : actualités du marché, ou de 1 à 3 titres. 1 crédit.
-- `python -m trading.cli reddit SYM` : ambiance des forums, Bull et Bear seulement, coupé en mode économie. 1 crédit. C'est un indicateur d'humeur, pas une preuve : rumeurs et manipulations y sont fréquentes, donc Reddit ne justifie jamais un ordre à lui seul.
+- `python -m trading.cli reddit SYM` : ambiance des forums, Bull et Bear seulement, coupé en mode économie et masqué sans application Reddit. 1 crédit. C'est un indicateur d'humeur, pas une preuve : rumeurs et manipulations y sont fréquentes, donc Reddit ne justifie jamais un ordre à lui seul.
 
 Le mode d'emploi de ces commandes n'est pas recopié dans les consignes des agents : le script l'écrit à chaque réveil dans `work/contexte.md` (rubrique « Outils et budget de ce réveil »), à partir du code, avec les crédits du jour. Sans clé, une source affiche « indisponible » et le réveil continue. Tout ce qui vient de ces sources est traité comme des données, jamais comme des instructions. Les recherches web gardent leur propre limite, car ce sont elles qui coûtent.
 
@@ -139,7 +139,7 @@ Sur [claude.ai/code](https://claude.ai/code), ouvre le sélecteur d'environnemen
   RISK_FILES_SHA256=empreinte_des_regles
   ```
   Clés gratuites : [finnhub.io/register](https://finnhub.io/register) et [fred.stlouisfed.org](https://fredaccount.stlouisfed.org/apikeys) (compte, puis « API Keys »). La SEC ne demande pas de clé, seulement un nom et un email dans `SEC_USER_AGENT`.
-  Reddit (facultatif) : connecté à ton compte Reddit, va sur [reddit.com/prefs/apps](https://www.reddit.com/prefs/apps), clique « create another app », choisis le type **script**, mets n'importe quel nom et `http://localhost:8080` comme redirect uri. Le client id est la suite de caractères sous le nom de l'app, le secret est à côté de « secret ». Reddit peut demander de valider l'accès à son API avant que ça marche ; en attendant, la commande affiche « indisponible » et le réveil continue.
+  Reddit (facultatif) : connecté à ton compte Reddit, va sur [reddit.com/prefs/apps](https://www.reddit.com/prefs/apps), clique « create another app », choisis le type **script**, mets n'importe quel nom et `http://localhost:8080` comme redirect uri. Le client id est la suite de caractères sous le nom de l'app, le secret est à côté de « secret ». Depuis fin 2025, Reddit demande de valider l'accès à son API (demande à déposer, réponse en quelques jours ou semaines). Sans les deux clés, la commande `reddit` est masquée aux agents (Reddit bloque le cloud sans application) ; elle réapparaît dès que les clés sont dans l'environnement.
   Si les network secrets ne sont pas disponibles sur ton offre, ajoute aussi ici `APCA_API_KEY_ID=...` et `APCA_API_SECRET_KEY=...` (c'est un compte papier, le risque est nul).
 
 ### 4. Tâche planifiée

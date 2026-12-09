@@ -1,7 +1,9 @@
 import json
+import os
 import shutil
 import tempfile
 import unittest
+from unittest import mock
 from datetime import date
 from decimal import Decimal as D
 from pathlib import Path
@@ -68,6 +70,10 @@ class TestCosts(unittest.TestCase):
         self.assertTrue(config.SEARCHES_MIN <= b["recherches_par_analyste"] <= config.SEARCHES_MAX)
         self.assertEqual(b["credits"], config.TERMINAL_CREDITS)
         self.assertTrue(b["reddit_autorise"])
+        with mock.patch.dict(os.environ, {"REDDIT_CLIENT_ID": "", "REDDIT_CLIENT_SECRET": ""}):
+            self.assertFalse(costs.compute_budget(conn, today)["reddit_disponible"])
+        with mock.patch.dict(os.environ, {"REDDIT_CLIENT_ID": "a", "REDDIT_CLIENT_SECRET": "b"}):
+            self.assertTrue(costs.compute_budget(conn, today)["reddit_disponible"])
 
         def spend(eur):
             conn.execute("INSERT INTO api_costs(wake_id, agent, cost_usd) VALUES ('2026-12-01T14:13Z','x',?)",
