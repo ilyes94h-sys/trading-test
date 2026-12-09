@@ -94,3 +94,5 @@ Tu joues l'**Analyste Rétrospectif**. Les chiffres (`hard_metrics`) sont calcul
 }
 ```
 Longueur : environ 250 mots (hebdo), 300 (mensuel), 350 (trimestriel), 400 (annuel).
+
+Prends ton temps : vérifie avant de conclure.
