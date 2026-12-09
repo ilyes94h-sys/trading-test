@@ -1,0 +1,9 @@
+{"orders": [
+  {"symbol": "SPY", "side": "buy", "quantity": 0.104, "limit_price": 721.60,
+   "intended_amount": 75.05,
+   "thesis": "Demi-tranche (environ 2,5 %) du socle indiciel : la Fed est passée (hausse de 25 pb, déjà en grande partie attendue) et SPY est à -5,6 % de son plus haut 20 j, au-dessus du seuil de repli de 3 % prévu par la stratégie. L'autre moitié viendra après le CPI du 10/12. Bull m'a convaincu de scinder la tranche, et l'alerte de Bear sur le CPI règle la taille. Invalidation : clôture de SPY sous 686,75 (plus bas 20 j), ou un CPI chaud avec un 10 ans au-dessus de 5,2 %."}
+],
+"protections": [
+  {"symbol": "MSFT", "stop_loss": 444.00, "raison": "stop maintenu sous le plus bas 20 j (446,22) et l'invalidation (446) ; pas de baisse du stop, comme le demande Bear"},
+  {"symbol": "LLY", "stop_loss": 1335.00, "raison": "stop maintenu sous le plus bas 20 j (1341,46)"}
+]}

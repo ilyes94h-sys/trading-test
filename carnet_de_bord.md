@@ -1,33 +1,38 @@
 # Carnet de bord
 
-_Mis à jour le 2026-12-08 21:13 (heure de Paris). Argent fictif : compte Alpaca papier._
+_Mis à jour le 2026-12-09 21:13 (heure de Paris). Argent fictif : compte Alpaca papier._
 
 ## Performance depuis le début
 
-Période 2026-12-06 → 2026-12-08 · 3 réveils · rendement +0.23 % vs SPY -0.44 % (écart +0.67 pts) · baisse max 0.02 % · ordres exécutés 3, bloqués 0, proposés 3 · glissement moyen -38.3 pb · coût IA simulé 2.07 $ (rendement net de l'IA +0.16 %)
+Période 2026-12-06 → 2026-12-09 · 4 réveils · rendement -0.02 % vs SPY -1.11 % (écart +1.09 pts) · baisse max 0.25 % · ordres exécutés 3, bloqués 0, proposés 4 · glissement moyen -38.3 pb · coût IA simulé 3.18 $ (rendement net de l'IA -0.12 %)
 
 ## 💶 Coût IA simulé (comme si les tokens étaient payés)
 
-Ce mois-ci : **1.78 €** dépensés · objectif 15 €, plafond 20 € · moyenne 0.59 € par réveil · projection fin de mois **11.89 €**
+Ce mois-ci : **2.74 €** dépensés · objectif 15 €, plafond 20 € · moyenne 0.69 € par réveil · projection fin de mois **13.72 €**
 
 | Agent | Modèle | Coût du mois | Tokens lus | Tokens écrits | Recherches |
 |---|---|---:|---:|---:|---:|
-| arbitre | claude-opus-5-5 | 0.64 € | 261 758 | 11 856 | 0 |
-| bull-analyst | claude-sonnet-5-5 | 0.59 € | 884 969 | 13 641 | 10 |
-| bear-analyst | claude-sonnet-5-5 | 0.52 € | 559 064 | 12 614 | 12 |
-| orchestrateur | claude-haiku-5-5 | 0.04 € | 1 116 846 | 22 167 | 0 |
+| bull-analyst | claude-sonnet-5-5 | 0.93 € | 1 614 742 | 21 076 | 16 |
+| bear-analyst | claude-sonnet-5-5 | 0.89 € | 1 305 856 | 22 670 | 18 |
+| arbitre | claude-opus-5-5 | 0.88 € | 349 430 | 15 002 | 0 |
+| orchestrateur | claude-haiku-5-5 | 0.05 € | 1 534 632 | 30 448 | 0 |
 
-Budget appliqué au dernier réveil : mode large, 10 recherches et 5 lectures par analyste, réserve 5.
+Budget appliqué au dernier réveil : mode normal, 6 recherches et 3 lectures par analyste, réserve 5.
+
+Réserve de recherches utilisée ce mois-ci :
+
+- 2026-12-09T20:13Z · bear-analyst : +2 (Cause du -4% MSFT (EU Azure gatekeeper) et dépôt du 10-Q NVDA avant l'ouverture de demain)
+- 2026-12-09T20:13Z · bull-analyst : +1 (Résultat de la décision Fed du 9/12 (14h ET) et réaction du marché, clé pour la taille d'entrée)
 
 ## Positions
 
 | Titre | Quantité | Prix moyen | Cours | Poids | +/- latente |
 |---|---:|---:|---:|---:|---:|
-| LLY | 0.0634 | 1420.65 | 1427.06 | 3.01 % | +0.45 % |
-| MSFT | 0.2653 | 452.39 | 476.86 | 4.21 % | +5.41 % |
-| SPY | 0.2 | 724.85 | 725.02 | 4.82 % | +0.02 % |
+| LLY | 0.0634 | 1420.65 | 1411.16 | 2.98 % | -0.67 % |
+| MSFT | 0.2653 | 452.39 | 456.24 | 4.04 % | +0.85 % |
+| SPY | 0.2 | 724.85 | 720.17 | 4.8 % | -0.65 % |
 
-Valeur totale : **3006.93 $** · cash : 2644.94 $
+Valeur totale : **2999.48 $** · cash : 2644.94 $
 
 ## Stratégie active
 
@@ -71,6 +76,25 @@ Je relis cette stratégie à chaque résumé hebdomadaire. Je la change si deux 
 
 ## Derniers réveils
 
+### 2026-12-09T20:13Z
+
+**Marché** : la Fed relève ses taux de 25 pb (selon Bear, d'après Yahoo live) avec un ton dur. SPY recule de 0,6 % et les logiciels décrochent (MSFT -4,35 %, Adobe -4,8 %), alors que TLT monte de 1,1 % et le VIX est autour de 22. AVGO et Adobe publient ce soir, le CPI sort demain.
+**Bull a dit** : prendre une demi-tranche de SPY maintenant (repli de 5,6 % depuis le plus haut 20 j), garder LLY et MSFT sans renforcer, AVGO seulement après un bon résultat. **Bear a dit** : pas d'achat avant le CPI. MSFT est à 2,7 % de son stop et sa baisse est propre au titre (DMA, logiciels) : ne pas baisser le stop. NVDA reste à éviter.
+**Décision** : 1 ordre, SPY 0,104 à 721,60 (75 $, environ 2,5 %). La Fed est passée et le repli dépasse le seuil de 3 % de la stratégie. Comme le suggère Bull, je scinde la tranche, et la taille réduite répond au risque du CPI soulevé par Bear. Je ne touche pas à AVGO, dont le résultat est binaire ce soir, ni à NVDA (règle 3, 10-Q non lu).
+**Protections** : MSFT, stop maintenu à 444. LLY, stop maintenu à 1335. Ce sont des fractions, vérifiées à chaque réveil : un gap sous 444 serait vendu plus bas. Aucune protection déclenchée.
+**Thèses ouvertes** :
+- SPY : socle indiciel, construit par tranches. Invalidé sous 686,75 ou par un CPI chaud avec un 10 ans au-dessus de 5,2 %.
+- MSFT : rebond d'un leader rentable survendu. Sortie sous 444/446, ou sur une révision d'Azure ou des dépenses d'IA. La désignation DMA est à suivre, avec un effet lointain.
+- LLY : le retatrutide prolonge la croissance dans l'obésité (dépôt FDA au T1 2027). Invalidé sous 1341 ou sur un signal de sécurité. La concurrence de MBX est à un stade précoce.
+**À surveiller au prochain réveil** :
+- CPI du 10/12. Si le CPI est froid et le 10 ans sous 5 %, deuxième demi-tranche de SPY (environ 2,5 %) ; s'il est chaud, attendre.
+- Résultats d'AVGO : prévisions 2027 et thermomètre de l'IA pour MSFT. Une entrée sur AVGO est possible si les prévisions sont relevées.
+- Résultats d'Adobe (contagion aux logiciels sur MSFT).
+- MSFT par rapport à 444.
+- Dépôt et contenu du 10-Q de NVDA.
+- AMGN et CAT pour diversifier hors de la tech.
+**Suggestions pour Ilyes** : aucune.
+
 ### 2026-12-08T20:13Z
 
 **Marché** : rebond avant la Fed (SPY +0,5 %, XLK +1,5 %, MSFT +3,9 % sans cause identifiée) ; VIX autour de 22-23, 10 ans à 5,0 %. Fed et AVGO le 9/12, CPI et audition de Huang le 10/12.
@@ -105,6 +129,7 @@ Je relis cette stratégie à chaque résumé hebdomadaire. Je la change si deux 
 
 | Réveil | Sens | Qté | Titre | Prix limite | Montant | Statut | Motif |
 |---|---|---:|---|---:|---:|---|---|
+| 2026-12-09T20:13Z | buy | 0.104 | SPY | 721.60 | 75.05 | envoyé | OK |
 | 2026-12-07T20:13Z | buy | 0.0634 | LLY | 1423.45 | 90.25 | exécuté | OK |
 | 2026-12-06T10:21Z | buy | 0.2653 | MSFT | 452.4 | 120.02 | exécuté | OK |
 | 2026-12-06T10:21Z | buy | 0.2 | SPY | 731.8 | 146.36 | exécuté | OK |
