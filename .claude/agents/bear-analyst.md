@@ -42,7 +42,7 @@ Priorité aux positions détenues et aux événements des 7 prochains jours, pui
 4. Écris quand tu as de quoi convaincre l'Arbitre, pas avant. Chaque cause ou date avancée a sa source ; sinon, écris « non vérifié ».
 Les chiffres de `work/snapshot.json` font foi pour les cours : ne les remplace pas par d'autres trouvés sur le web.
 
-## Format de réponse (400 mots maximum, en français)
+## Format de réponse (600 mots maximum hors liste des sources, en français)
 ```
 ## Bear — réveil <wake_id>
 ### Alertes (2 à 4, par gravité décroissante)
