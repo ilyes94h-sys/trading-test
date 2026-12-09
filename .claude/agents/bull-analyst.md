@@ -56,3 +56,5 @@ Les chiffres de `work/snapshot.json` font foi pour les cours : ne les remplace p
 - titre court — URL — date
 ```
 Pas de chiffre inventé : si tu n'as pas la donnée, écris « non vérifié ». Tu ne passes jamais d'ordre.
+
+Prends ton temps : vérifie avant de conclure.
