@@ -29,6 +29,9 @@ def write_carnet(conn) -> None:
             f"Ce mois-ci : **{proj['depense']} €** dépensés · objectif {proj['objectif']} €, plafond {proj['budget']} € · "
             f"moyenne {proj['moyenne_reveil']} € par réveil · projection fin de mois **{proj['projection']} €**"
             + (" ⚠️ au-dessus de l'objectif, les recherches vont se resserrer" if proj["projection"] > proj["objectif"] else ""), ""]
+    if proj.get("gemini_mois"):
+        out += [f"Bull et Bear sur Gemini (facture Google réelle, **hors budget** ci-dessus, plafonnée par le solde prépayé) : "
+                f"**{proj['gemini_mois']} €** ce mois-ci.", ""]
     lo, hi = costs.month_bounds(today)
     rows = conn.execute(
         "SELECT agent, MAX(model) AS model, SUM(CAST(cost_usd AS REAL)) AS c, SUM(web_searches) AS s, "
@@ -36,7 +39,7 @@ def write_carnet(conn) -> None:
         "FROM api_costs WHERE wake_id >= ? AND wake_id < ? GROUP BY agent ORDER BY c DESC", (lo, hi)).fetchall()
     if rows:
         out += ["| Agent | Modèle | Coût du mois | Tokens lus | Tokens écrits | Recherches |", "|---|---|---:|---:|---:|---:|"]
-        out += [f"| {r['agent']} | {r['model']} | {costs.eur(r['c'])} € | {r['tin']:,} | {r['tout']:,} | {r['s']} |"
+        out += [f"| {r['agent'].replace(costs.GEMINI_SUFFIX, ' (Gemini hors budget)')} | {r['model']} | {costs.eur(r['c'])} € | {r['tin']:,} | {r['tout']:,} | {r['s']} |"
                 .replace(",", " ") for r in rows]
         out.append("")
     budget_path = config.WORK_DIR / "budget.json"

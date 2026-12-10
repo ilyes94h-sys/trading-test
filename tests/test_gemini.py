@@ -84,11 +84,19 @@ class TestGemini(unittest.TestCase):
         journal = json.loads((self.tmp / "gemini_journal_bear-analyst.json").read_text())
         self.assertEqual([j["refuse"] for j in journal], [False, False, True])
 
-        # le coût entre dans le budget, sans frais de recherche Claude
+        # le coût a sa ligne à part (hors budget du mois), sans frais de recherche Claude
         (self.tmp / "compteurs.json").write_text(json.dumps({"bear-analyst:WebSearch": 1}))
         out = costs.collect_wake_costs(self.tmp)
-        self.assertEqual(out["bear-analyst"]["cost_usd"], r["cout_usd"])
-        self.assertEqual(out["bear-analyst"]["web_searches"], 1)
+        self.assertNotIn("bear-analyst", out)
+        self.assertEqual(out["bear-analyst@gemini"]["cost_usd"], r["cout_usd"])
+        self.assertEqual(out["bear-analyst@gemini"]["web_searches"], 1)
+        from trading import db
+        from datetime import date
+        conn = db.connect(":memory:")
+        costs.record(conn, "2026-12-10T20:13Z", {**out, "arbitre": {"model": "o", "cost_usd": Decimal("0.3")}})
+        self.assertEqual(costs.month_spent_usd(conn, date(2026, 12, 10)), Decimal("0.3"))
+        self.assertEqual(costs.month_spent_usd(conn, date(2026, 12, 10), gemini=True), r["cout_usd"].quantize(Decimal("0.0001")))
+        self.assertEqual(costs.projection_eur(conn, date(2026, 12, 10))["gemini_mois"], costs.eur(r["cout_usd"]))
         # et ses outils dans terminal.md
         txt = terminal_log.build(self.tmp, "W")
         self.assertIn("## Bear (Gemini)", txt)
@@ -174,6 +182,20 @@ class TestGemini(unittest.TestCase):
             self.assertEqual(ga._real_url("https://vertexaisearch.cloud.google.com/grounding-api-redirect/AB"),
                              "https://www.reuters.com/a")
         self.assertEqual(ga._real_url("https://site/x"), "https://site/x")
+
+    def test_hard_limit(self):
+        ga._HARD_END[0] = ga.time.monotonic() + 10  # moins de 20 s restantes : aucun appel réseau
+        try:
+            with mock.patch.object(ga.urllib.request, "urlopen", side_effect=AssertionError("appel interdit")), \
+                    mock.patch.dict(os.environ, {"GEMINI_API_KEY": "k"}):
+                with self.assertRaises(RuntimeError) as cm:
+                    ga._call("gemini-4-neon", {}, ga.Meter("gemini-4-neon"))
+            self.assertIn("délai total", str(cm.exception))
+            with mock.patch.object(ga.subprocess, "run") as run:
+                ga._cli(["news"])
+                self.assertEqual(run.call_args.kwargs["timeout"], 5)
+        finally:
+            ga._HARD_END[0] = float("inf")
 
     def test_page_text(self):
         class Resp:

@@ -27,6 +27,11 @@ API = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateC
 SYMBOL = re.compile(r"^[A-Za-z.]{1,6}$")
 CRITERE = re.compile(r"^[a-z0-9_]{1,20}=[A-Za-z0-9_.,\-]{1,60}$")
 FILES = {"bull-analyst": "bull.md", "bear-analyst": "bear.md"}
+_HARD_END = [float("inf")]  # fin absolue de la commande (time.monotonic), fixée par run()
+
+
+def _left() -> float:
+    return _HARD_END[0] - time.monotonic()
 
 ADAPTER = """
 
@@ -99,8 +104,12 @@ def _call(model: str, body: dict, meter: Meter, timeout: int = 150) -> dict:
                                  headers={"Content-Type": "application/json", "x-goog-api-key": key})
     last = None
     for attempt in range(2):
+        t = min(timeout, _left() - 5)
+        if t < 20:  # la commande doit rendre la main avant le délai de l'orchestrateur
+            last = last or "délai total de la commande atteint"
+            break
         try:
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
+            with urllib.request.urlopen(req, timeout=t) as resp:
                 data = json.loads(resp.read())
             meter.add(data.get("usageMetadata") or {})
             return data
@@ -133,7 +142,7 @@ def _hook(agent: str, tool: str, tool_input: dict) -> str | None:
 def _cli(args: list[str]) -> str:
     try:
         r = subprocess.run([sys.executable, "-m", "trading.cli", *args], capture_output=True, text=True,
-                           cwd=config.ROOT, timeout=config.GEMINI_TOOL_TIMEOUT_S)
+                           cwd=config.ROOT, timeout=max(5, min(config.GEMINI_TOOL_TIMEOUT_S, _left() - 150)))
     except subprocess.TimeoutExpired:
         return f"Outil trop lent (plus de {config.GEMINI_TOOL_TIMEOUT_S} s) : passe à autre chose."
     return (r.stdout + (("\n" + r.stderr) if r.returncode else "")).strip()[:30000]
@@ -175,7 +184,7 @@ def _real_url(uri: str) -> str:
     if "grounding-api-redirect" not in uri:
         return uri
     try:
-        urllib.request.build_opener(_NoRedirect).open(urllib.request.Request(uri, method="HEAD"), timeout=8)
+        urllib.request.build_opener(_NoRedirect).open(urllib.request.Request(uri), timeout=8)  # GET : certains refusent HEAD
     except urllib.error.HTTPError as e:
         loc = e.headers.get("Location", "")
         if re.match(r"^https?://", loc):
@@ -273,6 +282,7 @@ def run(agent: str, wake_id: str, model: str | None = None) -> dict:
             "generationConfig": {"thinkingConfig": {"thinkingLevel": config.GEMINI_THINKING},
                                  "maxOutputTokens": 32000}}
     deadline = time.monotonic() + config.GEMINI_DEADLINE_S
+    _HARD_END[0] = time.monotonic() + config.GEMINI_HARD_LIMIT_S
     report = ""
     try:
         for turn in range(config.GEMINI_MAX_TURNS + 1):

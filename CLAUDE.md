@@ -12,7 +12,7 @@ Ce dépôt est un **test en argent fictif** (compte Alpaca papier) d'agents IA q
    Si elle affiche « BUDGET ATTEINT » (budget du mois ou alarme intégrité), saute les étapes 2 à 4.
 2. Lance **en parallèle** Bull et Bear, comme l'indique la ligne « Analystes » affichée par `prepare` :
    - sous-agent (`bull-analyst` ou `bear-analyst`) : avec ce prompt : « Réveil <wake_id>. Lis work/contexte.md et work/snapshot.json, puis rends ton rapport. »
-   - commande `python -m trading.cli analyste bull` ou `analyste bear` (Gemini) : lance-la telle quelle avec un timeout de 600000 ms. Elle écrit elle-même `work/bull.md` ou `work/bear.md`. Si elle affiche « ÉCHEC Gemini », lance à la place le sous-agent qu'elle indique.
+   - commande `python -m trading.cli analyste bull` ou `analyste bear` (Gemini) : lance-la telle quelle avec un timeout de 600000 ms. Elle écrit elle-même `work/bull.md` ou `work/bear.md`. Si elle affiche « ÉCHEC Gemini », ou si elle ne rend pas la main avant le délai, lance à la place le sous-agent correspondant (`bull-analyst` ou `bear-analyst`).
 3. Écris les réponses des sous-agents telles quelles dans `work/bull.md` et `work/bear.md` (sans les relire ni les résumer). Ne réécris pas un rapport déjà écrit par la commande `analyste`.
 4. Lance le sous-agent `arbitre` avec ce prompt : « Réveil <wake_id>. Les rapports de Bull et Bear sont dans work/. Tranche. »
 5. `python -m trading.cli execute`

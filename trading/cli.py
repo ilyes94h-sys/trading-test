@@ -19,6 +19,7 @@ import re
 import secrets
 import shutil
 import string
+import signal
 import sys
 from datetime import date, datetime, timezone
 from decimal import ROUND_HALF_UP, Decimal
@@ -442,6 +443,10 @@ def cmd_analyste(args):
     agent = f"{args.nom}-analyst"
     if gemini_agent.engine(agent) != "gemini":
         sys.exit(f"{_NAMES[agent]} tourne sur Claude à ce réveil : lance le sous-agent `{agent}`.")
+
+    def _stop(signum, _frame):  # commande coupée par l'orchestrateur : on garde le coût et le journal
+        raise RuntimeError(f"commande interrompue (signal {signum})")
+    signal.signal(signal.SIGTERM, _stop)
     try:
         r = gemini_agent.run(agent, w["wake_id"])
     except Exception as e:
@@ -649,7 +654,9 @@ def cmd_finish(_args):
         print("Protection", line)
 
     wake_costs = costs.collect_wake_costs(W)
-    total_usd = costs.record(conn, wake_id, wake_costs)
+    costs.record(conn, wake_id, wake_costs)
+    gem_usd = sum((v["cost_usd"] for k, v in wake_costs.items() if k.endswith(costs.GEMINI_SUFFIX)), Decimal(0))
+    total_usd = sum((v["cost_usd"] for k, v in wake_costs.items() if not k.endswith(costs.GEMINI_SUFFIX)), Decimal(0))
     _write_json(W / "couts.json", {k: {**v, "cost_usd": str(v["cost_usd"])} for k, v in wake_costs.items()})
     shutil.copy2(W / "couts.json", dest / "couts.json")
     usage = _tool_usage(W)
@@ -668,6 +675,10 @@ def cmd_finish(_args):
                  f"projection {proj['projection']} € (objectif {proj['objectif']} €, plafond {proj['budget']} €)")
     if not wake_costs:
         cost_line += " (transcriptions introuvables : coût non mesuré)"
+    gem_line = (f"Gemini (facture Google réelle, hors budget) : {costs.eur(gem_usd)} € ce réveil · "
+                f"{proj['gemini_mois']} € ce mois-ci") if gem_usd or proj["gemini_mois"] else ""
+    if gem_line:
+        cost_line += "\n" + gem_line
 
     grants = _read_json(W / "reserve.json", [])
     if grants:
@@ -679,6 +690,8 @@ def cmd_finish(_args):
                f"📈 Projection {proj['projection']} € (objectif {proj['objectif']} €, plafond {proj['budget']} €)")
     if not wake_costs:
         tg_cost += " (coût non mesuré)"
+    if gem_line:
+        tg_cost += f"\n🔷 Gemini (hors budget) : {costs.eur(gem_usd)} € ce réveil · {proj['gemini_mois']} € ce mois"
     telegram.send(telegram.wake_summary(snap, wake_id, _read_json(W / "execution.json", []), prot_log, decision,
                                         tg_cost, usage), html=True)
     print(cost_line)
@@ -694,11 +707,13 @@ def _tool_usage(work_dir) -> dict[str, dict[str, str]]:
     {"bull-analyst": {"recherches": "3/10", "pages lues": "2/5", "crédits": "9/24", "fiche": "5", "screener": "3", ...}}"""
     counters = _read_json(work_dir / "compteurs.json", {})
     budget = _read_json(work_dir / "budget.json", {})
+    gem = _read_json(work_dir / "gemini_couts.json", {})  # analystes passés par Gemini (quota de recherches à part)
     out: dict[str, dict[str, str]] = {}
     for agent in ("bull-analyst", "bear-analyst", "arbitre"):
         row = {}
         if agent != "arbitre":
-            row["recherches"] = f"{counters.get(f'{agent}:WebSearch', 0)}/{budget.get('recherches_par_analyste', 0)}"
+            quota = budget.get("recherches_gemini" if agent in gem else "recherches_par_analyste", 0)
+            row["recherches"] = f"{counters.get(f'{agent}:WebSearch', 0)}/{quota}"
             row["pages lues"] = f"{counters.get(f'{agent}:WebFetch', 0)}/{budget.get('lectures_par_analyste', 0)}"
         row["crédits"] = f"{counters.get(f'{agent}:credits', 0)}/{(budget.get('credits') or {}).get(agent, 0)}"
         for kind in ("fiche", "screener", "news", "ambiance"):
