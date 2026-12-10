@@ -23,7 +23,7 @@ PROTECTED = ("trading/", "tests/", "scripts/", ".claude/", "CLAUDE.md", "trading
              "approbations_manuelles", "reponses_telegram", "PROMPT_TACHE_PLANIFIEE.md")
 FORBIDDEN_IN_BASH = ("alpaca.markets", "APCA", "api.telegram.org", "TELEGRAM_BOT_TOKEN", "sqlite3",
                      "approbations_manuelles", "reponses_telegram", "releve", "trading/config.py", "submit_limit_order", "from trading",
-                     "budget.json", "compteurs.json", "session.json", "agents.json", "reserve.json", "RISK_FILES_SHA256", "export ", "env ")
+                     "budget.json", "compteurs.json", "session.json", "agents.json", "reserve.json", "RISK_FILES_SHA256", "GEMINI_API_KEY", "ADANOS_API_KEY", "export ", "env ")
 FICHE_RE = re.compile(r"^\s*python3? -m trading\.cli fiche((?: [A-Za-z.]{1,6}){1,3})\s*$")
 NEWS_RE = re.compile(r"^\s*python3? -m trading\.cli news( [A-Za-z.]{1,6}){0,3}\s*$")
 AMBIANCE_RE = re.compile(r"^\s*python3? -m trading\.cli ambiance( [A-Za-z.]{1,6}){1,3}\s*$")
@@ -36,6 +36,7 @@ AMBIANCE_MAX = 2  # = config.AMBIANCE_MAX_PER_AGENT (quota gratuit Adanos : 250 
 # de lancer un script maison ou de toucher à l'environnement par le terminal.
 ORCHESTRATOR_CMDS = [re.compile(p) for p in (
     r"python3? -m trading\.cli (prepare|execute|finish|empreinte)",
+    r"python3? -m trading\.cli analyste (bull|bear)",
     r"python3? -m trading\.cli metrics --start [0-9-]{10} --end [0-9-]{10}",
     r"git add (-A|\.)",
     r'git commit (-q )?-m "[^"]{1,120}"( -q)?',

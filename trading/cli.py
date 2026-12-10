@@ -407,6 +407,15 @@ def cmd_prepare(_args):
           f"Recherches par analyste : {budget['recherches_par_analyste']}, lectures : {budget['lectures_par_analyste']}. "
           "Crédits du terminal : " + ", ".join(f"{_NAMES[a]} {n}" for a, n in budget["credits"].items()) + ".")
     print(f"Résumés à rédiger : {[d['period_type'] + ' ' + d['period_key'] for d in due] or 'aucun'}")
+    if ok and budget["mode"] != "arrêt":
+        from . import gemini_agent
+        how = []
+        for agent, nom in (("bull-analyst", "bull"), ("bear-analyst", "bear")):
+            if gemini_agent.engine(agent) == "gemini":
+                how.append(f"{_NAMES[agent]} → commande `python -m trading.cli analyste {nom}` (Gemini, écrit work/{nom}.md lui-même)")
+            else:
+                how.append(f"{_NAMES[agent]} → sous-agent `{agent}`")
+        print("Analystes : " + " ; ".join(how) + ".")
     print("Fichiers : work/contexte.md, work/snapshot.json, work/resumes_a_faire.json")
 
 
@@ -424,6 +433,23 @@ def cmd_ambiance(args):
     if not symbols:
         sys.exit("Donne 1 à 3 symboles : python -m trading.cli ambiance SYM [SYM2 SYM3]")
     print(json.dumps(data_sources.ambiance(symbols), indent=1, ensure_ascii=False))
+
+
+def cmd_analyste(args):
+    """Bull ou Bear sur Gemini (si choisi dans config.ANALYST_ENGINES et GEMINI_API_KEY présente)."""
+    from . import gemini_agent
+    w = _wake()
+    agent = f"{args.nom}-analyst"
+    if gemini_agent.engine(agent) != "gemini":
+        sys.exit(f"{_NAMES[agent]} tourne sur Claude à ce réveil : lance le sous-agent `{agent}`.")
+    try:
+        r = gemini_agent.run(agent, w["wake_id"])
+    except Exception as e:
+        gemini_agent.reset_counters(agent)
+        sys.exit(f"ÉCHEC Gemini pour {_NAMES[agent]} ({type(e).__name__} : {str(e)[:200]}). "
+                 f"Lance à la place le sous-agent `{agent}` (Claude), puis écris sa réponse dans work/{args.nom}.md.")
+    print(f"{_NAMES[agent]} (Gemini {config.GEMINI_MODEL}) : rapport écrit dans work/{args.nom}.md, "
+          f"{r['outils']} outils utilisés, coût {r['cout_usd'].quantize(Decimal('0.001'))} $.")
 
 
 def cmd_screener(args):
@@ -706,6 +732,9 @@ def main(argv=None):
     nw = sub.add_parser("news")
     nw.add_argument("symbols", nargs="*")
     nw.set_defaults(func=cmd_news)
+    an = sub.add_parser("analyste")
+    an.add_argument("nom", choices=["bull", "bear"])
+    an.set_defaults(func=cmd_analyste)
     am = sub.add_parser("ambiance")
     am.add_argument("symbols", nargs="+")
     am.set_defaults(func=cmd_ambiance)

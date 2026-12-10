@@ -111,13 +111,31 @@ def collect_wake_costs(work_dir: Path) -> dict[str, dict]:
                         prev[k] += u[k]
                 else:
                     out[kind] = u
+    # Bull ou Bear sur Gemini : coût réel noté par trading/gemini_agent.py (recherches Google comprises).
+    gem_path = work_dir / "gemini_couts.json"
+    try:
+        gem = json.loads(gem_path.read_text()) if gem_path.exists() else {}
+    except ValueError:
+        gem = {}
+    for agent, g in gem.items():
+        row = {"model": g.get("model"), "input": int(g.get("input", 0)), "cache_write": 0,
+               "cache_read": int(g.get("cache_read", 0)), "output": int(g.get("output", 0)),
+               "cost_usd": Decimal(str(g.get("cost_usd", "0")))}
+        prev = out.get(agent)
+        if prev:  # Gemini a échoué puis le sous-agent Claude a pris le relais : on additionne
+            for k in ("input", "cache_write", "cache_read", "output", "cost_usd"):
+                prev[k] += row[k]
+            prev["model"] = f"{prev['model']}+{row['model']}"
+        else:
+            out[agent] = row
     for agent in ("bull-analyst", "bear-analyst"):
         n = counters.get(f"{agent}:WebSearch", 0)
         if n:
             row = out.setdefault(agent, {"model": config.MODELS[agent], "input": 0, "cache_write": 0,
                                          "cache_read": 0, "output": 0, "cost_usd": Decimal(0)})
             row["web_searches"] = n
-            row["cost_usd"] += config.WEB_SEARCH_USD * n
+            if agent not in gem:  # frais de recherche Claude ; Google Search est gratuit (5 000 par mois)
+                row["cost_usd"] += config.WEB_SEARCH_USD * n
     return out
 
 

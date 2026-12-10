@@ -95,6 +95,25 @@ def build(work_dir: Path, wake_id: str) -> str | None:
             flag = " (refusé)" if c["refuse"] else ""
             parts.append(f"### {name} {i}. {c['commande']}{flag}\n~~~~text\n{c['resultat']}\n~~~~\n")
         sections.append("\n".join(parts))
+    for kind in ("bull-analyst", "bear-analyst"):  # Bull ou Bear sur Gemini
+        p = work_dir / f"gemini_journal_{kind}.json"
+        if not p.exists():
+            continue
+        try:
+            calls = json.loads(p.read_text())
+        except ValueError:
+            continue
+        name = NAMES.get(kind, kind) + " (Gemini)"
+        if not calls:
+            sections.append(f"## {name}\n\nAucun outil du terminal ni du web utilisé.\n")
+            continue
+        parts = [f"## {name}\n"]
+        for i, c in enumerate(calls, 1):
+            web = c["commande"].startswith(("recherche web", "lecture de page"))
+            res = _cut(str(c.get("resultat", "")), config.WEB_LOG_MAX_CHARS if web else config.TERMINAL_LOG_MAX_CHARS)
+            flag = " (refusé)" if c.get("refuse") else ""
+            parts.append(f"### {name} {i}. {c['commande']}{flag}\n~~~~text\n{res}\n~~~~\n")
+        sections.append("\n".join(parts))
     if not sections:
         return None
     head = (f"# Outils utilisés · réveil {wake_id}\n\nCe que chaque agent a demandé au terminal et sur le web, "
