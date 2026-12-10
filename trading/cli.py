@@ -19,6 +19,7 @@ import re
 import secrets
 import shutil
 import string
+import signal
 import sys
 from datetime import date, datetime, timezone
 from decimal import ROUND_HALF_UP, Decimal
@@ -442,6 +443,10 @@ def cmd_analyste(args):
     agent = f"{args.nom}-analyst"
     if gemini_agent.engine(agent) != "gemini":
         sys.exit(f"{_NAMES[agent]} tourne sur Claude à ce réveil : lance le sous-agent `{agent}`.")
+
+    def _stop(signum, _frame):  # commande coupée par l'orchestrateur : on garde le coût et le journal
+        raise RuntimeError(f"commande interrompue (signal {signum})")
+    signal.signal(signal.SIGTERM, _stop)
     try:
         r = gemini_agent.run(agent, w["wake_id"])
     except Exception as e:
@@ -694,11 +699,13 @@ def _tool_usage(work_dir) -> dict[str, dict[str, str]]:
     {"bull-analyst": {"recherches": "3/10", "pages lues": "2/5", "crédits": "9/24", "fiche": "5", "screener": "3", ...}}"""
     counters = _read_json(work_dir / "compteurs.json", {})
     budget = _read_json(work_dir / "budget.json", {})
+    gem = _read_json(work_dir / "gemini_couts.json", {})  # analystes passés par Gemini (quota de recherches à part)
     out: dict[str, dict[str, str]] = {}
     for agent in ("bull-analyst", "bear-analyst", "arbitre"):
         row = {}
         if agent != "arbitre":
-            row["recherches"] = f"{counters.get(f'{agent}:WebSearch', 0)}/{budget.get('recherches_par_analyste', 0)}"
+            quota = budget.get("recherches_gemini" if agent in gem else "recherches_par_analyste", 0)
+            row["recherches"] = f"{counters.get(f'{agent}:WebSearch', 0)}/{quota}"
             row["pages lues"] = f"{counters.get(f'{agent}:WebFetch', 0)}/{budget.get('lectures_par_analyste', 0)}"
         row["crédits"] = f"{counters.get(f'{agent}:credits', 0)}/{(budget.get('credits') or {}).get(agent, 0)}"
         for kind in ("fiche", "screener", "news", "ambiance"):

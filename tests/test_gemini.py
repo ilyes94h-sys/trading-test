@@ -175,6 +175,20 @@ class TestGemini(unittest.TestCase):
                              "https://www.reuters.com/a")
         self.assertEqual(ga._real_url("https://site/x"), "https://site/x")
 
+    def test_hard_limit(self):
+        ga._HARD_END[0] = ga.time.monotonic() + 10  # moins de 20 s restantes : aucun appel réseau
+        try:
+            with mock.patch.object(ga.urllib.request, "urlopen", side_effect=AssertionError("appel interdit")), \
+                    mock.patch.dict(os.environ, {"GEMINI_API_KEY": "k"}):
+                with self.assertRaises(RuntimeError) as cm:
+                    ga._call("gemini-4-neon", {}, ga.Meter("gemini-4-neon"))
+            self.assertIn("délai total", str(cm.exception))
+            with mock.patch.object(ga.subprocess, "run") as run:
+                ga._cli(["news"])
+                self.assertEqual(run.call_args.kwargs["timeout"], 5)
+        finally:
+            ga._HARD_END[0] = float("inf")
+
     def test_page_text(self):
         class Resp:
             headers = mock.Mock(get_content_charset=lambda: "utf-8")
