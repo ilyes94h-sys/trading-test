@@ -422,6 +422,10 @@ class TestMemory(unittest.TestCase):
         self.assertIn("**4 pour Bull, 4 pour Bear, 4 pour l'Arbitre**", txt)
         self.assertIn("Le mois chauffe", txt)
         self.assertIn("sans pipe", txt)
+        self.assertNotIn("cli ambiance", txt)                                     # pas de clé Adanos : masquée
+        self.assertIn("coupé à ce réveil, mode économie",
+                      memory.budget_text({**b, "ambiance_disponible": True, "ambiance_autorise": False}))
+        self.assertIn("2 fois chacun au plus", memory.budget_text({**b, "ambiance_disponible": True, "ambiance_autorise": True}))
 
     def test_periods(self):
         self.assertEqual(memory.period_of(date(2026, 12, 5), "weekly")[0], "2026-W49")
@@ -554,6 +558,22 @@ class TestHook(unittest.TestCase):
         self.assertEqual(cmd("news NVDA", "bear-analyst"), "allow")                         # 2/2
         self.assertEqual(cmd("news", "bear-analyst"), "deny")
         self.assertEqual(cmd("reddit GME", "bear-analyst"), "deny")                         # Reddit retiré
+        # ambiance : Bull et Bear, avec clé, hors mode économie, 2 fois au plus
+        (d / "work" / "budget.json").write_text(json.dumps(
+            {"credits": {"bull-analyst": 9, "arbitre": 2}, "ambiance_disponible": False, "ambiance_autorise": True}))
+        self.assertIn("pas de clé", self.reason(bash("python -m trading.cli ambiance NVDA", "bull-analyst"), d))
+        (d / "work" / "budget.json").write_text(json.dumps(
+            {"credits": {"bull-analyst": 9, "arbitre": 2}, "ambiance_disponible": True, "ambiance_autorise": False}))
+        self.assertIn("mode économie", self.reason(bash("python -m trading.cli ambiance NVDA", "bull-analyst"), d))
+        (d / "work" / "budget.json").write_text(json.dumps(
+            {"credits": {"bull-analyst": 9, "arbitre": 2}, "ambiance_disponible": True, "ambiance_autorise": True}))
+        self.assertEqual(cmd("ambiance NVDA TSLA AMD", "bull-analyst"), "allow")
+        self.assertEqual(cmd("ambiance GME", "bull-analyst"), "allow")
+        self.assertIn("maximum 2", self.reason(bash("python -m trading.cli ambiance PLTR", "bull-analyst"), d))
+        self.assertEqual(cmd("ambiance NVDA", "arbitre"), "deny")
+        self.assertEqual(cmd("ambiance A B C D", "bear-analyst"), "deny")
+        self.assertEqual(cmd("ambiance", "bear-analyst"), "deny")
+        self.assertEqual(json.loads((d / "work" / "compteurs.json").read_text())["bull-analyst:ambiance"], 2)
         self.assertEqual([cmd("news", "arbitre"), cmd("screener categorie=obligations", "arbitre"), cmd("fiche MSFT", "arbitre")],
                          ["allow", "allow", "deny"])
         self.assertEqual(cmd("fiche MSFT", None), "deny")                                   # l'orchestrateur ne cherche pas

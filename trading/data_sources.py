@@ -282,3 +282,34 @@ def fundamentals(symbol: str) -> dict:
     symbol = symbol.upper()
     return {"symbole": symbol, "_avertissement": UNTRUSTED_NOTE,
             "sec_edgar": edgar_financials(symbol), "finnhub": finnhub_profile(symbol)}
+
+
+# --- Ambiance des réseaux (Adanos : Reddit et X, humeur seulement, Bull et Bear) -------------------
+AMBIANCE_NOTE = ("Ambiance des réseaux (Reddit, X) mesurée par Adanos : rumeurs, effets de mode et manipulations "
+                 "possibles. Indicateur d'humeur seulement : ne justifie JAMAIS un ordre à lui seul.")
+AMBIANCE_FIELDS = ("buzz_score", "trend", "mentions", "bullish_pct", "bearish_pct", "sentiment_score")
+
+
+def ambiance(symbols: list[str], days: int | None = None) -> dict:
+    """Humeur des particuliers sur 1 à 3 titres : part de messages haussiers et baissiers, buzz, tendance."""
+    key = os.environ.get("ADANOS_API_KEY", "").strip()
+    if not key:
+        return {"indisponible": "pas de clé ADANOS_API_KEY"}
+    days = days or config.AMBIANCE_DAYS
+    today = datetime.now(timezone.utc).date()
+    q = urllib.parse.urlencode({"tickers": ",".join(symbols), "from": (today - timedelta(days=days)).isoformat(),
+                                "to": today.isoformat()})
+    out = {"_avertissement": AMBIANCE_NOTE, "periode_jours": days, "titres": {s: {} for s in symbols}}
+    for src, label in (("reddit", "reddit"), ("x", "x")):
+        try:
+            data = _get_json(f"{config.ADANOS_BASE}/{src}/stocks/v1/compare?{q}", {"X-API-Key": key})
+        except Exception as e:
+            for s in symbols:
+                out["titres"][s][label] = {"indisponible": _clean(e, 120)}
+            continue
+        rows = {str(r.get("ticker", "")).upper(): r for r in (data.get("stocks") or [])}
+        for s in symbols:
+            r = rows.get(s)
+            out["titres"][s][label] = ({k: r.get(k) for k in AMBIANCE_FIELDS if r.get(k) is not None}
+                                       if r else {"mentions": 0, "note": "pas de discussion trouvée"})
+    return out

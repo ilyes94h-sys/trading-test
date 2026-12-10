@@ -3,7 +3,7 @@
 
 1. Compteurs : Bull et Bear ont un nombre de recherches et de lectures web fixé à chaque
    réveil par le budget adaptatif (work/budget.json). Au-delà, l'outil est refusé. Les commandes
-   du terminal (fiche, screener, news) puisent dans un crédit unique par agent.
+   du terminal (fiche, screener, news, ambiance) puisent dans un crédit unique par agent.
 2. Rôles : l'orchestrateur exécute les commandes, l'Arbitre décide, Bull et Bear cherchent.
    Personne ne parle directement à Alpaca ou Telegram, ni ne touche aux règles de risque,
    aux scripts, à la base ou au fichier d'accords manuels. Seuls les scripts passent des ordres.
@@ -26,10 +26,12 @@ FORBIDDEN_IN_BASH = ("alpaca.markets", "APCA", "api.telegram.org", "TELEGRAM_BOT
                      "budget.json", "compteurs.json", "session.json", "agents.json", "reserve.json", "RISK_FILES_SHA256", "export ", "env ")
 FICHE_RE = re.compile(r"^\s*python3? -m trading\.cli fiche((?: [A-Za-z.]{1,6}){1,3})\s*$")
 NEWS_RE = re.compile(r"^\s*python3? -m trading\.cli news( [A-Za-z.]{1,6}){0,3}\s*$")
+AMBIANCE_RE = re.compile(r"^\s*python3? -m trading\.cli ambiance( [A-Za-z.]{1,6}){1,3}\s*$")
 SCREENER_RE = re.compile(r"^\s*python3? -m trading\.cli screener( [a-z0-9_]{1,20}=[A-Za-z0-9_.,\-]{1,60}){0,12}\s*$")
 OLD_CMDS_RE = re.compile(r"^\s*python3? -m trading\.cli (quote|fundamentals)\b")
 RESERVE_RE = re.compile(r'^\s*python3? -m trading\.cli reserve ([1-9]) "([^"`$\\;|&<>\n]{10,200})"\s*$')
 RESERVE_PER_REQUEST = 3
+AMBIANCE_MAX = 2  # = config.AMBIANCE_MAX_PER_AGENT (quota gratuit Adanos : 250 requêtes par mois)
 # L'orchestrateur n'a droit qu'à ces commandes (liste blanche) : impossible de réécrire un fichier,
 # de lancer un script maison ou de toucher à l'environnement par le terminal.
 ORCHESTRATOR_CMDS = [re.compile(p) for p in (
@@ -231,8 +233,20 @@ def handle(event: dict):
             kind = "screener"
         elif NEWS_RE.match(cmd):
             kind = "news"
+        elif AMBIANCE_RE.match(cmd):
+            kind = "ambiance"
         if kind and agent in ANALYSTS + ("arbitre",):
             budget = _load("budget.json", {})
+            if kind == "ambiance":
+                if agent not in ANALYSTS:
+                    deny("`ambiance` est réservée à Bull et Bear, comme indicateur d'humeur.")
+                if not budget.get("ambiance_disponible", False):
+                    deny("`ambiance` est indisponible (pas de clé Adanos) : n'insiste pas.")
+                if not budget.get("ambiance_autorise", False):
+                    deny("`ambiance` est coupée à ce réveil (budget du mois en mode économie).")
+                done = _load("compteurs.json", {}).get(f"{agent}:ambiance", 0)
+                if done >= AMBIANCE_MAX:
+                    deny(f"`ambiance` déjà utilisée {done} fois à ce réveil (maximum {AMBIANCE_MAX}, quota mensuel gratuit).")
             limit = (budget.get("credits") or {}).get(agent, 0)
             counters = _load("compteurs.json", {})
             used = counters.get(f"{agent}:credits", 0)
@@ -249,7 +263,7 @@ def handle(event: dict):
             deny("`quote` et `fundamentals` n'existent plus : `python -m trading.cli fiche SYM [SYM2 SYM3]` donne tout d'un coup "
                  "(cours, courbes, ratios, comptes SEC, actualités).")
         if agent in ANALYSTS:
-            deny("Bull et Bear n'utilisent le terminal que pour `fiche`, `screener`, `news` et `reserve`, "
+            deny("Bull et Bear n'utilisent le terminal que pour `fiche`, `screener`, `news`, `ambiance` et `reserve`, "
                  "chaque commande seule et telle quelle, sans pipe ni redirection "
                  "(mode d'emploi dans work/contexte.md, rubrique « Outils et budget »).")
         if agent == "arbitre":

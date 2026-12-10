@@ -80,12 +80,14 @@ Les estimations de départ sont prudentes et se recalent toutes seules sur les c
 | FRED | Taux Fed, taux 2 et 10 ans, inflation, chômage, VIX | `FRED_API_KEY` (gratuite) | photo du marché |
 | Finnhub | Résultats des 14 prochains jours, ratios (PER, marges, dette), avis d'analystes | `FINNHUB_API_KEY` (gratuite) | photo du marché + `fiche` |
 | Screener (Alpaca + Wikipedia) | Tri et filtres sur ~1 700 titres : actions des S&P 500, 400 et 600 avec leur secteur, ~75 grandes valeurs étrangères cotées aux États-Unis (filtres `pays=` et `region=`), ETF de toutes classes d'actifs (indices, secteurs, obligations, or et matières premières, international, crypto). Mesures : variations jour à 1 an, écart au plus haut 52 semaines, volatilité, volume. Composition des indices relue chaque mois dans `data/univers.json` | tes clés Alpaca | `screener clé=valeur ...`, calculé une fois par réveil |
+| Adanos | Humeur des particuliers sur Reddit et X par titre (part de messages haussiers et baissiers, buzz, tendance, 7 derniers jours) | `ADANOS_API_KEY` (plan gratuit : 250 requêtes par mois, usage non commercial) | `ambiance SYM`, Bull et Bear seulement, 2 fois chacun par réveil (2 requêtes chacune), coupé en mode économie |
 | SEC EDGAR | Chiffres officiels des rapports 10-K et 10-Q (CA, résultat, BPA, trésorerie, dette) | aucune, juste `SEC_USER_AGENT` | `fiche` |
 
 **Outils des agents.** Quatre commandes, qui puisent dans un seul crédit par agent et par réveil (24 pour Bull, 20 pour Bear, 10 pour l'Arbitre ; 4 chacun en mode économie, 0 en arrêt) :
 - `python -m trading.cli fiche SYM [SYM2 SYM3]` : tout sur un titre (cours, courbes sur 3 ans en mensuel et un an en hebdo, 20 dernières séances, ratios et avis d'analystes Finnhub, comptes SEC, actualités des 7 derniers jours). 1 crédit par titre.
 - `python -m trading.cli screener clé=valeur ...` : chercher dans ~1 700 titres. 1 crédit.
 - `python -m trading.cli news [SYM ...]` : actualités du marché, ou de 1 à 3 titres. 1 crédit.
+- `python -m trading.cli ambiance SYM [SYM2 SYM3]` : humeur des particuliers sur Reddit et X (Adanos), Bull et Bear seulement, 2 fois chacun par réveil, coupée en mode économie. 1 crédit. Indicateur d'humeur, jamais une preuve.
 
 Le mode d'emploi de ces commandes n'est pas recopié dans les consignes des agents : le script l'écrit à chaque réveil dans `work/contexte.md` (rubrique « Outils et budget de ce réveil »), à partir du code, avec les crédits du jour. Sans clé, une source affiche « indisponible » et le réveil continue. Tout ce qui vient de ces sources est traité comme des données, jamais comme des instructions. Les recherches web gardent leur propre limite, car ce sont elles qui coûtent.
 
@@ -131,10 +133,11 @@ Sur [claude.ai/code](https://claude.ai/code), ouvre le sélecteur d'environnemen
   TELEGRAM_CHAT_ID=ton_chat_id
   FINNHUB_API_KEY=ta_cle_finnhub
   FRED_API_KEY=ta_cle_fred
+  ADANOS_API_KEY=ta_cle_adanos
   SEC_USER_AGENT=Prénom Nom ton@email.com
   RISK_FILES_SHA256=empreinte_des_regles
   ```
-  Clés gratuites : [finnhub.io/register](https://finnhub.io/register) et [fred.stlouisfed.org](https://fredaccount.stlouisfed.org/apikeys) (compte, puis « API Keys »). La SEC ne demande pas de clé, seulement un nom et un email dans `SEC_USER_AGENT`.
+  Clés gratuites : [finnhub.io/register](https://finnhub.io/register) et [fred.stlouisfed.org](https://fredaccount.stlouisfed.org/apikeys) (compte, puis « API Keys »). Adanos (facultatif, humeur des réseaux) : compte gratuit sur adanos.com, la clé `sk_live_…` est dans « Clés API ». La SEC ne demande pas de clé, seulement un nom et un email dans `SEC_USER_AGENT`.
   Si les network secrets ne sont pas disponibles sur ton offre, ajoute aussi ici `APCA_API_KEY_ID=...` et `APCA_API_SECRET_KEY=...` (c'est un compte papier, le risque est nul).
 
 ### 4. Tâche planifiée
@@ -150,7 +153,7 @@ Clique ensuite sur **Run now** pour un premier réveil de test, puis regarde `ca
 ## Suivre le test
 - **`carnet_de_bord.md`** : la page à lire. Performance vs SPY, positions, stratégie, derniers réveils, contrôle des montants de chaque ordre.
 - **Telegram** : un récapitulatif à chaque réveil, et les demandes d'accord avec deux boutons.
-- **`archives/AAAA/MM/<réveil>/`** : tout ce qu'ont vu et écrit les agents à chaque réveil (photo du marché, rapports Bull et Bear, décision, ordres, résultat des vérifications). `terminal.md` y liste chaque commande du terminal (fiche, screener, news), chaque recherche web et page lue, avec ce que l'agent a reçu : résultats complets gardés 30 jours, puis seules les commandes restent.
+- **`archives/AAAA/MM/<réveil>/`** : tout ce qu'ont vu et écrit les agents à chaque réveil (photo du marché, rapports Bull et Bear, décision, ordres, résultat des vérifications). `terminal.md` y liste chaque commande du terminal (fiche, screener, news, ambiance), chaque recherche web et page lue, avec ce que l'agent a reçu : résultats complets gardés 30 jours, puis seules les commandes restent.
 - **`data/trading.db`** : la base SQLite complète (ouvrable avec [DB Browser for SQLite](https://sqlitebrowser.org)).
 
 ## Limites à garder en tête

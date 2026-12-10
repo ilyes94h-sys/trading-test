@@ -70,5 +70,28 @@ class TestDataSources(unittest.TestCase):
         self.assertEqual(len(out["prochains_resultats"]), 1)
 
 
+    def test_ambiance(self):
+        with mock.patch.dict(os.environ, {"ADANOS_API_KEY": ""}):
+            self.assertIn("ADANOS_API_KEY", ds.ambiance(["NVDA"])["indisponible"])
+        calls = []
+
+        def fake(url, headers=None, timeout=20):
+            calls.append((url, headers))
+            if "/x/" in url:
+                raise OSError("503")
+            return {"stocks": [{"ticker": "NVDA", "buzz_score": 71.5, "trend": "rising", "mentions": 420,
+                                "bullish_pct": 62, "bearish_pct": 18, "sentiment_score": 0.31, "total_upvotes": 9}]}
+        with mock.patch.dict(os.environ, {"ADANOS_API_KEY": "sk_test"}), mock.patch.object(ds, "_get_json", fake):
+            out = ds.ambiance(["NVDA", "TGT"])
+        self.assertEqual(len(calls), 2)                                    # Reddit + X : 2 requêtes
+        self.assertIn("/reddit/stocks/v1/compare?tickers=NVDA%2CTGT", calls[0][0])
+        self.assertEqual(calls[0][1], {"X-API-Key": "sk_test"})
+        self.assertEqual(out["titres"]["NVDA"]["reddit"]["bullish_pct"], 62)
+        self.assertNotIn("total_upvotes", out["titres"]["NVDA"]["reddit"])
+        self.assertEqual(out["titres"]["TGT"]["reddit"]["mentions"], 0)
+        self.assertIn("503", out["titres"]["NVDA"]["x"]["indisponible"])
+        self.assertIn("JAMAIS un ordre", out["_avertissement"])
+
+
 if __name__ == "__main__":
     unittest.main()
