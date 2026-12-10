@@ -4,6 +4,7 @@
   fiche     tout sur 1 à 3 titres US : cours, courbes, ratios, comptes SEC, actualités (agents, crédits comptés)
   screener  trie et filtre ~1 700 actions et ETF (agents, crédits comptés)
   news      actualités des 7 derniers jours d'1 à 3 titres, ou du marché entier (agents, crédits comptés)
+  ambiance  humeur des réseaux (Reddit, X) sur 1 à 3 titres (Bull et Bear, crédits comptés)
   execute   vérifie puis exécute work/intents.json sur Alpaca papier
   finish    enregistre la décision, les résumés, archive le réveil et régénère le carnet
   releve    note les réponses Telegram (toutes les heures, par GitHub)
@@ -416,6 +417,15 @@ def cmd_news(args):
     print(json.dumps(data_sources.news_search(symbols), indent=1, ensure_ascii=False))
 
 
+def cmd_ambiance(args):
+    """Humeur des réseaux sur 1 à 3 titres (Bull et Bear seulement, comptée par le garde-fou)."""
+    _wake()
+    symbols = list(dict.fromkeys(s.upper() for s in args.symbols if SYMBOL_RE.match(s.upper())))[:3]
+    if not symbols:
+        sys.exit("Donne 1 à 3 symboles : python -m trading.cli ambiance SYM [SYM2 SYM3]")
+    print(json.dumps(data_sources.ambiance(symbols), indent=1, ensure_ascii=False))
+
+
 def cmd_screener(args):
     """Trie et filtre l'univers (S&P 500/400/600 et ETF) sur les cours. Nombre d'appels compté par le garde-fou."""
     _wake()
@@ -665,7 +675,7 @@ def _tool_usage(work_dir) -> dict[str, dict[str, str]]:
             row["recherches"] = f"{counters.get(f'{agent}:WebSearch', 0)}/{budget.get('recherches_par_analyste', 0)}"
             row["pages lues"] = f"{counters.get(f'{agent}:WebFetch', 0)}/{budget.get('lectures_par_analyste', 0)}"
         row["crédits"] = f"{counters.get(f'{agent}:credits', 0)}/{(budget.get('credits') or {}).get(agent, 0)}"
-        for kind in ("fiche", "screener", "news"):
+        for kind in ("fiche", "screener", "news", "ambiance"):
             if counters.get(f"{agent}:{kind}"):
                 row[kind] = str(counters[f"{agent}:{kind}"])
         bonus = counters.get(f"{agent}:bonus_utilise", 0)
@@ -696,6 +706,9 @@ def main(argv=None):
     nw = sub.add_parser("news")
     nw.add_argument("symbols", nargs="*")
     nw.set_defaults(func=cmd_news)
+    am = sub.add_parser("ambiance")
+    am.add_argument("symbols", nargs="+")
+    am.set_defaults(func=cmd_ambiance)
     sc = sub.add_parser("screener")
     sc.add_argument("criteres", nargs="*")
     sc.set_defaults(func=cmd_screener)

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import calendar
 import json
+import os
 from datetime import date, datetime, timedelta, timezone
 from decimal import ROUND_FLOOR, Decimal
 from pathlib import Path
@@ -215,6 +216,9 @@ def compute_budget(conn, today: date) -> dict:
         "reserve_reveil": reserve,
         "credits": {a: (0 if mode == "arrêt" else min(n, config.TERMINAL_CREDITS_ECONOMY) if mode == "économie" else n)
                     for a, n in config.TERMINAL_CREDITS.items()},
+        # Ambiance des réseaux : seulement avec une clé Adanos, et coupée quand le mois chauffe.
+        "ambiance_disponible": bool(os.environ.get("ADANOS_API_KEY", "").strip()),
+        "ambiance_autorise": mode in ("normal", "large"),
     }
 
 
