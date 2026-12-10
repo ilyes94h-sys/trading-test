@@ -84,11 +84,19 @@ class TestGemini(unittest.TestCase):
         journal = json.loads((self.tmp / "gemini_journal_bear-analyst.json").read_text())
         self.assertEqual([j["refuse"] for j in journal], [False, False, True])
 
-        # le coût entre dans le budget, sans frais de recherche Claude
+        # le coût a sa ligne à part (hors budget du mois), sans frais de recherche Claude
         (self.tmp / "compteurs.json").write_text(json.dumps({"bear-analyst:WebSearch": 1}))
         out = costs.collect_wake_costs(self.tmp)
-        self.assertEqual(out["bear-analyst"]["cost_usd"], r["cout_usd"])
-        self.assertEqual(out["bear-analyst"]["web_searches"], 1)
+        self.assertNotIn("bear-analyst", out)
+        self.assertEqual(out["bear-analyst@gemini"]["cost_usd"], r["cout_usd"])
+        self.assertEqual(out["bear-analyst@gemini"]["web_searches"], 1)
+        from trading import db
+        from datetime import date
+        conn = db.connect(":memory:")
+        costs.record(conn, "2026-12-10T20:13Z", {**out, "arbitre": {"model": "o", "cost_usd": Decimal("0.3")}})
+        self.assertEqual(costs.month_spent_usd(conn, date(2026, 12, 10)), Decimal("0.3"))
+        self.assertEqual(costs.month_spent_usd(conn, date(2026, 12, 10), gemini=True), r["cout_usd"].quantize(Decimal("0.0001")))
+        self.assertEqual(costs.projection_eur(conn, date(2026, 12, 10))["gemini_mois"], costs.eur(r["cout_usd"]))
         # et ses outils dans terminal.md
         txt = terminal_log.build(self.tmp, "W")
         self.assertIn("## Bear (Gemini)", txt)

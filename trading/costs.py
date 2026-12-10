@@ -18,6 +18,8 @@ from . import config
 M = Decimal(1_000_000)
 
 
+GEMINI_SUFFIX = "@gemini"  # agent de la ligne de coût Gemini dans api_costs (hors budget du mois)
+
 def _price(model: str):
     model = model or ""
     for key, p in config.PRICES_USD_PER_MTOK.items():
@@ -117,25 +119,24 @@ def collect_wake_costs(work_dir: Path) -> dict[str, dict]:
         gem = json.loads(gem_path.read_text()) if gem_path.exists() else {}
     except ValueError:
         gem = {}
+    # Ligne à part « bull-analyst@gemini » : facture Google réelle, hors budget IA du mois (choix d'Ilyes du
+    # 10/12/2026), plafonnée par le solde prépayé. Si Claude a pris le relais, sa ligne reste à son nom.
     for agent, g in gem.items():
-        row = {"model": g.get("model"), "input": int(g.get("input", 0)), "cache_write": 0,
-               "cache_read": int(g.get("cache_read", 0)), "output": int(g.get("output", 0)),
-               "cost_usd": Decimal(str(g.get("cost_usd", "0")))}
-        prev = out.get(agent)
-        if prev:  # Gemini a échoué puis le sous-agent Claude a pris le relais : on additionne
-            for k in ("input", "cache_write", "cache_read", "output", "cost_usd"):
-                prev[k] += row[k]
-            prev["model"] = f"{prev['model']}+{row['model']}"
-        else:
-            out[agent] = row
+        out[agent + GEMINI_SUFFIX] = {
+            "model": g.get("model"), "input": int(g.get("input", 0)), "cache_write": 0,
+            "cache_read": int(g.get("cache_read", 0)), "output": int(g.get("output", 0)),
+            "cost_usd": Decimal(str(g.get("cost_usd", "0")))}
     for agent in ("bull-analyst", "bear-analyst"):
         n = counters.get(f"{agent}:WebSearch", 0)
-        if n:
-            row = out.setdefault(agent, {"model": config.MODELS[agent], "input": 0, "cache_write": 0,
-                                         "cache_read": 0, "output": 0, "cost_usd": Decimal(0)})
-            row["web_searches"] = n
-            if agent not in gem:  # frais de recherche Claude ; Google Search est gratuit (5 000 par mois)
-                row["cost_usd"] += config.WEB_SEARCH_USD * n
+        if not n:
+            continue
+        if agent in gem and agent not in out:  # Gemini a rendu le rapport : ses recherches Google sont gratuites
+            out[agent + GEMINI_SUFFIX]["web_searches"] = n
+            continue
+        row = out.setdefault(agent, {"model": config.MODELS[agent], "input": 0, "cache_write": 0,
+                                     "cache_read": 0, "output": 0, "cost_usd": Decimal(0)})
+        row["web_searches"] = n
+        row["cost_usd"] += config.WEB_SEARCH_USD * n  # frais de recherche Claude
     return out
 
 
@@ -164,9 +165,11 @@ def month_bounds(d: date) -> tuple[str, str]:
     return start.strftime("%Y-%m-%dT00:00Z"), end.strftime("%Y-%m-%dT00:00Z")
 
 
-def month_spent_usd(conn, d: date) -> Decimal:
+def month_spent_usd(conn, d: date, gemini: bool = False) -> Decimal:
+    """Dépense du mois comptée dans le budget (Claude). gemini=True : la facture Gemini, hors budget."""
     lo, hi = month_bounds(d)
-    rows = conn.execute("SELECT cost_usd FROM api_costs WHERE wake_id >= ? AND wake_id < ?", (lo, hi)).fetchall()
+    rows = conn.execute("SELECT cost_usd FROM api_costs WHERE wake_id >= ? AND wake_id < ? AND agent "
+                        + ("LIKE" if gemini else "NOT LIKE") + " ?", (lo, hi, "%" + GEMINI_SUFFIX)).fetchall()
     return sum((Decimal(r["cost_usd"]) for r in rows), Decimal(0))
 
 
@@ -194,7 +197,7 @@ def compute_budget(conn, today: date) -> dict:
     allowance = (target - spent) / n
 
     fixed = _recent(conn, "SELECT SUM(CAST(cost_usd AS REAL)) FROM api_costs WHERE agent NOT IN "
-                          "('bull-analyst','bear-analyst') GROUP BY wake_id ORDER BY wake_id DESC LIMIT 10")
+                          "('bull-analyst','bear-analyst') AND agent NOT LIKE '%" + GEMINI_SUFFIX + "' GROUP BY wake_id ORDER BY wake_id DESC LIMIT 10")
     base = config.ANALYST_BASE_COST_USD
     fixed_est = (Decimal(str(sorted(fixed)[len(fixed) // 2])) if len(fixed) >= 3 else config.DEFAULT_FIXED_COST_USD) \
         + 2 * base
@@ -262,10 +265,11 @@ def projection_eur(conn, today: date) -> dict:
     spent = month_spent_usd(conn, today)
     lo, hi = month_bounds(today)
     per_wake = _recent(conn, "SELECT SUM(CAST(cost_usd AS REAL)) FROM api_costs WHERE wake_id >= '%s' AND wake_id < '%s' "
-                             "GROUP BY wake_id" % (lo, hi))
+                             "AND agent NOT LIKE '%%%s' GROUP BY wake_id" % (lo, hi, GEMINI_SUFFIX))
     avg = Decimal(str(sum(per_wake) / len(per_wake))) if per_wake else config.DEFAULT_FIXED_COST_USD
     proj = spent + avg * remaining_wakes(conn, today, include_current=False)
     return {"depense": eur(spent), "moyenne_reveil": eur(avg), "projection": eur(proj),
+            "gemini_mois": eur(month_spent_usd(conn, today, gemini=True)),
             "reveils": len(per_wake), "budget": config.MONTHLY_AI_BUDGET_EUR,
             "objectif": config.MONTHLY_AI_TARGET_EUR}
 
