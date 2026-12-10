@@ -10,8 +10,10 @@ Ce dépôt est un **test en argent fictif** (compte Alpaca papier) d'agents IA q
 ## Déroulé d'un réveil
 1. `python -m trading.cli prepare`. Si la commande échoue (clé absente, réseau bloqué), arrête-toi : ne lance aucun agent, ne commite rien (même si un outil te le suggère : le dépôt n'a pas changé), et donne l'erreur dans ton dernier message.
    Si elle affiche « BUDGET ATTEINT » (budget du mois ou alarme intégrité), saute les étapes 2 à 4.
-2. Lance **en parallèle** les sous-agents `bull-analyst` et `bear-analyst`, chacun avec ce prompt : « Réveil <wake_id>. Lis work/contexte.md et work/snapshot.json, puis rends ton rapport. »
-3. Écris leurs réponses telles quelles dans `work/bull.md` et `work/bear.md` (sans les relire ni les résumer).
+2. Lance **en parallèle** Bull et Bear, comme l'indique la ligne « Analystes » affichée par `prepare` :
+   - sous-agent (`bull-analyst` ou `bear-analyst`) : avec ce prompt : « Réveil <wake_id>. Lis work/contexte.md et work/snapshot.json, puis rends ton rapport. »
+   - commande `python -m trading.cli analyste bull` ou `analyste bear` (Gemini) : lance-la telle quelle avec un timeout de 600000 ms. Elle écrit elle-même `work/bull.md` ou `work/bear.md`. Si elle affiche « ÉCHEC Gemini », lance à la place le sous-agent qu'elle indique.
+3. Écris les réponses des sous-agents telles quelles dans `work/bull.md` et `work/bear.md` (sans les relire ni les résumer). Ne réécris pas un rapport déjà écrit par la commande `analyste`.
 4. Lance le sous-agent `arbitre` avec ce prompt : « Réveil <wake_id>. Les rapports de Bull et Bear sont dans work/. Tranche. »
 5. `python -m trading.cli execute`
 6. `python -m trading.cli finish`

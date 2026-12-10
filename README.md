@@ -62,6 +62,9 @@ En plus, une vérification GitHub (`.github/workflows/alarme-regles.yml`) tourne
 | Orchestrateur | Haiku 5.5 | 0,10 / 0,50 | ~0,02 € |
 | Bull, Bear | Sonnet 5.5 | 2 / 10 + 0,01 $ par recherche | ~0,05 € + ~0,02 € par recherche |
 | Arbitre | Opus 5.5 | 4 / 20 | ~0,18 € |
+| Bull ou Bear sur Gemini (option) | Gemini 4 Neon | 3 / 15, recherches Google gratuites (5 000 par mois) | ~0,45 à 0,55 € |
+
+**Bull ou Bear sur Gemini** (facture Google réelle, pas simulée) : dans `trading/config.py`, `ANALYST_ENGINES = {"bear-analyst": "gemini", ...}`, et `GEMINI_API_KEY` dans l'environnement « trading » (clé Google AI Studio d'un projet avec facturation ; l'abonnement Google AI Pro donne 10 $ de crédit API par mois). La commande `python -m trading.cli analyste bear` fait alors tourner Bear sur Gemini 4 Neon avec le même prompt, les mêmes outils et les mêmes quotas (chaque appel passe par le garde-fou), écrit `work/bear.md`, son coût dans `work/gemini_couts.json` (compté dans le budget du mois) et ses outils dans `terminal.md`. Sans clé, ou si Gemini échoue, le réveil retombe sur le sous-agent Claude.
 
 Sur un mois complet (environ 22 réveils), l'objectif de 15 € laisse environ 8 recherches et 4 lectures de page par analyste et par réveil, soit environ 0,65 € par réveil. Avec 4 recherches chacun, le mois coûte plutôt 10 €.
 
