@@ -15,7 +15,7 @@ from pathlib import Path
 from . import config, costs
 
 NAMES = {"bull-analyst": "Bull", "bear-analyst": "Bear", "arbitre": "Arbitre"}
-CLI_RE = re.compile(r"python3? -m trading\.cli (fiche|screener|news|reddit|reserve)\b(.*)", re.S)
+CLI_RE = re.compile(r"python3? -m trading\.cli (fiche|screener|news|reserve)\b(.*)", re.S)
 PURGED_MARK = "_Résultats effacés après"
 _BLOCK_RE = re.compile(r"\n~~~~text\n.*?\n~~~~\n", re.S)
 _DIR_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})T")

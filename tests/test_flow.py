@@ -390,7 +390,7 @@ class TestFlow(unittest.TestCase):
         self.assertIn("**24 pour Bull, 20 pour Bear, 10 pour l'Arbitre**", ctx)
         self.assertIn("`haut52` écart au plus haut 52 semaines", ctx)           # mode d'emploi tiré du code du screener
         self.assertIn("`categorie=indices,facteurs,secteurs", ctx)
-        self.assertNotIn("cli reddit", ctx)                                     # pas d'application Reddit : masqué
+        self.assertNotIn("reddit", ctx.lower())
         self.assertNotIn("quote", ctx)
         self.assertNotIn("fundamentals", ctx)
         self.assertIn("Tableau de bord du marché", ctx)
@@ -401,7 +401,6 @@ class TestFlow(unittest.TestCase):
         self.assertNotIn("PENNY", ctx)              # titre à moins de 5 $ : écarté
         budget = json.loads((self.tmp / "work" / "budget.json").read_text())
         self.assertEqual(budget["credits"], {"bull-analyst": 24, "bear-analyst": 20, "arbitre": 10})
-        self.assertTrue(budget["reddit_autorise"])
         with mock.patch.object(alpaca, "data", news):
             out = self.run_cli("news", "tsla")
             self.assertIn("Tesla news", out)
@@ -418,15 +417,11 @@ class TestMemory(unittest.TestCase):
         self.assertEqual(memory.curves_text({}), "Aucune position.")
         b = {"mode": "économie", "enveloppe_reveil_eur": 0.2, "depense_mois_eur": 14.6, "objectif_mois_eur": 15,
              "budget_mois_eur": 20, "reveils_restants": 5, "recherches_par_analyste": 2, "lectures_par_analyste": 0,
-             "reserve_reveil": 0, "credits": {"bull-analyst": 4, "bear-analyst": 4, "arbitre": 4}, "reddit_autorise": False}
+             "reserve_reveil": 0, "credits": {"bull-analyst": 4, "bear-analyst": 4, "arbitre": 4}}
         txt = memory.budget_text(b)
         self.assertIn("**4 pour Bull, 4 pour Bear, 4 pour l'Arbitre**", txt)
-        self.assertIn("coupé à ce réveil (mode économie)", txt)
         self.assertIn("Le mois chauffe", txt)
         self.assertIn("sans pipe", txt)
-        self.assertNotIn("cli reddit", memory.budget_text({**b, "reddit_disponible": False}))  # pas de clés : masqué
-        self.assertIn("reddit SYM` (1 crédit, Bull et Bear seulement)",
-                      memory.budget_text({**b, "reddit_autorise": True, "reddit_disponible": True}))
 
     def test_periods(self):
         self.assertEqual(memory.period_of(date(2026, 12, 5), "weekly")[0], "2026-W49")
@@ -545,7 +540,7 @@ class TestHook(unittest.TestCase):
         self.assertEqual(self.call(r(str(d), None, "Glob", "path"), d), "allow")
         # Terminal : un crédit unique par agent ; fiche = 1 crédit par titre
         (d / "work" / "budget.json").write_text(json.dumps(
-            {"credits": {"bull-analyst": 5, "bear-analyst": 2, "arbitre": 2}, "reddit_autorise": True}))
+            {"credits": {"bull-analyst": 5, "bear-analyst": 2, "arbitre": 2}}))
         cmd = lambda c, a: self.call(bash("python -m trading.cli " + c, a), d)
         self.assertEqual(cmd("fiche NVDA AMD BRK.B", "bull-analyst"), "allow")              # 3 crédits
         self.assertEqual(cmd("screener type=actions secteur=sante tri=haut52 sens=bas 20j_max=-5.5 n=20", "bull-analyst"), "allow")
@@ -556,24 +551,18 @@ class TestHook(unittest.TestCase):
         self.assertEqual({k: v for k, v in counters.items() if k.startswith("bull") and "Web" not in k},
                          {"bull-analyst:credits": 5, "bull-analyst:fiche": 4, "bull-analyst:screener": 1})
         self.assertEqual(cmd("fiche TGT TGT", "bear-analyst"), "allow")                     # doublon : 1 crédit
-        self.assertEqual(cmd("reddit GME", "bear-analyst"), "allow")
-        self.assertEqual(cmd("news NVDA", "bear-analyst"), "deny")                          # 2/2
-        self.assertEqual(cmd("reddit GME", "arbitre"), "deny")                              # Reddit : Bull et Bear seulement
+        self.assertEqual(cmd("news NVDA", "bear-analyst"), "allow")                         # 2/2
+        self.assertEqual(cmd("news", "bear-analyst"), "deny")
+        self.assertEqual(cmd("reddit GME", "bear-analyst"), "deny")                         # Reddit retiré
         self.assertEqual([cmd("news", "arbitre"), cmd("screener categorie=obligations", "arbitre"), cmd("fiche MSFT", "arbitre")],
                          ["allow", "allow", "deny"])
         self.assertEqual(cmd("fiche MSFT", None), "deny")                                   # l'orchestrateur ne cherche pas
         for sneaky in ("screener type=etf; rm -rf .", "screener type=etf && cat .env", "screener tri=$(whoami)",
                        "screener type=etf | tee x", "fiche $(cat x)", "fiche A B C D", "fiche NVDA; ls", "news A B C D",
-                       "reddit GME --x"):
+                       "news GME --x"):
             self.assertEqual(cmd(sneaky, "bear-analyst"), "deny", sneaky)
-        (d / "work" / "budget.json").write_text(json.dumps({"credits": {"bull-analyst": 4}, "reddit_autorise": False}))
+        (d / "work" / "budget.json").write_text(json.dumps({"credits": {"bull-analyst": 4}}))
         (d / "work" / "compteurs.json").write_text("{}")
-        self.assertIn("mode économie", self.reason(bash("python -m trading.cli reddit GME", "bull-analyst"), d))
-        (d / "work" / "budget.json").write_text(json.dumps(
-            {"credits": {"bull-analyst": 4}, "reddit_autorise": True, "reddit_disponible": False}))
-        self.assertIn("indisponible", self.reason(bash("python -m trading.cli reddit GME", "bull-analyst"), d))
-        self.assertEqual(json.loads((d / "work" / "compteurs.json").read_text()), {})           # aucun crédit perdu
-        (d / "work" / "budget.json").write_text(json.dumps({"credits": {"bull-analyst": 4}, "reddit_autorise": False}))
         self.assertEqual(cmd("fiche NVDA", "bear-analyst"), "deny")                         # pas de crédit prévu : 0
         nw = lambda a, args="": bash("python -m trading.cli news" + args, a)
         self.assertEqual(self.call(nw("bear-analyst", " A B C D"), d), "deny")       # 3 titres au plus

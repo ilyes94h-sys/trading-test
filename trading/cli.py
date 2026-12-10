@@ -4,7 +4,6 @@
   fiche     tout sur 1 à 3 titres US : cours, courbes, ratios, comptes SEC, actualités (agents, crédits comptés)
   screener  trie et filtre ~1 700 actions et ETF (agents, crédits comptés)
   news      actualités des 7 derniers jours d'1 à 3 titres, ou du marché entier (agents, crédits comptés)
-  reddit    ambiance Reddit sur un titre (Bull et Bear, crédits comptés)
   execute   vérifie puis exécute work/intents.json sur Alpaca papier
   finish    enregistre la décision, les résumés, archive le réveil et régénère le carnet
   releve    note les réponses Telegram (toutes les heures, par GitHub)
@@ -430,12 +429,6 @@ def cmd_screener(args):
     print(screener.run(cache, args.criteres))
 
 
-def cmd_reddit(args):
-    """Ambiance Reddit sur un titre (Bull et Bear seulement, budget compté par le garde-fou)."""
-    _wake()
-    print(json.dumps(data_sources.reddit(args.symbol), indent=1, ensure_ascii=False))
-
-
 def cmd_fiche(args):
     """Tout sur 1 à 3 titres : cours, courbes, ratios, comptes SEC, actualités. Crédits comptés par le garde-fou."""
     _wake()
@@ -672,7 +665,7 @@ def _tool_usage(work_dir) -> dict[str, dict[str, str]]:
             row["recherches"] = f"{counters.get(f'{agent}:WebSearch', 0)}/{budget.get('recherches_par_analyste', 0)}"
             row["pages lues"] = f"{counters.get(f'{agent}:WebFetch', 0)}/{budget.get('lectures_par_analyste', 0)}"
         row["crédits"] = f"{counters.get(f'{agent}:credits', 0)}/{(budget.get('credits') or {}).get(agent, 0)}"
-        for kind in ("fiche", "screener", "news", "reddit"):
+        for kind in ("fiche", "screener", "news"):
             if counters.get(f"{agent}:{kind}"):
                 row[kind] = str(counters[f"{agent}:{kind}"])
         bonus = counters.get(f"{agent}:bonus_utilise", 0)
@@ -706,9 +699,6 @@ def main(argv=None):
     sc = sub.add_parser("screener")
     sc.add_argument("criteres", nargs="*")
     sc.set_defaults(func=cmd_screener)
-    r = sub.add_parser("reddit")
-    r.add_argument("symbol")
-    r.set_defaults(func=cmd_reddit)
     sub.add_parser("empreinte").set_defaults(func=cmd_empreinte)
     rs = sub.add_parser("reserve")
     rs.add_argument("n", type=int)
