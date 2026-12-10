@@ -231,6 +231,8 @@ def compute_budget(conn, today: date) -> dict:
         "cout_par_recherche_estime_eur": float(eur(per_search_est)),
         "recherches_par_analyste": searches,
         "lectures_par_analyste": fetches,
+        # Sur Gemini, la recherche Google ne coûte que ses tokens : quota plus large, sauf quand le mois chauffe.
+        "recherches_gemini": max(config.GEMINI_SEARCHES, searches) if mode in ("normal", "large") else searches,
         "reserve_reveil": reserve,
         "credits": {a: (0 if mode == "arrêt" else min(n, config.TERMINAL_CREDITS_ECONOMY) if mode == "économie" else n)
                     for a, n in config.TERMINAL_CREDITS.items()},

@@ -161,6 +161,8 @@ def handle(event: dict):
             deny("Seuls Bull et Bear font des recherches web.")
         budget = _load("budget.json", {})
         limit = budget.get("recherches_par_analyste" if tool == "WebSearch" else "lectures_par_analyste", 3)
+        if tool == "WebSearch" and event.get("moteur") == "gemini":  # posé par trading/gemini_agent.py seulement
+            limit = budget.get("recherches_gemini", limit)
         counters = _load("compteurs.json", {})
         key = f"{agent}:{tool}"
         if counters.get(key, 0) >= limit:
@@ -210,7 +212,10 @@ def handle(event: dict):
                 deny("La réserve de recherches est réservée à Bull et Bear.")
             budget = _load("budget.json", {})
             counters = _load("compteurs.json", {})
-            quota_used = (counters.get(f"{agent}:WebSearch", 0) >= budget.get("recherches_par_analyste", 3)
+            searches = budget.get("recherches_par_analyste", 3)
+            if event.get("moteur") == "gemini":
+                searches = budget.get("recherches_gemini", searches)
+            quota_used = (counters.get(f"{agent}:WebSearch", 0) >= searches
                           or counters.get(f"{agent}:WebFetch", 0) >= budget.get("lectures_par_analyste", 3))
             if not quota_used:
                 deny("Réserve refusée : utilise d'abord tes recherches ou tes lectures de ce réveil.")
