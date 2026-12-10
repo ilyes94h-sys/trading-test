@@ -3,7 +3,7 @@
 
 1. Compteurs : Bull et Bear ont un nombre de recherches et de lectures web fixé à chaque
    réveil par le budget adaptatif (work/budget.json). Au-delà, l'outil est refusé. Les commandes
-   du terminal (fiche, screener, news, reddit) puisent dans un crédit unique par agent.
+   du terminal (fiche, screener, news) puisent dans un crédit unique par agent.
 2. Rôles : l'orchestrateur exécute les commandes, l'Arbitre décide, Bull et Bear cherchent.
    Personne ne parle directement à Alpaca ou Telegram, ni ne touche aux règles de risque,
    aux scripts, à la base ou au fichier d'accords manuels. Seuls les scripts passent des ordres.
@@ -27,7 +27,6 @@ FORBIDDEN_IN_BASH = ("alpaca.markets", "APCA", "api.telegram.org", "TELEGRAM_BOT
 FICHE_RE = re.compile(r"^\s*python3? -m trading\.cli fiche((?: [A-Za-z.]{1,6}){1,3})\s*$")
 NEWS_RE = re.compile(r"^\s*python3? -m trading\.cli news( [A-Za-z.]{1,6}){0,3}\s*$")
 SCREENER_RE = re.compile(r"^\s*python3? -m trading\.cli screener( [a-z0-9_]{1,20}=[A-Za-z0-9_.,\-]{1,60}){0,12}\s*$")
-REDDIT_RE = re.compile(r"^\s*python3? -m trading\.cli reddit [A-Za-z.]{1,6}\s*$")
 OLD_CMDS_RE = re.compile(r"^\s*python3? -m trading\.cli (quote|fundamentals)\b")
 RESERVE_RE = re.compile(r'^\s*python3? -m trading\.cli reserve ([1-9]) "([^"`$\\;|&<>\n]{10,200})"\s*$')
 RESERVE_PER_REQUEST = 3
@@ -232,17 +231,8 @@ def handle(event: dict):
             kind = "screener"
         elif NEWS_RE.match(cmd):
             kind = "news"
-        elif REDDIT_RE.match(cmd):
-            kind = "reddit"
         if kind and agent in ANALYSTS + ("arbitre",):
             budget = _load("budget.json", {})
-            if kind == "reddit":
-                if agent not in ANALYSTS:
-                    deny("Reddit est réservé à Bull et Bear, comme indicateur d'ambiance.")
-                if not budget.get("reddit_disponible", True):
-                    deny("Reddit est indisponible (pas d'application Reddit configurée) : la commande ne marche pas, n'insiste pas.")
-                if not budget.get("reddit_autorise", False):
-                    deny("Reddit est coupé à ce réveil (budget du mois en mode économie).")
             limit = (budget.get("credits") or {}).get(agent, 0)
             counters = _load("compteurs.json", {})
             used = counters.get(f"{agent}:credits", 0)
@@ -259,7 +249,7 @@ def handle(event: dict):
             deny("`quote` et `fundamentals` n'existent plus : `python -m trading.cli fiche SYM [SYM2 SYM3]` donne tout d'un coup "
                  "(cours, courbes, ratios, comptes SEC, actualités).")
         if agent in ANALYSTS:
-            deny("Bull et Bear n'utilisent le terminal que pour `fiche`, `screener`, `news`, `reddit` et `reserve`, "
+            deny("Bull et Bear n'utilisent le terminal que pour `fiche`, `screener`, `news` et `reserve`, "
                  "chaque commande seule et telle quelle, sans pipe ni redirection "
                  "(mode d'emploi dans work/contexte.md, rubrique « Outils et budget »).")
         if agent == "arbitre":

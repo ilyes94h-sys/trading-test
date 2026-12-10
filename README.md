@@ -81,13 +81,11 @@ Les estimations de départ sont prudentes et se recalent toutes seules sur les c
 | Finnhub | Résultats des 14 prochains jours, ratios (PER, marges, dette), avis d'analystes | `FINNHUB_API_KEY` (gratuite) | photo du marché + `fiche` |
 | Screener (Alpaca + Wikipedia) | Tri et filtres sur ~1 700 titres : actions des S&P 500, 400 et 600 avec leur secteur, ~75 grandes valeurs étrangères cotées aux États-Unis (filtres `pays=` et `region=`), ETF de toutes classes d'actifs (indices, secteurs, obligations, or et matières premières, international, crypto). Mesures : variations jour à 1 an, écart au plus haut 52 semaines, volatilité, volume. Composition des indices relue chaque mois dans `data/univers.json` | tes clés Alpaca | `screener clé=valeur ...`, calculé une fois par réveil |
 | SEC EDGAR | Chiffres officiels des rapports 10-K et 10-Q (CA, résultat, BPA, trésorerie, dette) | aucune, juste `SEC_USER_AGENT` | `fiche` |
-| Reddit | Ambiance des forums boursiers sur un titre (7 derniers jours) | `REDDIT_CLIENT_ID` + `REDDIT_CLIENT_SECRET` (application gratuite) | `reddit`, Bull et Bear seulement |
 
 **Outils des agents.** Quatre commandes, qui puisent dans un seul crédit par agent et par réveil (24 pour Bull, 20 pour Bear, 10 pour l'Arbitre ; 4 chacun en mode économie, 0 en arrêt) :
 - `python -m trading.cli fiche SYM [SYM2 SYM3]` : tout sur un titre (cours, courbes sur 3 ans en mensuel et un an en hebdo, 20 dernières séances, ratios et avis d'analystes Finnhub, comptes SEC, actualités des 7 derniers jours). 1 crédit par titre.
 - `python -m trading.cli screener clé=valeur ...` : chercher dans ~1 700 titres. 1 crédit.
 - `python -m trading.cli news [SYM ...]` : actualités du marché, ou de 1 à 3 titres. 1 crédit.
-- `python -m trading.cli reddit SYM` : ambiance des forums, Bull et Bear seulement, coupé en mode économie et masqué sans application Reddit. 1 crédit. C'est un indicateur d'humeur, pas une preuve : rumeurs et manipulations y sont fréquentes, donc Reddit ne justifie jamais un ordre à lui seul.
 
 Le mode d'emploi de ces commandes n'est pas recopié dans les consignes des agents : le script l'écrit à chaque réveil dans `work/contexte.md` (rubrique « Outils et budget de ce réveil »), à partir du code, avec les crédits du jour. Sans clé, une source affiche « indisponible » et le réveil continue. Tout ce qui vient de ces sources est traité comme des données, jamais comme des instructions. Les recherches web gardent leur propre limite, car ce sont elles qui coûtent.
 
@@ -123,7 +121,7 @@ Sans Telegram, les gros achats restent en attente puis expirent. Tu peux quand m
 
 ### 3. Environnement cloud Claude
 Sur [claude.ai/code](https://claude.ai/code), ouvre le sélecteur d'environnement, puis crée un environnement (par exemple « trading ») ou modifie le tien :
-- **Network access** : choisis **Full** (le plus simple). Ou bien **Limited** avec « Allow package managers » coché, et ces domaines autorisés : `paper-api.alpaca.markets`, `data.alpaca.markets`, `api.telegram.org`, `finnhub.io`, `api.stlouisfed.org`, `www.sec.gov`, `data.sec.gov`, `en.wikipedia.org` (composition des indices pour le screener), `www.reddit.com`, `oauth.reddit.com`.
+- **Network access** : choisis **Full** (le plus simple). Ou bien **Limited** avec « Allow package managers » coché, et ces domaines autorisés : `paper-api.alpaca.markets`, `data.alpaca.markets`, `api.telegram.org`, `finnhub.io`, `api.stlouisfed.org`, `www.sec.gov`, `data.sec.gov`, `en.wikipedia.org` (composition des indices pour le screener).
 - **Network secrets** (recommandé, les clés ne sont alors jamais visibles par l'IA) : **Add secret**, site autorisé `*.alpaca.markets`, puis deux en-têtes personnalisés **sans préfixe** :
   - `APCA-API-KEY-ID` = ta Key ID
   - `APCA-API-SECRET-KEY` = ta Secret Key
@@ -134,12 +132,9 @@ Sur [claude.ai/code](https://claude.ai/code), ouvre le sélecteur d'environnemen
   FINNHUB_API_KEY=ta_cle_finnhub
   FRED_API_KEY=ta_cle_fred
   SEC_USER_AGENT=Prénom Nom ton@email.com
-  REDDIT_CLIENT_ID=ton_client_id
-  REDDIT_CLIENT_SECRET=ton_secret
   RISK_FILES_SHA256=empreinte_des_regles
   ```
   Clés gratuites : [finnhub.io/register](https://finnhub.io/register) et [fred.stlouisfed.org](https://fredaccount.stlouisfed.org/apikeys) (compte, puis « API Keys »). La SEC ne demande pas de clé, seulement un nom et un email dans `SEC_USER_AGENT`.
-  Reddit (facultatif) : connecté à ton compte Reddit, va sur [reddit.com/prefs/apps](https://www.reddit.com/prefs/apps), clique « create another app », choisis le type **script**, mets n'importe quel nom et `http://localhost:8080` comme redirect uri. Le client id est la suite de caractères sous le nom de l'app, le secret est à côté de « secret ». Depuis fin 2025, Reddit demande de valider l'accès à son API (demande à déposer, réponse en quelques jours ou semaines). Sans les deux clés, la commande `reddit` est masquée aux agents (Reddit bloque le cloud sans application) ; elle réapparaît dès que les clés sont dans l'environnement.
   Si les network secrets ne sont pas disponibles sur ton offre, ajoute aussi ici `APCA_API_KEY_ID=...` et `APCA_API_SECRET_KEY=...` (c'est un compte papier, le risque est nul).
 
 ### 4. Tâche planifiée
@@ -155,7 +150,7 @@ Clique ensuite sur **Run now** pour un premier réveil de test, puis regarde `ca
 ## Suivre le test
 - **`carnet_de_bord.md`** : la page à lire. Performance vs SPY, positions, stratégie, derniers réveils, contrôle des montants de chaque ordre.
 - **Telegram** : un récapitulatif à chaque réveil, et les demandes d'accord avec deux boutons.
-- **`archives/AAAA/MM/<réveil>/`** : tout ce qu'ont vu et écrit les agents à chaque réveil (photo du marché, rapports Bull et Bear, décision, ordres, résultat des vérifications). `terminal.md` y liste chaque commande du terminal (fiche, screener, news, reddit), chaque recherche web et page lue, avec ce que l'agent a reçu : résultats complets gardés 30 jours, puis seules les commandes restent.
+- **`archives/AAAA/MM/<réveil>/`** : tout ce qu'ont vu et écrit les agents à chaque réveil (photo du marché, rapports Bull et Bear, décision, ordres, résultat des vérifications). `terminal.md` y liste chaque commande du terminal (fiche, screener, news), chaque recherche web et page lue, avec ce que l'agent a reçu : résultats complets gardés 30 jours, puis seules les commandes restent.
 - **`data/trading.db`** : la base SQLite complète (ouvrable avec [DB Browser for SQLite](https://sqlitebrowser.org)).
 
 ## Limites à garder en tête

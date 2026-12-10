@@ -80,10 +80,10 @@ FETCHES_MAX = 5
 RESERVE_MAX_PER_WAKE = 5                     # recherches ou lectures en plus, Bull et Bear ensemble
 RESERVE_MAX_PER_REQUEST = 3
 # Terminal : un seul crédit par agent et par réveil (décision d'Ilyes du 08/12/2026, remplace les quotas
-# par commande). `fiche` coûte 1 crédit par titre, `screener`, `news` et `reddit` 1 crédit par appel.
+# par commande). `fiche` coûte 1 crédit par titre, `screener` et `news` 1 crédit par appel.
 # Ces commandes n'ont pas de frais de recherche : seuls les tokens des résultats comptent.
 TERMINAL_CREDITS = {"bull-analyst": 24, "bear-analyst": 20, "arbitre": 10}
-TERMINAL_CREDITS_ECONOMY = 4                 # par agent, quand le mois dépasse l'objectif (Reddit coupé)
+TERMINAL_CREDITS_ECONOMY = 4                 # par agent, quand le mois dépasse l'objectif
 TERMINAL_LOG_FULL_DAYS = 30                  # archives/…/terminal.md : résultats complets gardés 30 jours
 TERMINAL_LOG_MAX_CHARS = 25000               # par commande du terminal (une fiche de 3 titres en fait ~22 000)
 WEB_LOG_MAX_CHARS = 3000                     # par recherche ou page lue (un aperçu suffit pour l'audit)
