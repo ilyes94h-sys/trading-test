@@ -130,8 +130,11 @@ def _hook(agent: str, tool: str, tool_input: dict) -> str | None:
 
 
 def _cli(args: list[str]) -> str:
-    r = subprocess.run([sys.executable, "-m", "trading.cli", *args], capture_output=True, text=True, cwd=config.ROOT,
-                       timeout=240)
+    try:
+        r = subprocess.run([sys.executable, "-m", "trading.cli", *args], capture_output=True, text=True,
+                           cwd=config.ROOT, timeout=config.GEMINI_TOOL_TIMEOUT_S)
+    except subprocess.TimeoutExpired:
+        return f"Outil trop lent (plus de {config.GEMINI_TOOL_TIMEOUT_S} s) : passe à autre chose."
     return (r.stdout + (("\n" + r.stderr) if r.returncode else "")).strip()[:30000]
 
 
@@ -161,6 +164,26 @@ def _page_text(url: str, limit: int = 15000) -> str:
     return head + (text[:limit] + (" […]" if len(text) > limit else ""))
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *a, **k):
+        return None
+
+
+def _real_url(uri: str) -> str:
+    """Les sources de Google Search sont des liens de redirection opaques : on garde l'adresse réelle."""
+    if "grounding-api-redirect" not in uri:
+        return uri
+    try:
+        urllib.request.build_opener(_NoRedirect).open(urllib.request.Request(uri, method="HEAD"), timeout=8)
+    except urllib.error.HTTPError as e:
+        loc = e.headers.get("Location", "")
+        if re.match(r"^https?://", loc):
+            return loc
+    except Exception:
+        pass
+    return uri
+
+
 def _search(query: str, meter: Meter) -> str:
     body = {"contents": [{"role": "user", "parts": [{"text":
             f"Recherche sur le web : {query}\nRéponds en français : les faits trouvés, chacun avec sa date, puis la liste "
@@ -171,7 +194,7 @@ def _search(query: str, meter: Meter) -> str:
     cand = (data.get("candidates") or [{}])[0]
     text = "".join(p.get("text", "") for p in (cand.get("content") or {}).get("parts", []) if not p.get("thought"))
     chunks = (cand.get("groundingMetadata") or {}).get("groundingChunks") or []
-    links = [f"- {c['web'].get('title', '?')} — {c['web'].get('uri', '')}" for c in chunks if c.get("web")]
+    links = [f"- {c['web'].get('title', '?')} — {_real_url(c['web'].get('uri', ''))}" for c in chunks[:10] if c.get("web")]
     return (text.strip() or "Aucun résultat.") + ("\n\nSources Google :\n" + "\n".join(links[:10]) if links else "")
 
 
@@ -263,7 +286,10 @@ def run(agent: str, wake_id: str, model: str | None = None) -> dict:
                 continue
             answers = []
             for fc in calls:
-                label, result, refused = run_tool(agent, fc.get("name", ""), fc.get("args") or {}, meter)
+                try:
+                    label, result, refused = run_tool(agent, fc.get("name", ""), fc.get("args") or {}, meter)
+                except Exception as e:  # un outil en panne ne doit pas faire tomber tout le rapport
+                    label, result, refused = fc.get("name", "?"), f"Outil en panne ({type(e).__name__}) : passe à autre chose.", True
                 journal.append({"commande": label, "resultat": result, "refuse": refused})
                 answers.append({"functionResponse": {"name": fc.get("name", ""), "response": {"result": result}}})
             contents.append({"role": "user", "parts": answers})

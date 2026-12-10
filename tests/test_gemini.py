@@ -128,6 +128,53 @@ class TestGemini(unittest.TestCase):
         self.assertEqual(json.loads((self.tmp / "compteurs.json").read_text()),
                          {"bull-analyst:credits": 2, "reserve:accordee": 1})
 
+    def test_tool_failure_does_not_stop_report(self):
+        import subprocess
+        calls = []
+
+        def fake_call(model, body, meter, timeout=150):
+            calls.append(body)
+            if len(calls) == 1:
+                return {"candidates": [{"content": {"role": "model", "parts": [
+                    {"functionCall": {"name": "screener", "args": {"criteres": ["tri=20j"]}}},
+                    {"functionCall": {"name": "fiche", "args": {"symboles": ["MSFT"]}}}]}}]}
+            return {"candidates": [{"content": {"role": "model", "parts": [{"text": "Rapport malgré tout."}]}}]}
+
+        def slow(*a, **k):
+            raise subprocess.TimeoutExpired("screener", 90)
+        n = {"i": 0}
+
+        def flaky_tool(agent, name, args, meter):
+            n["i"] += 1
+            if n["i"] == 2:
+                raise ValueError("bug")
+            return ga.__dict__["_orig_run_tool"](agent, name, args, meter)
+        ga._orig_run_tool = ga.run_tool
+        try:
+            with mock.patch.object(ga, "_call", fake_call), mock.patch.object(ga, "_hook", lambda *a: None), \
+                    mock.patch.object(ga.subprocess, "run", slow), mock.patch.object(ga, "run_tool", flaky_tool):
+                ga.run("bull-analyst", "W", model="gemini-4-neon")
+        finally:
+            del ga._orig_run_tool
+        parts = calls[1]["contents"][2]["parts"]
+        self.assertIn("Outil trop lent", parts[0]["functionResponse"]["response"]["result"])
+        self.assertIn("Outil en panne (ValueError)", parts[1]["functionResponse"]["response"]["result"])
+        self.assertEqual((self.tmp / "bull.md").read_text(), "Rapport malgré tout.\n")
+
+    def test_real_url(self):
+        import email.message
+        import urllib.error
+        h = email.message.Message()
+        h["Location"] = "https://www.reuters.com/a"
+
+        class Opener:
+            def open(self, req, timeout=None):
+                raise urllib.error.HTTPError(req.full_url, 302, "Found", h, None)
+        with mock.patch.object(ga.urllib.request, "build_opener", lambda *a: Opener()):
+            self.assertEqual(ga._real_url("https://vertexaisearch.cloud.google.com/grounding-api-redirect/AB"),
+                             "https://www.reuters.com/a")
+        self.assertEqual(ga._real_url("https://site/x"), "https://site/x")
+
     def test_page_text(self):
         class Resp:
             headers = mock.Mock(get_content_charset=lambda: "utf-8")
