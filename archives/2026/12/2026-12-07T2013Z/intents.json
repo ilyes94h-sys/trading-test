@@ -1,9 +1,0 @@
-{"orders": [
-  {"symbol": "LLY", "side": "buy", "quantity": 0.0634, "limit_price": 1423.45,
-   "intended_amount": 90.25,
-   "thesis": "Demi-position (~3 %) sur un défensif rentable à faible bêta (0,32), hors bloc IA. Catalyseur daté : TRIUMPH-5 (communiqué Lilly, 7/12), le retatrutide bat Zepbound en face-à-face (-25,7 % contre -20,3 %) ; dossier FDA attendu T1 2027 ; rachat de 30 Md$ annoncé (recoupement partiel). Le titre n'a pas bougé (-0,3 %). Taille réduite et complément seulement après Fed/CPI, pour tenir compte de l'alerte de Bear. Invalidation : clôture sous 1341 (plus bas 20 j) ou problème de sécurité sur le retatrutide. Convaincu par Bull, timing modéré par Bear."}
-],
-"protections": [
-  {"symbol": "LLY", "stop_loss": 1335.00, "raison": "sous le plus bas 20 j (1341), environ -6 % ; fraction vérifiée à chaque réveil"},
-  {"symbol": "MSFT", "stop_loss": 432.00, "raison": "stop confirmé (fraction) ; sortie discrétionnaire si clôture sous 446 au prochain réveil"}
-]}
