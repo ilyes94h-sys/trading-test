@@ -496,6 +496,17 @@ class TestHook(unittest.TestCase):
         r = subprocess.run([sys.executable, str(script)], input=json.dumps(event), capture_output=True, text=True, env=env)
         return json.loads(r.stdout)["hookSpecificOutput"]["permissionDecisionReason"] if r.stdout.strip() else ""
 
+    def test_gemini_search_quota(self):
+        d = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, d)
+        (d / "work").mkdir()
+        (d / "work" / "budget.json").write_text(json.dumps(
+            {"recherches_par_analyste": 2, "recherches_gemini": 4, "lectures_par_analyste": 1}))
+        ev = {"tool_name": "WebSearch", "agent_type": "bull-analyst", "tool_input": {"query": "x"}}
+        gem = {**ev, "agent_type": "bear-analyst", "moteur": "gemini"}
+        self.assertEqual([self.call(ev, d) for _ in range(3)], ["allow"] * 2 + ["deny"])      # Claude : 2
+        self.assertEqual([self.call(gem, d) for _ in range(5)], ["allow"] * 4 + ["deny"])     # Gemini : 4
+
     def test_budget_and_forbidden(self):
         d = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, d)

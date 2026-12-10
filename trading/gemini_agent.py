@@ -117,7 +117,8 @@ def _call(model: str, body: dict, meter: Meter, timeout: int = 150) -> dict:
 # --- Garde-fou et outils ----------------------------------------------------------------------
 def _hook(agent: str, tool: str, tool_input: dict) -> str | None:
     """Passe l'appel au garde-fou des sous-agents Claude : None si autorisé, sinon la raison du refus."""
-    event = {"hook_event_name": "PreToolUse", "tool_name": tool, "agent_type": agent, "tool_input": tool_input}
+    event = {"hook_event_name": "PreToolUse", "tool_name": tool, "agent_type": agent, "tool_input": tool_input,
+             "moteur": "gemini"}
     r = subprocess.run([sys.executable, str(config.ROOT / "scripts" / "budget_hook.py")], input=json.dumps(event),
                        capture_output=True, text=True, cwd=config.ROOT, timeout=60)
     out = r.stdout.strip()
@@ -244,7 +245,15 @@ def system_prompt(agent: str) -> str:
     text = (config.ROOT / ".claude" / "agents" / f"{agent}.md").read_text()
     if text.startswith("---"):
         text = text.split("---", 2)[2]
-    return text.strip() + ADAPTER
+    adapter = ADAPTER
+    try:
+        n = json.loads((config.WORK_DIR / "budget.json").read_text()).get("recherches_gemini")
+    except (OSError, ValueError):
+        n = None
+    if isinstance(n, int):
+        adapter += (f"\nSur ce moteur, la recherche web passe par Google : ton quota de `recherche_web` est de **{n}** "
+                    "à ce réveil (au lieu de celui du mode d'emploi). Les autres quotas ne changent pas.\n")
+    return text.strip() + adapter
 
 
 def first_message(wake_id: str) -> str:
