@@ -1,0 +1,15 @@
+{"orders": [
+  {"symbol": "REGN", "side": "buy", "quantity": 0.1730, "limit_price": 1040.78,
+   "intended_amount": 180.05,
+   "thesis": "Croissance pharma peu sensible aux taux (bêta 0,06) : Regeneron capte désormais 100 % de sa part des profits Dupixent, BPA dilué T3 2026 à 18,45 $ (contre 13,62 $ un an plus tôt, SEC), dette faible, 26 achats/0 vente. Tient bien dans la baisse du jour (+8,2 % sur 20 j). Catalyseur : résultats T4 2026. Invalidation : décision PTAB défavorable (plaidoiries le 8 déc.), ralentissement d'Eylea HD, ou clôture sous 940 $ (stop). Idée de Bull, retenue pour sa faible corrélation au marché, ce qui répond à l'alerte de Bear sur le risque global."},
+  {"symbol": "CBOE", "side": "buy", "quantity": 0.4766, "limit_price": 377.70,
+   "intended_amount": 180.01,
+   "thesis": "Opérateur de marché qui profite du régime actuel de volatilité et de taux élevés (bêta 0,30) : BPA dilué T3 2026 à 4,08 $ contre 2,85 $ un an plus tôt (SEC), volumes d'options sur indices record en novembre, licence SPX/VIX jusqu'en 2051. C'est une couverture naturelle si le marché se tend (Fed, shutdown). Invalidation : retour durable du VIX sous 13 avec baisse des volumes, frein réglementaire sur les 0DTE, ou clôture sous 344 $ (stop sous le plus bas 20 j). Idée de Bull ; le scénario de Bear (volatilité durable) la renforce."},
+  {"symbol": "SGOV", "side": "buy", "quantity": 2.97, "limit_price": 100.71,
+   "intended_amount": 299.11,
+   "thesis": "Placer une partie du cash en bons du Trésor 0-3 mois (environ 4 % annualisés, la Fed vient de relever ses taux) au lieu de cash qui ne rapporte rien, en attendant un point d'entrée sur les actions. Conforme à l'avis de Bear (rester très liquide). Invalidation : aucune en pratique ; la ligne sera vendue pour financer de meilleures idées."}
+],
+"protections": [
+  {"symbol": "REGN", "stop_loss": 940.00, "raison": "environ -9,4 % : sous la zone de consolidation de fin novembre, proche du plus bas 20 j (916,57)"},
+  {"symbol": "CBOE", "stop_loss": 344.00, "raison": "environ -8,7 % : juste sous le plus bas 20 j (345,84)"}
+]}

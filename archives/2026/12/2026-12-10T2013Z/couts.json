@@ -1,0 +1,36 @@
+{
+  "orchestrateur": {
+    "model": "claude-haiku-5-5",
+    "input": 10,
+    "cache_write": 24851,
+    "cache_read": 240673,
+    "output": 1202,
+    "cost_usd": "0.00797893"
+  },
+  "arbitre": {
+    "model": "claude-opus-5-5",
+    "input": 12,
+    "cache_write": 52787,
+    "cache_read": 176486,
+    "output": 10590,
+    "cost_usd": "0.5110802"
+  },
+  "bull-analyst@gemini": {
+    "model": "gemini-4-neon",
+    "input": 66329,
+    "cache_write": 0,
+    "cache_read": 147363,
+    "output": 32254,
+    "cost_usd": "0.70490145",
+    "web_searches": 9
+  },
+  "bear-analyst@gemini": {
+    "model": "gemini-4-neon",
+    "input": 58779,
+    "cache_write": 0,
+    "cache_read": 131546,
+    "output": 28987,
+    "cost_usd": "0.6308739",
+    "web_searches": 9
+  }
+}

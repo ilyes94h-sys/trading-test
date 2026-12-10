@@ -1,1 +1,28 @@
-{"symboles": ["SPY", "QQQ", "AAPL", "MSFT", "NVDA", "AMZN", "GOOGL", "JPM", "XOM", "UNH"]}
+{
+  "symboles": [
+    "SPY",
+    "QQQ",
+    "AAPL",
+    "MSFT",
+    "NVDA",
+    "AMZN",
+    "GOOGL",
+    "JPM",
+    "XOM",
+    "UNH",
+    "REGN",
+    "CBOE",
+    "SGOV",
+    "AVGO",
+    "DIS",
+    "CME",
+    "LLY",
+    "TLT",
+    "IEF",
+    "GLD",
+    "XLV",
+    "XLP",
+    "SMH",
+    "IWM"
+  ]
+}
