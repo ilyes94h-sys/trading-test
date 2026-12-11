@@ -138,7 +138,9 @@ def verify_order(intent: dict, ctx: MarketContext) -> Verdict:
 
         if order_value > ctx.equity * config.MAX_TRADE_PCT:
             return reject(f"Montant ({order_value}) au-dessus du plafond par ordre ({config.MAX_TRADE_PCT:.0%} du portefeuille)", order_value)
-        line_cap = config.BROAD_ETF_MAX_POSITION_PCT if symbol in config.BROAD_ETFS else config.MAX_POSITION_PCT
+        line_cap = (config.BROAD_ETF_MAX_POSITION_PCT if symbol in config.BROAD_ETFS
+                    else config.MONEY_MARKET_MAX_POSITION_PCT if symbol in config.MONEY_MARKET_ETFS
+                    else config.MAX_POSITION_PCT)
         if (ctx.held_value + order_value) > ctx.equity * line_cap:
             return reject(f"La ligne {symbol} dépasserait {line_cap:.0%} du portefeuille", order_value)
         if ctx.held_value == 0 and ctx.position_count >= config.MAX_POSITIONS:

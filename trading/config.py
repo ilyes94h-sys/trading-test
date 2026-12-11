@@ -24,9 +24,12 @@ TOLERANCE_PCT = Decimal("0.005")          # écart max entre montant noté et qt
 MAX_PRICE_DEVIATION_PCT = Decimal("0.03") # prix limite vs dernier prix du marché
 MAX_TRADE_PCT = Decimal("0.15")           # un ordre ne dépasse jamais 15 % du portefeuille
 MAX_POSITION_PCT = Decimal("0.15")        # une action ne dépasse jamais 15 % du portefeuille
-# ETF larges et diversifiés : jusqu'à 40 % par ligne (décision d'Ilyes du 05/12/2026)
+# ETF larges et diversifiés : jusqu'à 75 % par ligne (décision d'Ilyes du 11/12/2026 ; 40 % depuis le 05/12/2026)
 BROAD_ETFS = frozenset({"SPY", "VOO", "IVV", "VTI", "ITOT", "QQQ", "VT"})
-BROAD_ETF_MAX_POSITION_PCT = Decimal("0.40")
+BROAD_ETF_MAX_POSITION_PCT = Decimal("0.75")
+# ETF monétaires (bons du Trésor US à moins de 3 mois, quasi du cash rémunéré) : même plafond (Ilyes, 11/12/2026)
+MONEY_MARKET_ETFS = frozenset({"SGOV", "BIL", "SHV"})
+MONEY_MARKET_MAX_POSITION_PCT = Decimal("0.75")
 APPROVAL_THRESHOLD_PCT = Decimal("0.10")  # au-dessus de 10 % : ton accord sur Telegram
 WAKE_BUYS_APPROVAL_PCT = Decimal("0.25")  # au-delà de 25 % d'achats cumulés dans un réveil : ton accord
 APPROVAL_FOR_SELLS = False                # les ventes (qui réduisent le risque) passent sans accord
@@ -40,7 +43,7 @@ KILL_SWITCH_DRAWDOWN_PCT = Decimal("0.15")  # -15 % depuis le plus haut : achats
 # Stop de secours posé chez Alpaca (décision d'Ilyes du 06/12/2026) : toute action est vendue si elle tombe
 # 30 % sous son prix d'achat moyen, même la nuit. L'IA peut poser un stop plus serré, jamais plus large.
 SAFETY_STOP_PCT = Decimal("0.30")
-SAFETY_STOP_EXEMPT = BROAD_ETFS             # ETF larges : pas de stop de secours
+SAFETY_STOP_EXEMPT = BROAD_ETFS | MONEY_MARKET_ETFS  # ETF larges et monétaires : pas de stop de secours
 
 # --- Liquidité (données gratuites Alpaca = flux IEX, ~2-3 % du volume total) ---
 MIN_PRICE = Decimal("5")
