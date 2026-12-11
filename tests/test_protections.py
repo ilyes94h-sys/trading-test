@@ -82,15 +82,6 @@ class TestProtections(unittest.TestCase):
         self.assertIn("secours", log[0])
         self.assertEqual(protections.sync(self.conn, "2026-12-07T20:13Z"), [])  # rien à changer : pas de churn
 
-    def test_safety_stop_exemptions(self):
-        from trading import screener
-        bonds = set(screener.ETFS["obligations"])
-        self.assertTrue(bonds <= config.SAFETY_STOP_EXEMPT)                   # obligataires et monétaires du screener
-        for sym in ("SPY", "SGOV", "TLT", "HYG", "BND"):
-            self.assertIsNone(protections.safety_stop(sym, Decimal(100)), sym)
-        for sym in ("MSFT", "GLD", "XLK", "IBIT"):                             # actions, or, sectoriels, crypto : stop
-            self.assertEqual(protections.safety_stop(sym, Decimal(100)), Decimal("70.00"), sym)
-
     def test_ai_levels_tighten_but_never_loosen(self):
         self.b.pos("MSFT", 10, 400, 410)
         lv, _ = protections.validate({"symbol": "MSFT", "stop_loss": 380, "take_profit": 480}, Decimal(410))

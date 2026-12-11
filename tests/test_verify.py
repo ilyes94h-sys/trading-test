@@ -89,15 +89,6 @@ class TestVerify(unittest.TestCase):
         self.assertEqual(v.status, REJECTED)
         self.assertIn("dépasserait", v.reason)
 
-    def test_safe_bond_etf_line_cap_is_40_percent(self):
-        for sym in ("IEF", "BND", "SHY"):
-            etf = {**buy(), "symbol": sym}                            # 4 008 $ de plus
-            self.assertEqual(verify_order(etf, ctx(held_value=D("35000"))).status, OK, sym)        # 39 %
-            self.assertEqual(verify_order(etf, ctx(held_value=D("37000"))).status, REJECTED, sym)  # 41 %
-        for sym in ("TLT", "HYG", "LQD", "GLD"):                       # long terme, haut rendement, or : 15 %
-            etf = {**buy(), "symbol": sym}
-            self.assertEqual(verify_order(etf, ctx(held_value=D("12000"))).status, REJECTED, sym)  # 16 %
-
     def test_broad_and_money_market_etf_line_cap_is_75_percent(self):
         for sym in ("SPY", "SGOV", "BIL", "SHV"):
             etf = {**buy(), "symbol": sym}                            # 4 008 $ de plus

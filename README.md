@@ -36,10 +36,10 @@ Les tokens sont comptés **comme si tu les payais au prix de l'API** : objectif 
 ### Ce que vérifie le script avant chaque ordre (`trading/verify.py`)
 - Montant noté par l'IA = quantité × prix limite (tolérance 0,5 %)
 - Prix limite à ±3 % du dernier cours
-- Achat : cash disponible (hors réserve de 5 % et ordres en attente), 15 % max par ordre, 15 % max par action, 75 % max par ETF large (SPY, VOO, IVV, VTI, ITOT, QQQ, VT) et par ETF monétaire (SGOV, BIL, SHV), 40 % max par ETF obligataire « sage » (Trésor court et moyen terme, indexé inflation, agrégé US : SHY, IEF, AGG, BND…), 15 % pour tout autre ETF, 15 lignes max, liquidité suffisante, prix > 5 $
+- Achat : cash disponible (hors réserve de 5 % et ordres en attente), 15 % max par ordre, 15 % max par action, 75 % max par ETF large (SPY, VOO, IVV, VTI, ITOT, QQQ, VT) et par ETF monétaire (SGOV, BIL, SHV), 15 lignes max, liquidité suffisante, prix > 5 $
 - Vente : jamais plus que ce qui est détenu (pas de vente à découvert)
 - Coupe-circuit : achats bloqués si le portefeuille perd plus de 20 % depuis son plus haut
-- Stop loss et take profit : l'Arbitre peut en fixer (facultatif) ; le script les pose chez Alpaca en ordres GTC, actifs même la nuit, sur les actions entières (Alpaca refuse les GTC sur une fraction). Une fraction est vérifiée à chaque réveil et vendue par le script si son cours est passé sous le stop. Stop de secours à -30 % sous le prix d'achat pour tout titre, action ou ETF (ETF larges, monétaires et obligataires exemptés), que l'IA peut resserrer mais pas élargir
+- Stop loss et take profit : l'Arbitre peut en fixer (facultatif) ; le script les pose chez Alpaca en ordres GTC, actifs même la nuit, sur les actions entières (Alpaca refuse les GTC sur une fraction). Une fraction est vérifiée à chaque réveil et vendue par le script si son cours est passé sous le stop. Stop de secours à -30 % sous le prix d'achat pour tout titre, action ou ETF (ETF larges et monétaires exemptés), que l'IA peut resserrer mais pas élargir
 - Ton accord est demandé pour tout achat de plus de 10 %, et dès que les achats cumulés d'un réveil dépassent 25 %
 - 5 ordres max par réveil, ordres à cours limité uniquement, pas de levier
 
