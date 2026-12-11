@@ -168,6 +168,14 @@ def _finnhub(path: str, **params):
             time.sleep(2 * (attempt + 1))
 
 
+def days_until(iso: str | None, today: date | None = None) -> int | None:
+    """Jours calendaires d'ici une date ISO : calculés par le code, pour que les agents n'aient pas à le faire."""
+    try:
+        return (date.fromisoformat(str(iso)[:10]) - (today or date.today())).days
+    except (TypeError, ValueError):
+        return None
+
+
 EARNINGS_HOURS = {"bmo": "avant ouverture", "amc": "après clôture", "dmh": "pendant la séance"}
 EARNINGS_HORIZON_DAYS = 90  # fiche : prochains résultats sur 3 mois (un trimestre)
 
@@ -179,7 +187,7 @@ def earnings_calendar(symbols: list[str], days: int = 14) -> dict:
     except Exception as e:
         return {"indisponible": _clean(e, 150)}
     wanted = set(symbols)
-    items = [{"symbole": e["symbol"], "date": e.get("date"), "moment": {"bmo": "avant ouverture", "amc": "après clôture"}
+    items = [{"symbole": e["symbol"], "date": e.get("date"), "dans_jours": days_until(e.get("date"), today), "moment": {"bmo": "avant ouverture", "amc": "après clôture"}
               .get(e.get("hour"), e.get("hour") or "?"), "bpa_attendu": e.get("epsEstimate"),
               "ca_attendu": e.get("revenueEstimate")}
              for e in res.get("earningsCalendar", []) if e.get("symbol") in wanted]
@@ -219,7 +227,7 @@ def finnhub_profile(symbol: str) -> dict:
         nxt = sorted((e for e in cal.get("earningsCalendar", []) if e.get("symbol") == symbol and e.get("date")),
                      key=lambda e: e["date"])
         out["prochains_resultats"] = {
-            "date": nxt[0]["date"], "moment": EARNINGS_HOURS.get(nxt[0].get("hour"), "heure non précisée"),
+            "date": nxt[0]["date"], "dans_jours": days_until(nxt[0]["date"], today), "moment": EARNINGS_HOURS.get(nxt[0].get("hour"), "heure non précisée"),
             "bpa_attendu": nxt[0].get("epsEstimate"), "ca_attendu": nxt[0].get("revenueEstimate")} if nxt else None
     except Exception as e:
         out["prochains_resultats"] = f"indisponible ({_clean(e, 80)})"

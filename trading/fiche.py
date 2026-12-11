@@ -120,7 +120,9 @@ def _finnhub_lines(profile: dict) -> list[str]:
         if isinstance(nxt, dict):
             extra = "".join(f" · {label} {_amount(nxt[k])}" for k, label in (("bpa_attendu", "BPA attendu"), ("ca_attendu", "CA attendu"))
                             if isinstance(nxt.get(k), (int, float)))
-            lines.append(f"Prochains résultats (Finnhub) : {nxt.get('date')}, {nxt.get('moment')}{extra}")
+            n = nxt.get("dans_jours")
+            when = "" if n is None else " (aujourd'hui)" if n == 0 else " (demain)" if n == 1 else f" (dans {n} jours)"
+            lines.append(f"Prochains résultats (Finnhub) : {nxt.get('date')}{when}, {nxt.get('moment')}{extra}")
         elif nxt:
             lines.append(f"Prochains résultats (Finnhub) : {nxt}")
         else:
