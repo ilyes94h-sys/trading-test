@@ -80,7 +80,7 @@ Tu peux ajouter dans `work/intents.json` une rubrique `"protections"` pour une p
 - **Sur une fraction d'action (le cas le plus courant ici, vu la taille du portefeuille)**, le stop n'est vérifié qu'une fois par jour, au réveil : si le cours est passé dessous et que le marché est ouvert, le script vend. Il ne protège donc pas contre une chute pendant la séance. Sur des actions entières, le script les pose chez Alpaca : ils restent actifs **jour et nuit**, entre les réveils. Dans les deux cas, ils restent en place jusqu'à ce que tu les changes. Un stop se déclenche en ordre au marché (en cas de forte baisse à l'ouverture, la vente peut se faire plus bas que le stop) ; un take profit est un ordre limite.
 - Facultatif : n'en mets que si c'est utile. Pour changer un niveau, renvoie le titre avec la nouvelle valeur ; une clé absente garde son niveau actuel, `null` le retire. Sans nouvelle consigne, les niveaux restent en place.
 - Bornes vérifiées : stop entre -50 % et -1 % du dernier cours, take profit entre +1 % et x3.
-- **Stop de secours** : le script pose de toute façon un stop à -30 % sous le prix d'achat moyen de chaque action (pas pour les ETF larges et monétaires). Ton stop ne peut que le resserrer.
+- **Stop de secours** : le script pose de toute façon un stop à -30 % sous le prix d'achat moyen de chaque titre, action ou ETF (pas pour les ETF larges et monétaires). Ton stop ne peut que le resserrer.
 - Les protections actives et celles déclenchées depuis le dernier réveil sont dans `work/snapshot.json`, rubrique `protections`. Si tu vends un titre protégé, le script retire la protection avant la vente et la repose pour le reste.
 
 ## Format de `work/decision.md` (450 mots maximum)

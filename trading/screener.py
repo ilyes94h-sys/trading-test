@@ -50,7 +50,7 @@ ETFS = {
     "thematiques": {"TAN": "Solaire", "ICLN": "Énergie propre", "LIT": "Lithium et batteries", "URA": "Uranium",
                     "ARKK": "Innovation ARK", "BOTZ": "Robotique et IA", "CIBR": "Cybersécurité", "PAVE": "Infrastructures US"},
     "obligations": {"TLT": "Trésor US 20 ans et +", "IEF": "Trésor US 7-10 ans", "SHY": "Trésor US 1-3 ans",
-                    "SGOV": "Bons du Trésor 0-3 mois", "BIL": "Bons du Trésor 1-3 mois", "TIP": "Trésor indexé inflation",
+                    "SGOV": "Bons du Trésor 0-3 mois", "BIL": "Bons du Trésor 1-3 mois", "SHV": "Trésor US moins d'un an", "TIP": "Trésor indexé inflation",
                     "AGG": "Obligations US agrégées", "BND": "Obligations US totales", "LQD": "Entreprises qualité",
                     "VCIT": "Entreprises moyen terme", "HYG": "Haut rendement", "JNK": "Haut rendement SPDR",
                     "MUB": "Municipales", "EMB": "Émergents en dollars"},

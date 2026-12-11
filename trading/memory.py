@@ -119,7 +119,7 @@ def metrics_text(m: dict) -> str:
             f"vs {b} {f(f'rendement_{b}_pct')} (écart {f('surperformance_pts', ' pts')}) · "
             f"baisse max {m.get('baisse_max_pct', 'n/d')} % · ordres exécutés {m.get('ordres_executes')}, "
             f"bloqués {m.get('ordres_bloques')}, proposés {m.get('ordres_proposes')} · "
-            f"glissement moyen {m.get('glissement_moyen_pb')} pb · coût IA simulé {m.get('cout_ia_simule_usd', 0)} $ "
+            f"glissement moyen {m.get('glissement_moyen_pb') if m.get('glissement_moyen_pb') is not None else 'n/d'} pb · coût IA simulé {m.get('cout_ia_simule_usd', 0)} $ "
             f"(rendement net de l'IA {f('rendement_net_ia_pct')})")
 
 
@@ -210,7 +210,7 @@ def risk_rules_text() -> str:
         f"- Réserve de cash {c.CASH_RESERVE_PCT:.0%}. Pas de levier, pas de vente à découvert, ordres à cours limité seulement.",
         f"- Prix limite à ±{c.MAX_PRICE_DEVIATION_PCT:.0%} du dernier prix. Max {c.MAX_ORDERS_PER_WAKE} ordres par réveil.",
         f"- Coupe-circuit : achats bloqués si le portefeuille baisse de plus de {c.KILL_SWITCH_DRAWDOWN_PCT:.0%} depuis son plus haut.",
-        f"- Stop de secours : toute action (hors ETF larges et monétaires) est vendue à -{c.SAFETY_STOP_PCT:.0%} sous son prix d'achat moyen. "
+        f"- Stop de secours : tout titre, action ou ETF, est vendu à -{c.SAFETY_STOP_PCT:.0%} sous son prix d'achat moyen, sauf les ETF larges et monétaires. "
         f"Stops et take profit plus serrés : au choix de l'Arbitre (rubrique `protections`). Actions entières : ordre chez Alpaca, "
         f"actif même la nuit. Fractions : vérifiées à chaque réveil, vendues par le script si le cours est sous le stop.",
         f"- Titres > {c.MIN_PRICE} $ et assez liquides. Actions et ETF US uniquement.",
@@ -373,7 +373,9 @@ def curves_text(curves: dict) -> str:
     lines = []
     for sym, c in sorted(curves.items()):
         if isinstance(c, dict):
-            lines.append(f"- {sym} : {c.get('mensuel', 'indisponible')}\n  {c.get('hebdo', 'indisponible')}\n  {c.get('seances', 'indisponible')}")
+            parts = [c.get(k) if c.get(k) not in (None, "indisponible") else f"{label} indisponible"
+                     for k, label in (("mensuel", "courbe mensuelle"), ("hebdo", "courbe hebdo"), ("seances", "séances récentes"))]
+            lines.append(f"- {sym} : " + "\n  ".join(parts))
         else:
             lines.append(f"- {sym} : {c}")
     return "\n".join(lines) or "Aucune position."

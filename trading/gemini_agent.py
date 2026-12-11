@@ -156,6 +156,8 @@ def _symbols(v) -> list[str] | None:
 def _page_text(url: str, limit: int = 15000) -> str:
     if not re.match(r"^https?://", url):
         return "Adresse invalide (http ou https seulement)."
+    if _private_host(url):
+        return "Adresse refusée (réseau local ou interne)."
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; trading-test/1.0)",
                                                "Accept": "text/html,application/xhtml+xml,text/plain"})
     try:
@@ -172,6 +174,20 @@ def _page_text(url: str, limit: int = 15000) -> str:
     text = re.sub(r"\n\s*\n+", "\n", text).strip()
     head = f"Adresse : {final}\n" + config.UNTRUSTED_PAGE_NOTE + "\n\n"
     return head + (text[:limit] + (" […]" if len(text) > limit else ""))
+
+
+def _private_host(url: str) -> bool:
+    """Une page du web public seulement : pas de localhost, d'adresse IP privée ni de service interne du serveur."""
+    import ipaddress
+    import urllib.parse
+    host = (urllib.parse.urlsplit(url).hostname or "").strip("[]").lower()
+    if not host or host == "localhost" or host.endswith((".local", ".internal", ".localhost")):
+        return True
+    try:
+        ip = ipaddress.ip_address(host)
+    except ValueError:
+        return False
+    return not ip.is_global
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -322,6 +338,14 @@ def run(agent: str, wake_id: str, model: str | None = None) -> dict:
 
 
 def save_costs(agent: str, meter: Meter):
+    """Bull et Bear tournent en parallèle et écrivent le même fichier : verrou pour ne perdre aucun coût."""
+    import fcntl
+    with open(config.WORK_DIR / ".gemini_couts.lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        _save_costs_locked(agent, meter)
+
+
+def _save_costs_locked(agent: str, meter: Meter):
     p = config.WORK_DIR / "gemini_couts.json"
     try:
         allc = json.loads(p.read_text()) if p.exists() else {}

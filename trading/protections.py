@@ -4,7 +4,7 @@
   Le script les vérifie, les enregistre, puis pose un ordre GTC chez Alpaca qui reste actif
   jour et nuit, entre les réveils : un OCO (stop + take profit) si les deux existent,
   sinon un simple stop ou un simple ordre limite.
-- Stop de secours (décision d'Ilyes du 06/12/2026) : toute action, hors ETF larges et monétaires, a au moins
+- Stop de secours (décision d'Ilyes du 06/12/2026) : tout titre (action ou autre ETF), hors ETF larges et monétaires, a au moins
   un stop à -30 % sous son prix d'achat moyen. L'IA peut le resserrer, jamais l'élargir.
 - Avant une vente décidée par l'IA, la protection du titre est retirée (sinon Alpaca bloque les
   titres), puis reposée pour ce qui reste après la vente.

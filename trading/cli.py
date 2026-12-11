@@ -312,6 +312,11 @@ def _holding_since(fills: list, symbols: list[str]) -> dict:
     return since
 
 
+def _days_held(since_iso, today) -> int | None:
+    n = data_sources.days_until(since_iso, today) if since_iso else None
+    return -n if n is not None else None
+
+
 def _vs_price(level, price) -> str | None:
     """Écart d'un niveau (stop, take profit) au cours actuel, calculé ici pour que les agents n'aient pas à le faire."""
     try:
@@ -398,14 +403,14 @@ def cmd_prepare(_args):
             "poids_pct": round(float(D(p["market_value"]) / equity * 100), 2) if equity else None,
             "pv_latente_pct": round(float(D(p["unrealized_plpc"]) * 100), 2),
             "detenue_depuis": since.get(p["symbol"]),
-            "detenue_depuis_jours": -data_sources.days_until(since[p["symbol"]], today) if since.get(p["symbol"]) else None,
+            "detenue_depuis_jours": _days_held(since.get(p["symbol"]), today),
         } for p in state["positions"]],
         "ordres_ouverts": [{"symbole": o["symbol"], "sens": o["side"], "quantite": o["qty"],
                             "prix_limite": o.get("limit_price"), "statut": o["status"]} for o in state["open_orders"]],
         "cours": info,
         "accords_traites": approvals_log,
         "protections": {"niveaux_par_titre": levels, "evenements": protections_log,
-                        "stop_de_secours": f"-{config.SAFETY_STOP_PCT:.0%} sous le prix d'achat moyen (actions ; ETF larges et monétaires exemptés)"},
+                        "stop_de_secours": f"-{config.SAFETY_STOP_PCT:.0%} sous le prix d'achat moyen (actions et ETF ; ETF larges et monétaires exemptés)"},
     }
     # Sources externes (facultatives : « indisponible » si clé absente ou erreur)
     movers = memory.mover_symbols(snapshot)
