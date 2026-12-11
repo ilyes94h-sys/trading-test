@@ -108,10 +108,21 @@ class TestFlow(unittest.TestCase):
         self.assertIn("Aucun résumé périodique à rédiger", ctx)
         self.assertIn("Mouvements à expliquer", ctx)
         self.assertIn("Pistes : mouvements forts dans la watchlist", ctx)
-        snap2 = {"positions": [{"symbole": "NVDA"}], "cours": {"NVDA": {"var_jour_pct": -9.3}, "MSFT": {"var_20j_pct": -15.9},
-                                                                "AAPL": {"var_jour_pct": 0.4}}}
-        self.assertEqual([l[:10] for l in memory.moves_to_explain(snap2)], ["- **NVDA**"])            # détenu : à expliquer
-        self.assertEqual([l[:10] for l in memory.moves_to_explain(snap2, held_only=False)], ["- **MSFT**"])  # watchlist : piste
+        snap2 = {"positions": [{"symbole": "NVDA"}, {"symbole": "REGN"}, {"symbole": "SGOV"}, {"symbole": "GLD"}],
+                 "cours": {"SPY": {"var_jour_pct": -2.7, "var_5j_pct": -3.0},
+                           "NVDA": {"var_jour_pct": -9.3},                        # détenu, -6,6 pts sous SPY : à expliquer
+                           "REGN": {"var_jour_pct": -3.0, "var_5j_pct": -1.0},    # détenu, baisse du marché : rien
+                           "SGOV": {"var_jour_pct": 0.0},                         # monétaire : jamais
+                           "GLD": {"var_jour_pct": -3.9},                         # or : seuil absolu 3 %
+                           "MSFT": {"var_20j_pct": -15.9},                        # 20 j : plus un critère
+                           "AVGO": {"var_jour_pct": 2.5},                         # watchlist, +5,2 pts : piste
+                           "CBOE": {"var_jour_pct": -6.0},                        # watchlist, -3,3 pts : rien (seuil 5)
+                           "QQQ": {"var_jour_pct": -6.0}}}                        # ETF large : jamais
+        self.assertEqual([l.split("**")[1] for l in memory.moves_to_explain(snap2)], ["NVDA", "GLD"])  # détenus : à expliquer
+        self.assertIn("écart -6.6 pts", memory.moves_to_explain(snap2)[0])
+        self.assertEqual([l.split("**")[1] for l in memory.moves_to_explain(snap2, held_only=False)], ["AVGO"])  # watchlist : piste
+        self.assertEqual(sorted(memory.mover_symbols(snap2)), ["AVGO", "GLD", "NVDA"])
+        self.assertIn("Signalé si l'écart à SPY atteint 4 points", ctx)
 
         (work / "intents.json").write_text(json.dumps({"orders": [
             {"symbol": "MSFT", "side": "buy", "quantity": 40, "limit_price": 100.2, "intended_amount": 4008, "thesis": "a"},
