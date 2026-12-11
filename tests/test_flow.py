@@ -673,6 +673,10 @@ class TestComputedFigures(unittest.TestCase):
                  {"symbol": "CBOE", "side": "buy", "qty": "0.47", "transaction_time": "2026-12-10T20:15:00Z"},
                  {"symbol": "OTHER", "side": "buy", "qty": "1", "transaction_time": "2026-12-01T20:15:00Z"}]
         self.assertEqual(cli._holding_since(fills, ["REGN", "CBOE"]), {"REGN": "2026-12-15", "CBOE": "2026-12-10"})
+        from datetime import date
+        self.assertEqual(cli._days_held("2026-12-10", date(2026, 12, 11)), 1)
+        self.assertIsNone(cli._days_held("pas une date", date(2026, 12, 11)))   # jamais d'erreur dans prepare
+        self.assertIsNone(cli._days_held(None, date(2026, 12, 11)))
 
     def test_levels_and_hours(self):
         self.assertEqual(cli._vs_price("940.00", 1037.67), "-9.4 % par rapport au cours (1037.67 $)")

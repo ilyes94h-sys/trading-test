@@ -40,10 +40,16 @@ MAX_QTY_DECIMALS = 4
 MIN_ORDER_VALUE = Decimal("1")            # minimum d'Alpaca pour une fraction
 MAX_ORDERS_PER_WAKE = 5
 KILL_SWITCH_DRAWDOWN_PCT = Decimal("0.20")  # -20 % depuis le plus haut : achats bloqués (Ilyes, 11/12/2026 ; -15 % avant)
-# Stop de secours posé chez Alpaca (décision d'Ilyes du 06/12/2026) : toute action est vendue si elle tombe
-# 30 % sous son prix d'achat moyen, même la nuit. L'IA peut poser un stop plus serré, jamais plus large.
+# ETF obligataires (hors monétaires) : exemptés du stop de secours (Ilyes, 11/12/2026). Plafond normal de 15 %.
+# Tous ceux du screener (catégorie obligations), plus les plus courants qui n'y sont pas.
+BOND_ETFS = frozenset({"TLT", "IEF", "SHY", "TIP", "AGG", "BND", "LQD", "VCIT", "HYG", "JNK", "MUB", "EMB",
+                       "GOVT", "IEI", "VGSH", "VGIT", "VGLT", "EDV", "ZROZ", "SPTL", "BSV", "BIV", "BLV",
+                       "SCHZ", "VCSH", "IGSB", "SCHP", "VTIP", "STIP", "USHY", "BNDX"})
+# Stop de secours posé chez Alpaca (décision d'Ilyes du 06/12/2026) : tout titre (action ou ETF autre que large,
+# monétaire ou obligataire) est vendu s'il tombe 30 % sous son prix d'achat moyen, même la nuit.
+# L'IA peut poser un stop plus serré, jamais plus large.
 SAFETY_STOP_PCT = Decimal("0.30")
-SAFETY_STOP_EXEMPT = BROAD_ETFS | MONEY_MARKET_ETFS  # ETF larges et monétaires : pas de stop de secours
+SAFETY_STOP_EXEMPT = BROAD_ETFS | MONEY_MARKET_ETFS | BOND_ETFS  # pas de stop de secours
 
 # --- Liquidité (données gratuites Alpaca = flux IEX, ~2-3 % du volume total) ---
 MIN_PRICE = Decimal("5")

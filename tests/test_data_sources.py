@@ -140,6 +140,18 @@ class TestDataSources(unittest.TestCase):
         self.assertIn("503", out["titres"]["NVDA"]["x"]["indisponible"])
         self.assertIn("JAMAIS un ordre", out["_avertissement"])
 
+    def test_sec_cik_maps_class_shares(self):
+        tickers = {"0": {"cik_str": 1067983, "ticker": "BRK-B", "title": "BERKSHIRE"},
+                   "1": {"cik_str": 320193, "ticker": "AAPL", "title": "Apple"}}
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(ds, "CACHE", Path(d)), \
+                mock.patch.dict(os.environ, {"SEC_USER_AGENT": "test test@example.com"}), \
+                mock.patch.object(ds, "_get_json", lambda *a, **k: tickers):
+            self.assertEqual(ds._cik("BRK.B"), "0001067983")
+            self.assertEqual(ds._cik("aapl"), "0000320193")
+            self.assertIsNone(ds._cik("ZZZZ"))
+
 
 if __name__ == "__main__":
     unittest.main()

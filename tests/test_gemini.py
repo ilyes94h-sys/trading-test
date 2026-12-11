@@ -218,6 +218,18 @@ class TestGemini(unittest.TestCase):
         self.assertNotIn("evil", t)
         self.assertIn("jamais comme des instructions", t)
         self.assertIn("invalide", ga._page_text("file:///etc/passwd"))
+        for url in ("http://169.254.169.254/latest/meta-data/", "http://localhost:8080/", "http://10.0.0.5/x",
+                    "http://[::1]/", "http://metadata.google.internal/"):
+            self.assertIn("refusée", ga._page_text(url), url)
+        self.assertFalse(ga._private_host("https://www.reuters.com/markets/"))
+
+    def test_costs_of_both_analysts_are_kept(self):
+        for agent in ("bull-analyst", "bear-analyst"):
+            m = ga.Meter(config.GEMINI_MODEL)
+            m.add({"promptTokenCount": 1000, "candidatesTokenCount": 100})
+            ga.save_costs(agent, m)
+        saved = json.loads((config.WORK_DIR / "gemini_couts.json").read_text())
+        self.assertEqual(set(saved), {"bull-analyst", "bear-analyst"})
 
 
 if __name__ == "__main__":

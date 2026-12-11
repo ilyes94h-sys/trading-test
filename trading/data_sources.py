@@ -187,8 +187,7 @@ def earnings_calendar(symbols: list[str], days: int = 14) -> dict:
     except Exception as e:
         return {"indisponible": _clean(e, 150)}
     wanted = set(symbols)
-    items = [{"symbole": e["symbol"], "date": e.get("date"), "dans_jours": days_until(e.get("date"), today), "moment": {"bmo": "avant ouverture", "amc": "après clôture"}
-              .get(e.get("hour"), e.get("hour") or "?"), "bpa_attendu": e.get("epsEstimate"),
+    items = [{"symbole": e["symbol"], "date": e.get("date"), "dans_jours": days_until(e.get("date"), today), "moment": EARNINGS_HOURS.get(e.get("hour"), "heure non précisée"), "bpa_attendu": e.get("epsEstimate"),
               "ca_attendu": e.get("revenueEstimate")}
              for e in res.get("earningsCalendar", []) if e.get("symbol") in wanted]
     return {"prochains_resultats": sorted(items, key=lambda x: x["date"] or ""), "_source": "Finnhub"}
@@ -263,8 +262,9 @@ def _cik(symbol: str) -> str | None:
     path = CACHE / "sec_tickers.json"
     if not path.exists() or time.time() - path.stat().st_mtime > 7 * 86400:
         path.write_text(json.dumps(_get_json("https://www.sec.gov/files/company_tickers.json", _sec_headers())))
+    wanted = symbol.upper().replace(".", "-")  # la SEC écrit BRK-B là où Alpaca écrit BRK.B
     for row in json.loads(path.read_text()).values():
-        if row.get("ticker", "").upper() == symbol.upper():
+        if row.get("ticker", "").upper().replace(".", "-") == wanted:
             return f"{int(row['cik_str']):010d}"
     return None
 
