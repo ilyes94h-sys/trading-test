@@ -210,7 +210,7 @@ def risk_rules_text() -> str:
         f"- Réserve de cash {c.CASH_RESERVE_PCT:.0%}. Pas de levier, pas de vente à découvert, ordres à cours limité seulement.",
         f"- Prix limite à ±{c.MAX_PRICE_DEVIATION_PCT:.0%} du dernier prix. Max {c.MAX_ORDERS_PER_WAKE} ordres par réveil.",
         f"- Coupe-circuit : achats bloqués si le portefeuille baisse de plus de {c.KILL_SWITCH_DRAWDOWN_PCT:.0%} depuis son plus haut.",
-        f"- Stop de secours : tout titre, action ou ETF, est vendu à -{c.SAFETY_STOP_PCT:.0%} sous son prix d'achat moyen, sauf les ETF larges et monétaires. "
+        f"- Stop de secours : tout titre, action ou ETF, est vendu à -{c.SAFETY_STOP_PCT:.0%} sous son prix d'achat moyen, sauf les ETF larges, monétaires et obligataires. "
         f"Stops et take profit plus serrés : au choix de l'Arbitre (rubrique `protections`). Actions entières : ordre chez Alpaca, "
         f"actif même la nuit. Fractions : vérifiées à chaque réveil, vendues par le script si le cours est sous le stop.",
         f"- Titres > {c.MIN_PRICE} $ et assez liquides. Actions et ETF US uniquement.",

@@ -410,7 +410,7 @@ def cmd_prepare(_args):
         "cours": info,
         "accords_traites": approvals_log,
         "protections": {"niveaux_par_titre": levels, "evenements": protections_log,
-                        "stop_de_secours": f"-{config.SAFETY_STOP_PCT:.0%} sous le prix d'achat moyen (actions et ETF ; ETF larges et monétaires exemptés)"},
+                        "stop_de_secours": f"-{config.SAFETY_STOP_PCT:.0%} sous le prix d'achat moyen (actions et ETF ; ETF larges, monétaires et obligataires exemptés)"},
     }
     # Sources externes (facultatives : « indisponible » si clé absente ou erreur)
     movers = memory.mover_symbols(snapshot)
