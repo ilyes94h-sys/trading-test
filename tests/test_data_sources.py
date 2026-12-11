@@ -42,6 +42,46 @@ class TestDataSources(unittest.TestCase):
         self.assertEqual(ds._series(FACTS, ds.EDGAR_TAGS["tresorerie"])["trimestriel"], {"2025Q3": 55})
         self.assertEqual(ds._series(FACTS, ds.EDGAR_TAGS["resultat_net"]), {})
 
+    def test_edgar_series_prefers_recent_tags(self):
+        """Étiquette abandonnée (Revenues jusqu'en 2018) : les chiffres récents de la nouvelle étiquette gagnent,
+        les périodes trop vieilles disparaissent, et une période présente sous deux étiquettes garde la préférée."""
+        from datetime import date
+        facts = {"facts": {"us-gaap": {
+            "Revenues": {"units": {"USD": [
+                {"form": "10-K", "fp": "FY", "frame": "CY2017", "val": 1},
+                {"form": "10-Q", "fp": "Q2", "frame": "CY2018Q2", "val": 2},
+                {"form": "10-K", "fp": "FY", "frame": "CY2024", "val": 999}]}},
+            "RevenueFromContractWithCustomerExcludingAssessedTax": {"units": {"USD": [
+                {"form": "10-K", "fp": "FY", "frame": "CY2023", "val": 300},
+                {"form": "10-K", "fp": "FY", "frame": "CY2024", "val": 400},
+                {"form": "10-K/A", "fp": "FY", "frame": "CY2025", "val": 500},
+                {"form": "10-Q", "fp": "Q3", "frame": "CY2026Q3", "val": 140}]}},
+            "NetCashProvidedByUsedInOperatingActivities": {"units": {"USD": [
+                {"form": "10-K", "fp": "FY", "frame": "CY2025", "val": 70},
+                {"form": "10-Q", "fp": "Q1", "frame": "CY2026Q1", "val": 20}]}},
+        }}}
+        rev = ds._series(facts, ds.EDGAR_TAGS["chiffre_affaires"], today=date(2026, 12, 11))
+        self.assertEqual(rev["annuel"], {"2023": 300, "2024": 400, "2025": 500})
+        self.assertEqual(rev["trimestriel"], {"2026Q3": 140})
+        ocf = ds._series(facts, ds.EDGAR_TAGS["flux_tresorerie_operationnel"], annual_only=True, today=date(2026, 12, 11))
+        self.assertEqual(ocf, {"annuel": {"2025": 70}, "trimestriel": {}})
+        old = ds._series({"facts": {"us-gaap": {"Revenues": {"units": {"USD": [{"frame": "CY2015", "val": 5}]}}}}},
+                         ds.EDGAR_TAGS["chiffre_affaires"], today=date(2026, 12, 11))
+        self.assertEqual(old, {})
+
+    def test_next_earnings_in_profile(self):
+        def fake(path, **k):
+            if path == "/calendar/earnings":
+                self.assertEqual(k["symbol"], "REGN")
+                return {"earningsCalendar": [{"symbol": "REGN", "date": "2027-02-03", "hour": "bmo", "epsEstimate": 19.5},
+                                             {"symbol": "REGN", "date": "2027-01-30", "hour": "amc"}]}
+            return {}
+        with mock.patch.object(ds, "_finnhub", fake):
+            nxt = ds.finnhub_profile("REGN")["prochains_resultats"]
+        self.assertEqual((nxt["date"], nxt["moment"]), ("2027-01-30", "après clôture"))
+        with mock.patch.object(ds, "_finnhub", lambda path, **k: {}):
+            self.assertIsNone(ds.finnhub_profile("SGOV")["prochains_resultats"])
+
     def test_missing_keys_do_not_crash(self):
         with mock.patch.dict(os.environ, {"FRED_API_KEY": "", "FINNHUB_API_KEY": "", "SEC_USER_AGENT": ""}):
             self.assertIn("indisponible", ds.macro())

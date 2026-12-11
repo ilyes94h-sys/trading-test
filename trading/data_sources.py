@@ -168,6 +168,10 @@ def _finnhub(path: str, **params):
             time.sleep(2 * (attempt + 1))
 
 
+EARNINGS_HOURS = {"bmo": "avant ouverture", "amc": "après clôture", "dmh": "pendant la séance"}
+EARNINGS_HORIZON_DAYS = 90  # fiche : prochains résultats sur 3 mois (un trimestre)
+
+
 def earnings_calendar(symbols: list[str], days: int = 14) -> dict:
     today = date.today()
     try:
@@ -208,19 +212,34 @@ def finnhub_profile(symbol: str) -> dict:
                                      "conserver": r.get("hold"), "vente": r.get("sell"), "vente_forte": r.get("strongSell")}
     except Exception as e:
         out["avis_analystes"] = f"indisponible ({_clean(e, 80)})"
+    try:
+        today = date.today()
+        cal = _finnhub("/calendar/earnings", symbol=symbol, **{
+            "from": today.isoformat(), "to": (today + timedelta(days=EARNINGS_HORIZON_DAYS)).isoformat()})
+        nxt = sorted((e for e in cal.get("earningsCalendar", []) if e.get("symbol") == symbol and e.get("date")),
+                     key=lambda e: e["date"])
+        out["prochains_resultats"] = {
+            "date": nxt[0]["date"], "moment": EARNINGS_HOURS.get(nxt[0].get("hour"), "heure non précisée"),
+            "bpa_attendu": nxt[0].get("epsEstimate"), "ca_attendu": nxt[0].get("revenueEstimate")} if nxt else None
+    except Exception as e:
+        out["prochains_resultats"] = f"indisponible ({_clean(e, 80)})"
     return out
 
 
 # --- SEC EDGAR ----------------------------------------------------------------------------
-EDGAR_TAGS = {
-    "chiffre_affaires": ["Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax", "SalesRevenueNet"],
+EDGAR_TAGS = {  # par ordre de préférence ; les entreprises changent d'étiquette au fil des ans (ex. Revenues → RevenueFrom…)
+    "chiffre_affaires": ["RevenueFromContractWithCustomerExcludingAssessedTax", "Revenues",
+                         "RevenueFromContractWithCustomerIncludingAssessedTax", "SalesRevenueNet"],
     "resultat_operationnel": ["OperatingIncomeLoss"],
-    "resultat_net": ["NetIncomeLoss"],
+    "resultat_net": ["NetIncomeLoss", "ProfitLoss", "NetIncomeLossAvailableToCommonStockholdersBasic"],
     "bpa_dilue": ["EarningsPerShareDiluted"],
-    "tresorerie": ["CashAndCashEquivalentsAtCarryingValue"],
+    "tresorerie": ["CashAndCashEquivalentsAtCarryingValue",
+                   "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents"],
     "dette_long_terme": ["LongTermDebtNoncurrent", "LongTermDebt"],
     "flux_tresorerie_operationnel": ["NetCashProvidedByUsedInOperatingActivities"],
 }
+EDGAR_ANNUAL_ONLY = {"flux_tresorerie_operationnel"}  # les 10-Q donnent des cumuls depuis janvier, pas des trimestres
+EDGAR_MAX_AGE_YEARS = {"annuel": 5, "trimestriel": 3}  # au-delà, la donnée est trop vieille pour être utile
 
 
 def _sec_headers() -> dict:
@@ -241,27 +260,42 @@ def _cik(symbol: str) -> str | None:
     return None
 
 
-def _series(facts: dict, tags: list[str], unit_pref=("USD", "USD/shares")) -> dict:
+def _series(facts: dict, tags: list[str], unit_pref=("USD", "USD/shares"), annual_only: bool = False,
+            today: date | None = None) -> dict:
+    """Derniers exercices et trimestres d'un indicateur, toutes étiquettes confondues.
+
+    La SEC attribue chaque période (« frame » CY2024, CY2025Q3, CY2025Q3I pour un bilan) à un seul chiffre par étiquette.
+    Pour chaque période, on garde l'étiquette la plus haute dans `tags` ; les périodes trop anciennes sont écartées,
+    pour qu'une étiquette abandonnée (chiffres de 2017) ne passe jamais pour la donnée du moment."""
     gaap = facts.get("facts", {}).get("us-gaap", {})
-    for tag in tags:
+    year = (today or date.today()).year
+    annual: dict = {}
+    quarterly: dict = {}
+    for tag in reversed(tags):  # la plus prioritaire en dernier : elle écrase les autres sur une même période
         units = gaap.get(tag, {}).get("units", {})
         unit = next((u for u in unit_pref if u in units), None)
         if not unit:
             continue
-        rows = units[unit]
-        annual = {}
+        for r in units[unit]:
+            frame = str(r.get("frame") or "")
+            if not frame.startswith("CY") or "val" not in r:
+                continue
+            period = frame[2:]
+            if period.endswith("I"):
+                period = period[:-1]
+            if len(period) == 4 and not frame.endswith("I"):
+                target, age = annual, EDGAR_MAX_AGE_YEARS["annuel"]
+            elif "Q" in period:
+                target, age = quarterly, EDGAR_MAX_AGE_YEARS["trimestriel"]
+            else:
+                continue
+            if period[:4].isdigit() and int(period[:4]) >= year - age:
+                target[period] = r["val"]
+    if annual_only:
         quarterly = {}
-        for r in rows:
-            if r.get("form") == "10-K" and r.get("fp") == "FY" and r.get("frame", "").startswith("CY") and len(r["frame"]) == 6:
-                annual[r["frame"][2:]] = r["val"]
-            elif r.get("form") in ("10-Q", "10-K") and r.get("frame", "").startswith("CY") and "Q" in r.get("frame", "") \
-                    and not r["frame"].endswith("I"):
-                quarterly[r["frame"][2:]] = r["val"]
-            elif r.get("frame", "").endswith("I"):  # valeur à une date (bilan)
-                quarterly[r["frame"][2:-1]] = r["val"]
-        if annual or quarterly:
-            return {"annuel": dict(sorted(annual.items())[-3:]), "trimestriel": dict(sorted(quarterly.items())[-5:])}
-    return {}
+    if not annual and not quarterly:
+        return {}
+    return {"annuel": dict(sorted(annual.items())[-3:]), "trimestriel": dict(sorted(quarterly.items())[-5:])}
 
 
 def edgar_financials(symbol: str) -> dict:
@@ -272,7 +306,7 @@ def edgar_financials(symbol: str) -> dict:
         facts = _get_json(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json", _sec_headers(), timeout=40)
     except Exception as e:
         return {"indisponible": _clean(e, 150)}
-    out = {k: _series(facts, tags) for k, tags in EDGAR_TAGS.items()}
+    out = {k: _series(facts, tags, annual_only=k in EDGAR_ANNUAL_ONLY) for k, tags in EDGAR_TAGS.items()}
     out = {k: v for k, v in out.items() if v}
     out["_source"] = f"SEC EDGAR, {facts.get('entityName', symbol)} (montants en $, BPA en $ par action)"
     return out

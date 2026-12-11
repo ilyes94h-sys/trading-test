@@ -1,7 +1,7 @@
 """Fiche d'un titre : tout ce qu'un agent peut vouloir savoir sur une action ou un ETF, en une commande.
 
-Cours et variations (Alpaca), courbes sur 3 ans (mensuelle), un an (hebdo) et 20 dernières séances (Alpaca), ratios et avis
-d'analystes (Finnhub), comptes officiels (SEC EDGAR), actualités des 7 derniers jours (Alpaca News
+Cours et variations (Alpaca), courbes sur 3 ans (mensuelle), un an (hebdo) et 20 dernières séances (Alpaca), ratios, avis
+d'analystes et date des prochains résultats (Finnhub), comptes officiels (SEC EDGAR), actualités des 7 derniers jours (Alpaca News
 et Finnhub). Chaque partie est facultative : une source en panne affiche « indisponible » sans
 empêcher le reste.
 """
@@ -114,6 +114,17 @@ def _finnhub_lines(profile: dict) -> list[str]:
         lines.append(f"Avis des analystes (Finnhub) : {rec}")
     else:
         lines.append("Avis des analystes (Finnhub) : aucun.")
+    if "prochains_resultats" in profile:
+        nxt = profile["prochains_resultats"]
+        if isinstance(nxt, dict):
+            extra = "".join(f" · {label} {_amount(nxt[k])}" for k, label in (("bpa_attendu", "BPA attendu"), ("ca_attendu", "CA attendu"))
+                            if isinstance(nxt.get(k), (int, float)))
+            lines.append(f"Prochains résultats (Finnhub) : {nxt.get('date')}, {nxt.get('moment')}{extra}")
+        elif nxt:
+            lines.append(f"Prochains résultats (Finnhub) : {nxt}")
+        else:
+            lines.append(f"Prochains résultats (Finnhub) : aucune date annoncée dans les "
+                         f"{data_sources.EARNINGS_HORIZON_DAYS} prochains jours.")
     return lines
 
 
