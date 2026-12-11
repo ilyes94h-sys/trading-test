@@ -20,9 +20,12 @@ class TestReleve(unittest.TestCase):
         self.updates, self.sent, self.offsets = [], [], []
 
     def fake_call(self, method, payload):
-        if method == "getUpdates":
-            self.offsets.append(payload["offset"])
-            return {"result": [u for u in self.updates if u["update_id"] >= payload["offset"]]}
+        if method == "getUpdates":  # comme Telegram : un offset efface toutes les réponses de numéro plus petit
+            off = payload.get("offset")
+            self.offsets.append(off)
+            if off is not None:
+                self.updates = [u for u in self.updates if u["update_id"] >= off]
+            return {"result": list(self.updates)}
         if method == "sendMessage":
             self.sent.append(payload["text"])
         return {"ok": True}
@@ -39,10 +42,21 @@ class TestReleve(unittest.TestCase):
             self.assertEqual(telegram.releve(), 0)           # rien de neuf, fichier inchangé
             answers = telegram.fetch_answers(db.connect(":memory:"))
         self.assertEqual(answers, {"ABC123": True, "DEF456": False})   # l'inconnu (666) est ignoré
-        self.assertEqual(self.offsets, [0, 13, 13])                     # pas de relecture en arrière
+        self.assertEqual(self.offsets, [None, 13, None, None])         # lecture sans rien effacer, puis confirmation
         self.assertEqual(len(self.sent), 2)                             # confirmation sur ton téléphone
         text = telegram.releve_path().read_text()
         self.assertEqual(text.count("offset="), 1)
+
+    def test_answer_survives_telegram_renumbering(self):
+        """Le 11/12, l'offset gardé (995827498) dépassait les nouveaux numéros de Telegram : l'accord était effacé."""
+        telegram.releve_path().write_text("offset=995827498\n")
+        self.updates = [self.msg(5001, "/start"), {"update_id": 5002, "callback_query":
+                        {"id": "q", "from": {"id": 42}, "data": "OUI WE3TMR"}}]
+        with mock.patch.object(telegram, "_call", self.fake_call):
+            self.assertEqual(telegram.releve(), 1)
+            self.assertEqual(telegram.releve(), 0)                              # pas compté deux fois
+        self.assertIn("OUI WE3TMR", telegram.releve_path().read_text())
+        self.assertIn("offset=5003", telegram.releve_path().read_text())
 
     def test_manual_file_has_last_word(self):
         telegram.releve_path().write_text("OUI ABC123\noffset=5\n")

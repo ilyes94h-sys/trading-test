@@ -142,15 +142,25 @@ def _releve_offset() -> int:
 def _poll(offset: int) -> tuple[list[tuple[str, bool]], int] | None:
     """Réponses OUI/NON de ton compte depuis offset, dans l'ordre, et prochain offset. None si erreur."""
     chat_id = str(os.environ["TELEGRAM_CHAT_ID"])
+    kinds = ["message", "callback_query"]
     try:
-        res = _call("getUpdates", {"offset": offset, "timeout": 0,
-                                   "allowed_updates": ["message", "callback_query"]})
+        # Lecture SANS offset : elle n'efface rien chez Telegram. Avec un offset trop grand, Telegram efface
+        # toutes les réponses de numéro plus petit avant même qu'on les voie.
+        res = _call("getUpdates", {"timeout": 0, "allowed_updates": kinds})
     except Exception as e:
         print(f"[telegram] lecture impossible : {e}")
         return None
+    updates = res.get("result", []) or []
+    ids = [u["update_id"] for u in updates]
+    if ids and max(ids) < offset:
+        # Telegram a changé de numérotation (nouveau bot, ou plus d'une semaine sans message) : on repart de là
+        print(f"[telegram] numérotation changée ({max(ids)} < {offset}) : relève reprise au début")
+        offset = min(ids)
     found: list[tuple[str, bool]] = []
     last = offset - 1
-    for upd in res.get("result", []):
+    for upd in sorted(updates, key=lambda u: u["update_id"]):
+        if upd["update_id"] < offset:
+            continue  # déjà relevée
         last = max(last, upd["update_id"])
         if "callback_query" in upd:
             cq = upd["callback_query"]
@@ -166,6 +176,11 @@ def _poll(offset: int) -> tuple[list[tuple[str, bool]], int] | None:
             continue  # message d'un inconnu : ignoré
         for m in ANSWER_RE.finditer(text or ""):
             found.append((m.group(2).upper(), m.group(1).upper() == "OUI"))
+    if last >= offset:  # tout est lu : Telegram peut maintenant oublier ces messages
+        try:
+            _call("getUpdates", {"offset": last + 1, "timeout": 0, "allowed_updates": kinds})
+        except Exception:
+            pass  # sans gravité : on les relira, et l'offset gardé évite de les compter deux fois
     return found, max(last + 1, offset)
 
 
