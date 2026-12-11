@@ -203,8 +203,10 @@ def risk_rules_text() -> str:
     return "\n".join([
         f"- Un ordre ≤ {c.MAX_TRADE_PCT:.0%} du portefeuille, une action ≤ {c.MAX_POSITION_PCT:.0%} ; "
         f"un ETF large ({', '.join(sorted(c.BROAD_ETFS))}) ≤ {c.BROAD_ETF_MAX_POSITION_PCT:.0%} ; "
-        f"un ETF monétaire ({', '.join(sorted(c.MONEY_MARKET_ETFS))}) ≤ {c.MONEY_MARKET_MAX_POSITION_PCT:.0%}. "
-        f"Ces plafonds valent pour chaque ETF. Au plus {c.MAX_POSITIONS} titres différents détenus en même temps (achats en attente compris).",
+        f"un ETF monétaire ({', '.join(sorted(c.MONEY_MARKET_ETFS))}) ≤ {c.MONEY_MARKET_MAX_POSITION_PCT:.0%} ; "
+        f"un ETF obligataire du Trésor US court ou moyen terme, indexé inflation ou agrégé US ({', '.join(sorted(c.SAFE_BOND_ETFS))}) "
+        f"≤ {c.SAFE_BOND_MAX_POSITION_PCT:.0%} ; tout autre ETF (obligations longues, d'entreprise ou à haut rendement, or, secteurs…) "
+        f"≤ {c.MAX_POSITION_PCT:.0%}. Ces plafonds valent pour chaque ETF. Au plus {c.MAX_POSITIONS} titres différents détenus en même temps (achats en attente compris).",
         f"- Au-dessus de {c.APPROVAL_THRESHOLD_PCT:.0%} du portefeuille, un achat attend l'accord d'Ilyes (exécuté au réveil suivant s'il accepte). "
         f"Idem dès que les achats cumulés du réveil dépassent {c.WAKE_BUYS_APPROVAL_PCT:.0%}.",
         f"- Réserve de cash {c.CASH_RESERVE_PCT:.0%}. Pas de levier, pas de vente à découvert, ordres à cours limité seulement.",

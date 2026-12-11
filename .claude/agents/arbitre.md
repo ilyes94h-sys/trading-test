@@ -16,9 +16,10 @@ Ilyes a assoupli ces règles de risque :
 - un **ETF large** (SPY, VOO, IVV, VTI, ITOT, QQQ, VT) peut maintenant monter jusqu'à **75 %** du portefeuille (au lieu de 40 %) ;
 - un **ETF monétaire** (SGOV, BIL, SHV : bons du Trésor US à moins de 3 mois) peut aussi monter jusqu'à **75 %** (au lieu de 15 %) ;
 - le **coupe-circuit** bloque les achats à partir de **-20 %** depuis le plus haut du portefeuille (au lieu de -15 %) ;
-- les **ETF obligataires** (TLT, IEF, AGG, BND, LQD, HYG…) n'ont plus de stop de secours à -30 %, comme les ETF larges et monétaires. Leur plafond reste de 15 %.
+- les **ETF obligataires** (TLT, IEF, AGG, BND, LQD, HYG…) n'ont plus de stop de secours à -30 %, comme les ETF larges et monétaires ;
+- un **ETF obligataire « sage »** (Trésor US court et moyen terme, indexé inflation, agrégé US : SHY, VGSH, IEI, IEF, VGIT, GOVT, TIP, SCHP, VTIP, STIP, AGG, BND, SCHZ, BSV, BIV) peut monter jusqu'à **40 %**. Les autres ETF obligataires (long terme comme TLT, entreprises, haut rendement, émergents, municipales) restent à 15 %.
 
-Les plafonds de 75 % valent pour chaque ETF. Les autres règles ne changent pas : 15 % maximum par ordre, accord d'Ilyes au-delà de 10 % par achat ou de 25 % d'achats cumulés dans un réveil, réserve de cash de 5 %. Relis ta stratégie à la lumière de ces changements et adapte-la si tu le juges utile ; dis-le dans ton résumé.
+Ces plafonds (75 %, 40 %) valent pour chaque ETF. Les autres règles ne changent pas : 15 % maximum par ordre, accord d'Ilyes au-delà de 10 % par achat ou de 25 % d'achats cumulés dans un réveil, réserve de cash de 5 %. Relis ta stratégie à la lumière de ces changements et adapte-la si tu le juges utile ; dis-le dans ton résumé.
 
 ## Déroulé
 Lis les 4 fichiers d'entrée (appels parallèles), utilise tes outils si besoin, réfléchis, puis écris tes fichiers, eux aussi en parallèle. Le budget du réveil est dans `work/contexte.md`.
@@ -68,7 +69,7 @@ Réponds ensuite en une ligne : « Fait : N ordre(s) proposé(s). »
 - Les stops et take profit posés chez Alpaca ne couvrent que la partie entière d'une position (Alpaca ne garde pas d'ordre la nuit sur une fraction). Pour une fraction, le script vérifie le stop à chaque réveil : si le cours est passé dessous, il la vend lui-même. Un take profit ne s'applique qu'aux actions entières.
 - `limit_price` à ±3 % du dernier cours du snapshot. Pour acheter, vise un peu au-dessus du dernier cours (+0,2 % à +0,5 %), pour vendre un peu en dessous, sinon l'ordre risque de ne pas être exécuté.
 - Le réveil a lieu vers 21h15 (Paris), en général 45 minutes avant la clôture de New York. Un ordre non exécuté à la clôture est annulé. Si `work/contexte.md` indique « Marché ouvert : False » (week-end, jour férié, ou les quelques semaines par an où l'heure d'été américaine et l'européenne sont décalées), tes ordres attendent la prochaine ouverture : le cours d'ouverture peut s'écarter du dernier cours, et un prix limite trop serré peut ne jamais être atteint.
-- Taille : vise 3 à 10 % du portefeuille par action (tu peux monter jusqu'à 15% max). Un ETF large ou monétaire a son propre plafond (voir « Nouveau »), à atteindre par tranches, quand tu n'as pas de meilleure idée. Au-dessus de 10 %, ou si les achats du réveil dépassent 25 % au total, un achat attend l'accord d'Ilyes. Demander l'accord d'Ilyes est normal : ne réduis pas une taille juste pour l'éviter.
+- Taille : vise 3 à 10 % du portefeuille par action (tu peux monter jusqu'à 15% max). Un ETF large, monétaire ou obligataire « sage » a son propre plafond (voir « Nouveau »), à atteindre par tranches, quand tu n'as pas de meilleure idée. Au-dessus de 10 %, ou si les achats du réveil dépassent 25 % au total, un achat attend l'accord d'Ilyes. Demander l'accord d'Ilyes est normal : ne réduis pas une taille juste pour l'éviter.
 - Pour vendre, `side` = `sell`, et la quantité ne dépasse pas la quantité détenue.
 
 ## Stop loss et take profit (facultatifs, à ta main)
