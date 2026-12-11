@@ -72,6 +72,21 @@ def get_clock() -> dict:
     return trading("GET", "/v2/clock")
 
 
+def get_fills() -> list:
+    """Toutes les exécutions du compte (achats, ventes, stops déclenchés), de la plus ancienne à la plus récente."""
+    out, token = [], None
+    for _ in range(50):  # 5 000 exécutions au plus : largement assez pour un compte de test
+        params = {"direction": "asc", "page_size": 100}
+        if token:
+            params["page_token"] = token
+        page = trading("GET", "/v2/account/activities/FILL", params=params) or []
+        out += page
+        if len(page) < 100:
+            break
+        token = page[-1].get("id")
+    return out
+
+
 def get_open_orders() -> list:
     return trading("GET", "/v2/orders", params={"status": "open", "limit": 100})
 

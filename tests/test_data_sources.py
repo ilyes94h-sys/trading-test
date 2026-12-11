@@ -74,6 +74,7 @@ class TestDataSources(unittest.TestCase):
                          ["2021", "2022", "2023", "2024", "2025"])                   # 5 derniers exercices
 
     def test_next_earnings_in_profile(self):
+        from datetime import date
         def fake(path, **k):
             if path == "/calendar/earnings":
                 self.assertEqual(k["symbol"], "REGN")
@@ -83,6 +84,8 @@ class TestDataSources(unittest.TestCase):
         with mock.patch.object(ds, "_finnhub", fake):
             nxt = ds.finnhub_profile("REGN")["prochains_resultats"]
         self.assertEqual((nxt["date"], nxt["moment"]), ("2027-01-30", "après clôture"))
+        self.assertEqual(ds.days_until("2027-01-28", date(2026, 12, 11)), 48)
+        self.assertIsNone(ds.days_until(None))
         with mock.patch.object(ds, "_finnhub", lambda path, **k: {}):
             self.assertIsNone(ds.finnhub_profile("SGOV")["prochains_resultats"])
 
@@ -111,6 +114,7 @@ class TestDataSources(unittest.TestCase):
         with mock.patch.object(ds, "_finnhub", lambda *a, **k: fake):
             out = ds.earnings_calendar(["AAPL"])
         self.assertEqual(out["prochains_resultats"][0]["moment"], "après clôture")
+        self.assertIsInstance(out["prochains_resultats"][0]["dans_jours"], int)
         self.assertEqual(len(out["prochains_resultats"]), 1)
 
 

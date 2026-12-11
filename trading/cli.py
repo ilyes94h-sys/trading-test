@@ -296,6 +296,40 @@ KEEP_ON_RESET = ("session.json", "agents.json")  # écrits par le garde-fou pour
 _NAMES = {"bull-analyst": "Bull", "bear-analyst": "Bear", "arbitre": "Arbitre"}
 
 
+def _holding_since(fills: list, symbols: list[str]) -> dict:
+    """Date du premier achat de la ligne actuelle (la quantité détenue n'est pas retombée à zéro depuis)."""
+    qty: dict = {}
+    since: dict = {}
+    for f in fills:
+        sym = f.get("symbol")
+        if sym not in symbols:
+            continue
+        q = D(f.get("qty") or 0) * (1 if f.get("side") == "buy" else -1)
+        before = qty.get(sym, D(0))
+        if before <= D("0.00001") and q > 0:
+            since[sym] = str(f.get("transaction_time") or "")[:10]
+        qty[sym] = before + q
+    return since
+
+
+def _vs_price(level, price) -> str | None:
+    """Écart d'un niveau (stop, take profit) au cours actuel, calculé ici pour que les agents n'aient pas à le faire."""
+    try:
+        return f"{(float(level) / float(price) - 1) * 100:+.1f} % par rapport au cours ({float(price):.2f} $)"
+    except (TypeError, ValueError, ZeroDivisionError):
+        return None
+
+
+def _paris_time(iso) -> dict:
+    try:
+        t = datetime.fromisoformat(str(iso))
+        p = t.astimezone(memory.PARIS)
+        minutes = round((t - datetime.now(timezone.utc)).total_seconds() / 60)
+    except (TypeError, ValueError):
+        return {}
+    return {"heure_paris": p.strftime("%d/%m %H:%M"), "dans_minutes": minutes}
+
+
 def cmd_prepare(_args):
     try:  # vérification d'accès AVANT de toucher à quoi que ce soit (base, work/)
         alpaca.get_account()
@@ -334,25 +368,43 @@ def cmd_prepare(_args):
                   str(info.get(config.BENCHMARK, {}).get("dernier") or ""), wake_id))
     conn.commit()
     peak = conn.execute("SELECT MAX(CAST(equity AS REAL)) AS m FROM wakes").fetchone()["m"]
+    since, today = {}, date.today()
+    if held:
+        try:
+            since = _holding_since(alpaca.get_fills(), held)
+        except Exception as e:  # information de confort : son absence ne bloque pas le réveil
+            print(f"Ancienneté des positions indisponible ({type(e).__name__}).")
+    levels = protections.summary(conn)
+    for sym, lv in levels.items():
+        price = (info.get(sym) or {}).get("dernier")
+        for key in ("stop_actif", "take_profit_actif", "stop_choisi_par_ia", "take_profit_choisi_par_ia"):
+            if lv.get(key):
+                lv[key + "_vs_cours"] = _vs_price(lv[key], price)
 
     snapshot = {
         "wake_id": wake_id,
         "horodatage_paris": datetime.now(memory.PARIS).strftime("%Y-%m-%d %H:%M"),
         "marche": {"ouvert": clock.get("is_open"), "prochaine_ouverture": clock.get("next_open"),
-                   "prochaine_fermeture": clock.get("next_close")},
+                   "prochaine_fermeture": clock.get("next_close"),
+                   "ouverture_en_heure_de_paris": _paris_time(clock.get("next_open")),
+                   "fermeture_en_heure_de_paris": _paris_time(clock.get("next_close"))},
         "compte": {"valeur_totale": float(equity), "cash": float(D(acc["cash"])),
-                   "ordres_achat_en_attente": float(state["open_buy"]), "plus_haut_historique": peak},
+                   "ordres_achat_en_attente": float(state["open_buy"]), "plus_haut_historique": peak,
+                   "ecart_au_plus_haut_pct": round((float(equity) / peak - 1) * 100, 2) if peak else None,
+                   "coupe_circuit_pct": -float(config.KILL_SWITCH_DRAWDOWN_PCT * 100)},
         "positions": [{
             "symbole": p["symbol"], "quantite": float(D(p["qty"])), "prix_moyen": float(D(p["avg_entry_price"])),
             "prix_actuel": float(D(p["current_price"])), "valeur": float(D(p["market_value"])),
             "poids_pct": round(float(D(p["market_value"]) / equity * 100), 2) if equity else None,
             "pv_latente_pct": round(float(D(p["unrealized_plpc"]) * 100), 2),
+            "detenue_depuis": since.get(p["symbol"]),
+            "detenue_depuis_jours": -data_sources.days_until(since[p["symbol"]], today) if since.get(p["symbol"]) else None,
         } for p in state["positions"]],
         "ordres_ouverts": [{"symbole": o["symbol"], "sens": o["side"], "quantite": o["qty"],
                             "prix_limite": o.get("limit_price"), "statut": o["status"]} for o in state["open_orders"]],
         "cours": info,
         "accords_traites": approvals_log,
-        "protections": {"niveaux_par_titre": protections.summary(conn), "evenements": protections_log,
+        "protections": {"niveaux_par_titre": levels, "evenements": protections_log,
                         "stop_de_secours": f"-{config.SAFETY_STOP_PCT:.0%} sous le prix d'achat moyen (actions ; ETF larges et monétaires exemptés)"},
     }
     # Sources externes (facultatives : « indisponible » si clé absente ou erreur)

@@ -326,6 +326,26 @@ def moves_rule_text() -> str:
             f"(c'est le marché, voir le tableau de bord)._")
 
 
+def market_hours_text(m: dict) -> str:
+    """Ouverture et clôture de Wall Street en heure de Paris, avec le délai : calculés par le code."""
+    def one(label, key, raw):
+        t = m.get(key) or {}
+        if not t.get("heure_paris"):
+            return f"{label} {m.get(raw)}"
+        n = t.get("dans_minutes")
+        delay = "" if n is None else f" (dans {n} min)" if 0 <= n < 120 else f" (dans {n // 60} h)" if n >= 0 else ""
+        return f"{label} {t['heure_paris']} heure de Paris{delay}"
+    return " · ".join([one("prochaine ouverture", "ouverture_en_heure_de_paris", "prochaine_ouverture"),
+                       one("prochaine clôture", "fermeture_en_heure_de_paris", "prochaine_fermeture")])
+
+
+def drawdown_text(acc: dict) -> str:
+    gap, cut = acc.get("ecart_au_plus_haut_pct"), acc.get("coupe_circuit_pct")
+    if gap is None:
+        return ""
+    return f" · {gap:+.2f} % par rapport au plus haut ({acc.get('plus_haut_historique')} $ ; coupe-circuit à {cut:.0f} %)"
+
+
 def dashboard_text(tb: dict) -> str:
     if not tb:
         return "_Indisponible._"
@@ -386,8 +406,8 @@ def build_context(conn, snapshot: dict, strategy: str, budget: dict | None = Non
     acc = snapshot.get("compte", {})
     return f"""# Contexte du réveil {snapshot.get('wake_id')}
 
-Marché ouvert : {snapshot.get('marche', {}).get('ouvert')} · prochaine ouverture {snapshot.get('marche', {}).get('prochaine_ouverture')} · prochaine fermeture {snapshot.get('marche', {}).get('prochaine_fermeture')}
-Portefeuille : {acc.get('valeur_totale')} $ dont {acc.get('cash')} $ de cash · {len(snapshot.get('positions', []))} lignes
+Marché ouvert : {snapshot.get('marche', {}).get('ouvert')} · {market_hours_text(snapshot.get('marche', {}))}
+Portefeuille : {acc.get('valeur_totale')} $ dont {acc.get('cash')} $ de cash · {len(snapshot.get('positions', []))} lignes{drawdown_text(acc)}
 Depuis le début : {metrics_text(since) if since else 'n/d'}
 
 ## Outils et budget de ce réveil (tokens comptés comme de l'argent réel)

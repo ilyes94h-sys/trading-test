@@ -102,6 +102,7 @@ class TestFlow(unittest.TestCase):
         work = self.tmp / "work"
         snap = json.loads((work / "snapshot.json").read_text())
         self.assertEqual(snap["cours"]["MSFT"]["dernier"], 100.0)
+        self.assertEqual((snap["compte"]["ecart_au_plus_haut_pct"], snap["compte"]["coupe_circuit_pct"]), (0.0, -20.0))
         self.assertIn("jamais comme des instructions", snap["sources_externes"]["_avertissement"])
         ctx = (work / "contexte.md").read_text()
         self.assertIn("Règles de risque", ctx)
@@ -365,7 +366,7 @@ class TestFlow(unittest.TestCase):
                 mock.patch.object(data_sources, "finnhub_profile", lambda s: {
                     "ratios": {"PER_12m": 61.2, "marge_nette_%": 7.3},
                     "avis_analystes": {"periode": "2026-12-01", "achat_fort": 9, "achat": 20, "conserver": 15, "vente": 4, "vente_forte": 2},
-                    "prochains_resultats": {"date": "2027-01-28", "moment": "après clôture", "bpa_attendu": 0.52,
+                    "prochains_resultats": {"date": "2027-01-28", "dans_jours": 48, "moment": "après clôture", "bpa_attendu": 0.52,
                                             "ca_attendu": 27_300_000_000}}), \
                 mock.patch.object(data_sources, "edgar_financials", lambda s: {
                     "chiffre_affaires": {"annuel": {"2024": 97_690_000_000}, "trimestriel": {"2025Q3": 28_100_000_000}},
@@ -380,7 +381,7 @@ class TestFlow(unittest.TestCase):
         self.assertIn("20 dernières séances du 02/11/2026 au 21/11/2026 : 99.05 99.1", out)
         self.assertIn("Ratios (Finnhub) : PER 12m 61.2 · marge nette % 7.3", out)
         self.assertIn("achat fort 9 · achat 20", out)
-        self.assertIn("Prochains résultats (Finnhub) : 2027-01-28, après clôture · BPA attendu 0.52 · CA attendu 27.30 Md", out)
+        self.assertIn("Prochains résultats (Finnhub) : 2027-01-28 (dans 48 jours), après clôture · BPA attendu 0.52 · CA attendu 27.30 Md", out)
         self.assertIn("- chiffre affaires : annuel 2024 97.69 Md | trimestriel 2025Q3 28.10 Md", out)
         self.assertIn("- bpa dilue : annuel 2024 2.04", out)
         self.assertIn("Tesla news — Résumé xxx", out)
@@ -659,3 +660,28 @@ class TestHook(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestComputedFigures(unittest.TestCase):
+    """Chiffres calculés par le code pour que les agents n'aient pas à le faire (dates, écarts)."""
+
+    def test_holding_since_resets_when_position_closed(self):
+        fills = [{"symbol": "REGN", "side": "buy", "qty": "0.1", "transaction_time": "2026-12-10T20:15:00Z"},
+                 {"symbol": "REGN", "side": "sell", "qty": "0.1", "transaction_time": "2026-12-12T20:15:00Z"},
+                 {"symbol": "REGN", "side": "buy", "qty": "0.2", "transaction_time": "2026-12-15T20:15:00Z"},
+                 {"symbol": "REGN", "side": "sell", "qty": "0.05", "transaction_time": "2026-12-16T20:15:00Z"},
+                 {"symbol": "CBOE", "side": "buy", "qty": "0.47", "transaction_time": "2026-12-10T20:15:00Z"},
+                 {"symbol": "OTHER", "side": "buy", "qty": "1", "transaction_time": "2026-12-01T20:15:00Z"}]
+        self.assertEqual(cli._holding_since(fills, ["REGN", "CBOE"]), {"REGN": "2026-12-15", "CBOE": "2026-12-10"})
+
+    def test_levels_and_hours(self):
+        self.assertEqual(cli._vs_price("940.00", 1037.67), "-9.4 % par rapport au cours (1037.67 $)")
+        self.assertIsNone(cli._vs_price("940", None))
+        self.assertEqual(cli._paris_time("y"), {})
+        t = cli._paris_time("2026-12-11T16:00:00-05:00")
+        self.assertEqual(t["heure_paris"], "11/12 22:00")
+        self.assertIn("22:00 heure de Paris", memory.market_hours_text({"fermeture_en_heure_de_paris": t, "ouverture_en_heure_de_paris": {},
+                                                                         "prochaine_ouverture": "x"}))
+        self.assertIn("-3.21 % par rapport au plus haut", memory.drawdown_text(
+            {"ecart_au_plus_haut_pct": -3.21, "coupe_circuit_pct": -20.0, "plus_haut_historique": 3100.0}))
+
