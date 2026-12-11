@@ -89,10 +89,12 @@ class TestVerify(unittest.TestCase):
         self.assertEqual(v.status, REJECTED)
         self.assertIn("dépasserait", v.reason)
 
-    def test_broad_etf_line_cap_is_40_percent(self):
-        etf = {**buy(), "symbol": "SPY"}                              # 4 008 $ de plus
-        self.assertEqual(verify_order(etf, ctx(held_value=D("30000"))).status, OK)        # 34 %
-        self.assertEqual(verify_order(etf, ctx(held_value=D("36500"))).status, REJECTED)  # 40,5 %
+    def test_broad_and_money_market_etf_line_cap_is_75_percent(self):
+        for sym in ("SPY", "SGOV", "BIL", "SHV"):
+            etf = {**buy(), "symbol": sym}                            # 4 008 $ de plus
+            self.assertEqual(verify_order(etf, ctx(held_value=D("70000"))).status, OK, sym)        # 74 %
+            self.assertEqual(verify_order(etf, ctx(held_value=D("71500"))).status, REJECTED, sym)  # 75,5 %
+        self.assertEqual(verify_order({**buy(), "symbol": "TLT"}, ctx(held_value=D("12000"))).status, REJECTED)  # autre ETF : 15 %
         self.assertEqual(verify_order(buy(), ctx(held_value=D("12000"))).status, REJECTED)  # action : 15 %
 
     def test_max_positions(self):
@@ -100,7 +102,8 @@ class TestVerify(unittest.TestCase):
         self.assertEqual(verify_order(buy(), ctx(position_count=15, held_qty=D("1"), held_value=D("100"))).status, OK)
 
     def test_kill_switch_blocks_buys_not_sells(self):
-        c = ctx(equity=D("80000"), peak_equity=D("100000"), held_qty=D("50"), held_value=D("5000"))
+        self.assertEqual(verify_order(buy(qty=10), ctx(equity=D("82000"), peak_equity=D("100000"))).status, OK)  # -18 % : passe
+        c = ctx(equity=D("79000"), peak_equity=D("100000"), held_qty=D("50"), held_value=D("5000"))     # -21 % : bloqué
         self.assertEqual(verify_order(buy(qty=10), c).status, REJECTED)
         sell = {**buy(qty=10, price="99.80"), "side": "sell"}
         self.assertEqual(verify_order(sell, c).status, OK)

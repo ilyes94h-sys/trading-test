@@ -202,13 +202,15 @@ def risk_rules_text() -> str:
     c = config
     return "\n".join([
         f"- Un ordre ≤ {c.MAX_TRADE_PCT:.0%} du portefeuille, une action ≤ {c.MAX_POSITION_PCT:.0%} ; "
-        f"un ETF large ({', '.join(sorted(c.BROAD_ETFS))}) ≤ {c.BROAD_ETF_MAX_POSITION_PCT:.0%}. Au plus {c.MAX_POSITIONS} titres différents détenus en même temps (achats en attente compris).",
+        f"un ETF large ({', '.join(sorted(c.BROAD_ETFS))}) ≤ {c.BROAD_ETF_MAX_POSITION_PCT:.0%} ; "
+        f"un ETF monétaire ({', '.join(sorted(c.MONEY_MARKET_ETFS))}) ≤ {c.MONEY_MARKET_MAX_POSITION_PCT:.0%}. "
+        f"Ces plafonds valent pour chaque ETF. Au plus {c.MAX_POSITIONS} titres différents détenus en même temps (achats en attente compris).",
         f"- Au-dessus de {c.APPROVAL_THRESHOLD_PCT:.0%} du portefeuille, un achat attend l'accord d'Ilyes (exécuté au réveil suivant s'il accepte). "
         f"Idem dès que les achats cumulés du réveil dépassent {c.WAKE_BUYS_APPROVAL_PCT:.0%}.",
         f"- Réserve de cash {c.CASH_RESERVE_PCT:.0%}. Pas de levier, pas de vente à découvert, ordres à cours limité seulement.",
         f"- Prix limite à ±{c.MAX_PRICE_DEVIATION_PCT:.0%} du dernier prix. Max {c.MAX_ORDERS_PER_WAKE} ordres par réveil.",
         f"- Coupe-circuit : achats bloqués si le portefeuille baisse de plus de {c.KILL_SWITCH_DRAWDOWN_PCT:.0%} depuis son plus haut.",
-        f"- Stop de secours : toute action (hors ETF larges) est vendue à -{c.SAFETY_STOP_PCT:.0%} sous son prix d'achat moyen. "
+        f"- Stop de secours : toute action (hors ETF larges et monétaires) est vendue à -{c.SAFETY_STOP_PCT:.0%} sous son prix d'achat moyen. "
         f"Stops et take profit plus serrés : au choix de l'Arbitre (rubrique `protections`). Actions entières : ordre chez Alpaca, "
         f"actif même la nuit. Fractions : vérifiées à chaque réveil, vendues par le script si le cours est sous le stop.",
         f"- Titres > {c.MIN_PRICE} $ et assez liquides. Actions et ETF US uniquement.",
@@ -252,7 +254,7 @@ def budget_text(b: dict) -> str:
 - Réserve : {b.get('reserve_reveil', 0)} recherches ou lectures en plus pour Bull et Bear ensemble, seulement une fois ton quota épuisé et pour une question importante : `python -m trading.cli reserve N "raison en une ligne"` (N de 1 à {config.RESERVE_MAX_PER_REQUEST}). Le script accorde selon le budget du mois.
 
 **Terminal : crédits de ce réveil** : **{cr.get('bull-analyst', 0)} pour Bull, {cr.get('bear-analyst', 0)} pour Bear, {cr.get('arbitre', 0)} pour l'Arbitre**. `fiche` coûte 1 crédit par titre, les autres commandes 1 crédit par appel. Pas de frais de recherche : seuls les tokens des résultats comptent.
-- `python -m trading.cli fiche SYM [SYM2 SYM3]` : **tout sur un titre** coté aux États-Unis (action ou ETF, dans la watchlist ou non) : cours et variations, courbes sur 3 ans (clôture de chaque mois) et sur un an (clôture de chaque semaine), clôtures des 20 dernières séances, ratios et avis d'analystes (Finnhub), comptes officiels (SEC), actualités des 7 derniers jours. Plus fiable qu'une recherche web pour un chiffre.
+- `python -m trading.cli fiche SYM [SYM2 SYM3]` : **tout sur un titre** coté aux États-Unis (action ou ETF, dans la watchlist ou non) : cours et variations, courbes sur 5 ans (clôture de chaque mois) et sur un an (clôture de chaque semaine), clôtures des 20 dernières séances, ratios, avis d'analystes et date des prochains résultats (Finnhub), comptes officiels (SEC, 5 derniers exercices et 5 derniers trimestres), actualités des 7 derniers jours. Plus fiable qu'une recherche web pour un chiffre.
 - `python -m trading.cli screener clé=valeur ...` : **chercher** dans environ 1 700 titres : actions des S&P 500, 400 et 600 (avec leur secteur), grandes valeurs étrangères cotées aux États-Unis (ASML, Novo Nordisk, TotalEnergies, TSMC, Toyota…) et ETF de toutes les classes d'actifs. Les cours sont calculés une fois par réveil.
 {screener_help()}
 - `python -m trading.cli news` : actualités de tout le marché (7 derniers jours, fils Benzinga et Finnhub : Reuters, CNBC, MarketWatch, Yahoo…). Avec 1 à 3 symboles (`news SYM SYM2`), jusqu'à 30 articles sur ces titres, plus que la fiche.{ambiance}

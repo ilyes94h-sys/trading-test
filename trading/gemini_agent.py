@@ -40,7 +40,7 @@ Tu n'as ni terminal ni accès aux fichiers : `work/contexte.md` et `work/snapsho
 Ton dernier message, sans appel de fonction, est ton rapport final, au format demandé : rien d'autre (pas de préambule)."""
 
 TOOLS = [
-    {"name": "fiche", "description": "Tout sur 1 à 3 titres cotés aux États-Unis : cours, courbes sur 3 ans, un an et 20 séances, ratios et avis d'analystes, comptes officiels SEC, actualités des 7 derniers jours. 1 crédit par titre.",
+    {"name": "fiche", "description": "Tout sur 1 à 3 titres cotés aux États-Unis : cours, courbes sur 5 ans, un an et 20 séances, ratios, avis d'analystes et date des prochains résultats, comptes officiels SEC, actualités des 7 derniers jours. 1 crédit par titre.",
      "parameters": {"type": "object", "properties": {"symboles": {"type": "array", "items": {"type": "string"}, "description": "1 à 3 symboles, ex. [\"NVDA\"]"}}, "required": ["symboles"]}},
     {"name": "screener", "description": "Chercher dans environ 1 700 actions et ETF avec des critères clé=valeur (syntaxe dans le mode d'emploi de contexte.md). 1 crédit.",
      "parameters": {"type": "object", "properties": {"criteres": {"type": "array", "items": {"type": "string"}, "description": "ex. [\"type=actions\", \"secteur=sante\", \"tri=haut52\", \"sens=bas\"]"}}, "required": ["criteres"]}},

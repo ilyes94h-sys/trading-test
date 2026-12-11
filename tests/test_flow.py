@@ -353,7 +353,9 @@ class TestFlow(unittest.TestCase):
         with mock.patch.object(alpaca, "data", news), \
                 mock.patch.object(data_sources, "finnhub_profile", lambda s: {
                     "ratios": {"PER_12m": 61.2, "marge_nette_%": 7.3},
-                    "avis_analystes": {"periode": "2026-12-01", "achat_fort": 9, "achat": 20, "conserver": 15, "vente": 4, "vente_forte": 2}}), \
+                    "avis_analystes": {"periode": "2026-12-01", "achat_fort": 9, "achat": 20, "conserver": 15, "vente": 4, "vente_forte": 2},
+                    "prochains_resultats": {"date": "2027-01-28", "moment": "après clôture", "bpa_attendu": 0.52,
+                                            "ca_attendu": 27_300_000_000}}), \
                 mock.patch.object(data_sources, "edgar_financials", lambda s: {
                     "chiffre_affaires": {"annuel": {"2024": 97_690_000_000}, "trimestriel": {"2025Q3": 28_100_000_000}},
                     "bpa_dilue": {"annuel": {"2024": 2.04}}, "_source": "SEC EDGAR, Tesla (montants en $)"}):
@@ -362,10 +364,12 @@ class TestFlow(unittest.TestCase):
         self.assertIn("═══ AMD", out)
         self.assertIn("négociable chez Alpaca", out)
         self.assertIn("Cours : 100.00 $ (veille 99.00)", out)
+        self.assertIn("Courbe sur 5 ans (clôture de chaque mois", out)
         self.assertIn("4 clôtures hebdo du 01/11/2026 au 21/11/2026 : 99 99.35 99.7 100", out)
         self.assertIn("20 dernières séances du 02/11/2026 au 21/11/2026 : 99.05 99.1", out)
         self.assertIn("Ratios (Finnhub) : PER 12m 61.2 · marge nette % 7.3", out)
         self.assertIn("achat fort 9 · achat 20", out)
+        self.assertIn("Prochains résultats (Finnhub) : 2027-01-28, après clôture · BPA attendu 0.52 · CA attendu 27.30 Md", out)
         self.assertIn("- chiffre affaires : annuel 2024 97.69 Md | trimestriel 2025Q3 28.10 Md", out)
         self.assertIn("- bpa dilue : annuel 2024 2.04", out)
         self.assertIn("Tesla news — Résumé xxx", out)
