@@ -119,6 +119,14 @@ MARKET_DASHBOARD = {
 }
 MOVERS_TOP = 6                               # hausses, baisses et volumes du jour (titres ≥ MIN_PRICE)
 
+# --- Mouvements forts (rubriques « Mouvements à expliquer » et « Pistes » du contexte), décision d'Ilyes du 11/12/2026 ---
+# Actions et ETF d'actions : écart à SPY en points (jour, 5 séances), pour ne signaler que ce qui est propre au titre.
+MOVE_HELD_PTS = (4, 8)                       # positions détenues : cause à trouver
+MOVE_WATCH_PTS = (5, 10)                     # watchlist : simples pistes
+# Obligations, or, matières premières, crypto : ne suivent pas SPY, seuils absolus en %.
+MOVE_ABSOLUTE_PCT = (3, 7)
+MOVE_BENCHMARK = "SPY"
+
 # --- Mémoire hiérarchique : nombre de résumés injectés à chaque réveil ---------
 MEMORY_WINDOWS = [
     ("annual", 3, "MÉMOIRE LONG TERME (ANNUELLE)"),
