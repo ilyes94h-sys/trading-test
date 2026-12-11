@@ -30,6 +30,12 @@ BROAD_ETF_MAX_POSITION_PCT = Decimal("0.75")
 # ETF monétaires (bons du Trésor US à moins de 3 mois, quasi du cash rémunéré) : même plafond (Ilyes, 11/12/2026)
 MONEY_MARKET_ETFS = frozenset({"SGOV", "BIL", "SHV"})
 MONEY_MARKET_MAX_POSITION_PCT = Decimal("0.75")
+# ETF obligataires « sages » (Trésor US court et moyen terme, indexé inflation, agrégé US) : 40 % par ligne
+# (Ilyes, 11/12/2026). Les autres obligataires (long terme, entreprises, haut rendement, émergents,
+# municipales) gardent le plafond de 15 %.
+SAFE_BOND_ETFS = frozenset({"SHY", "VGSH", "IEI", "IEF", "VGIT", "GOVT", "TIP", "SCHP", "VTIP", "STIP",
+                            "AGG", "BND", "SCHZ", "BSV", "BIV"})
+SAFE_BOND_MAX_POSITION_PCT = Decimal("0.40")
 APPROVAL_THRESHOLD_PCT = Decimal("0.10")  # au-dessus de 10 % : ton accord sur Telegram
 WAKE_BUYS_APPROVAL_PCT = Decimal("0.25")  # au-delà de 25 % d'achats cumulés dans un réveil : ton accord
 APPROVAL_FOR_SELLS = False                # les ventes (qui réduisent le risque) passent sans accord
