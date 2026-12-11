@@ -102,7 +102,8 @@ class TestVerify(unittest.TestCase):
         self.assertEqual(verify_order(buy(), ctx(position_count=15, held_qty=D("1"), held_value=D("100"))).status, OK)
 
     def test_kill_switch_blocks_buys_not_sells(self):
-        c = ctx(equity=D("80000"), peak_equity=D("100000"), held_qty=D("50"), held_value=D("5000"))
+        self.assertEqual(verify_order(buy(qty=10), ctx(equity=D("82000"), peak_equity=D("100000"))).status, OK)  # -18 % : passe
+        c = ctx(equity=D("79000"), peak_equity=D("100000"), held_qty=D("50"), held_value=D("5000"))     # -21 % : bloqué
         self.assertEqual(verify_order(buy(qty=10), c).status, REJECTED)
         sell = {**buy(qty=10, price="99.80"), "side": "sell"}
         self.assertEqual(verify_order(sell, c).status, OK)

@@ -39,7 +39,7 @@ MAX_POSITIONS = 15
 MAX_QTY_DECIMALS = 4
 MIN_ORDER_VALUE = Decimal("1")            # minimum d'Alpaca pour une fraction
 MAX_ORDERS_PER_WAKE = 5
-KILL_SWITCH_DRAWDOWN_PCT = Decimal("0.15")  # -15 % depuis le plus haut : achats bloqués
+KILL_SWITCH_DRAWDOWN_PCT = Decimal("0.20")  # -20 % depuis le plus haut : achats bloqués (Ilyes, 11/12/2026 ; -15 % avant)
 # Stop de secours posé chez Alpaca (décision d'Ilyes du 06/12/2026) : toute action est vendue si elle tombe
 # 30 % sous son prix d'achat moyen, même la nuit. L'IA peut poser un stop plus serré, jamais plus large.
 SAFETY_STOP_PCT = Decimal("0.30")
