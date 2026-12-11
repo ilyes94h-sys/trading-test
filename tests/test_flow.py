@@ -364,6 +364,7 @@ class TestFlow(unittest.TestCase):
         self.assertIn("═══ AMD", out)
         self.assertIn("négociable chez Alpaca", out)
         self.assertIn("Cours : 100.00 $ (veille 99.00)", out)
+        self.assertIn("Courbe sur 5 ans (clôture de chaque mois", out)
         self.assertIn("4 clôtures hebdo du 01/11/2026 au 21/11/2026 : 99 99.35 99.7 100", out)
         self.assertIn("20 dernières séances du 02/11/2026 au 21/11/2026 : 99.05 99.1", out)
         self.assertIn("Ratios (Finnhub) : PER 12m 61.2 · marge nette % 7.3", out)

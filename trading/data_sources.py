@@ -238,8 +238,9 @@ EDGAR_TAGS = {  # par ordre de préférence ; les entreprises changent d'étique
     "dette_long_terme": ["LongTermDebtNoncurrent", "LongTermDebt"],
     "flux_tresorerie_operationnel": ["NetCashProvidedByUsedInOperatingActivities"],
 }
+EDGAR_ANNUAL_YEARS = 5  # 5 derniers exercices : la tendance de fond, pas seulement la dernière année
 EDGAR_ANNUAL_ONLY = {"flux_tresorerie_operationnel"}  # les 10-Q donnent des cumuls depuis janvier, pas des trimestres
-EDGAR_MAX_AGE_YEARS = {"annuel": 5, "trimestriel": 3}  # au-delà, la donnée est trop vieille pour être utile
+EDGAR_MAX_AGE_YEARS = {"annuel": 7, "trimestriel": 3}  # au-delà, la donnée est trop vieille pour être utile
 
 
 def _sec_headers() -> dict:
@@ -295,7 +296,7 @@ def _series(facts: dict, tags: list[str], unit_pref=("USD", "USD/shares"), annua
         quarterly = {}
     if not annual and not quarterly:
         return {}
-    return {"annuel": dict(sorted(annual.items())[-3:]), "trimestriel": dict(sorted(quarterly.items())[-5:])}
+    return {"annuel": dict(sorted(annual.items())[-EDGAR_ANNUAL_YEARS:]), "trimestriel": dict(sorted(quarterly.items())[-5:])}
 
 
 def edgar_financials(symbol: str) -> dict:

@@ -1,6 +1,6 @@
 """Fiche d'un titre : tout ce qu'un agent peut vouloir savoir sur une action ou un ETF, en une commande.
 
-Cours et variations (Alpaca), courbes sur 3 ans (mensuelle), un an (hebdo) et 20 dernières séances (Alpaca), ratios, avis
+Cours et variations (Alpaca), courbes sur 5 ans (mensuelle), un an (hebdo) et 20 dernières séances (Alpaca), ratios, avis
 d'analystes et date des prochains résultats (Finnhub), comptes officiels (SEC EDGAR), actualités des 7 derniers jours (Alpaca News
 et Finnhub). Chaque partie est facultative : une source en panne affiche « indisponible » sans
 empêcher le reste.
@@ -11,6 +11,7 @@ from datetime import date
 
 from . import alpaca, data_sources
 
+FICHE_YEARS = 5           # courbe mensuelle de la fiche (les positions détenues gardent 3 ans dans le contexte)
 NEWS_PER_SOURCE = 5        # 5 par fil (Alpaca, Finnhub), 8 gardés : `news SYM` en donne plus
 NEWS_MAX = 8
 NEWS_SUMMARY_CHARS = 250   # 3 fiches restent sous la limite de sortie du terminal de Claude Code (~30 000 caractères)
@@ -32,14 +33,14 @@ def _amount(v) -> str:
 
 
 def price_history(symbols: list[str], months: int = 36, weeks: int = 52, days: int = 20) -> dict:
-    """Courbes en texte, trois niveaux de zoom : clôture de chaque mois sur 3 ans, de chaque semaine sur un an,
-    et des dernières séances.
+    """Courbes en texte, trois niveaux de zoom : clôture de chaque mois (3 ans par défaut, 5 ans dans la fiche),
+    de chaque semaine sur un an, et des dernières séances.
 
     {"SYM": {"mensuel": "...", "hebdo": "...", "seances": "..."}}. Si le marché est ouvert, le dernier point est la séance en cours."""
     symbols = sorted({s.upper() for s in symbols})
     if not symbols:
         return {}
-    bars = alpaca.get_daily_bars(symbols, days=800, calendar_days=1130)  # ~3 ans de séances
+    bars = alpaca.get_daily_bars(symbols, days=months * 22, calendar_days=months * 31 + 10)  # ~21 séances par mois
     out = {}
     for s in symbols:
         daily = []
@@ -93,7 +94,7 @@ def _price_lines(sym: str, q: dict, asset: dict, hist: dict) -> list[str]:
             f"jour {_pct(q.get('var_jour_pct'))} · 5 séances {_pct(q.get('var_5j_pct'))} · 20 séances {_pct(q.get('var_20j_pct'))} · "
             f"plus haut / plus bas 20 séances : {_px(q.get('plus_haut_20j'))} / {_px(q.get('plus_bas_20j'))} · "
             f"volume moyen IEX 20 séances : {q.get('volume_moyen_iex_20j') or 'n/d'}")
-    lines.append(f"Courbe sur 3 ans (clôture de chaque mois, de la plus ancienne à la plus récente) : {hist.get('mensuel', 'indisponible')}")
+    lines.append(f"Courbe sur {FICHE_YEARS} ans (clôture de chaque mois, de la plus ancienne à la plus récente) : {hist.get('mensuel', 'indisponible')}")
     lines.append(f"Courbe sur un an (clôture de chaque semaine, de la plus ancienne à la plus récente) : {hist.get('hebdo', 'indisponible')}")
     lines.append(f"Séances récentes (clôtures quotidiennes) : {hist.get('seances', 'indisponible')}")
     return lines
@@ -175,7 +176,7 @@ def build(symbols: list[str], quotes: dict) -> str:
     """Texte de la fiche pour 1 à 3 symboles. `quotes` = résultat de cli.market_info(symbols).
 
     Les sources sont interrogées en parallèle : une fiche de 3 titres reste sous la minute."""
-    jobs = {"hist": (price_history, (symbols,), lambda e: {})}
+    jobs = {"hist": (lambda s: price_history(s, months=FICHE_YEARS * 12), (symbols,), lambda e: {})}
     for sym in symbols:
         jobs[("asset", sym)] = (alpaca.get_asset, (sym,), lambda e: {})
         jobs[("finnhub", sym)] = (data_sources.finnhub_profile, (sym,), lambda e: {"ratios": f"indisponible ({e})"})

@@ -68,6 +68,10 @@ class TestDataSources(unittest.TestCase):
         old = ds._series({"facts": {"us-gaap": {"Revenues": {"units": {"USD": [{"frame": "CY2015", "val": 5}]}}}}},
                          ds.EDGAR_TAGS["chiffre_affaires"], today=date(2026, 12, 11))
         self.assertEqual(old, {})
+        many = {"facts": {"us-gaap": {"Revenues": {"units": {"USD": [
+            {"frame": f"CY{y}", "val": y} for y in range(2018, 2026)]}}}}}
+        self.assertEqual(list(ds._series(many, ds.EDGAR_TAGS["chiffre_affaires"], today=date(2026, 12, 11))["annuel"]),
+                         ["2021", "2022", "2023", "2024", "2025"])                   # 5 derniers exercices
 
     def test_next_earnings_in_profile(self):
         def fake(path, **k):
