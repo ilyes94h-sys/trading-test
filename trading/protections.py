@@ -231,6 +231,13 @@ def sync(conn, wake_id: str) -> list[str]:
             _cancel(prot["alpaca_order_id"])
             conn.execute("DELETE FROM protection_orders WHERE symbol=?", (sym,))
             del current[sym]
+    # Protections posées par le script mais absentes de la base (annulation perdue, base restaurée) : retirées
+    known = {p["alpaca_order_id"] for p in current.values()}
+    for o in alpaca.get_open_orders():
+        if str(o.get("client_order_id") or "").startswith("tt-prot-") and o.get("id") not in known:
+            _cancel(o["id"])
+            log.append(f"{o.get('symbol')} : ancienne protection du script retirée ({o.get('qty')} titres, "
+                       f"stop {o.get('stop_price') or 'aucun'})")
     # niveaux de l'IA pour une position fermée : oubliés (sauf achat en attente sur ce titre)
     pending_buys = {o["symbol"] for o in alpaca.get_open_orders() if o.get("side") == "buy"}
     # achat en attente de l'accord d'Ilyes : les niveaux de l'IA serviront s'il accepte
@@ -273,6 +280,8 @@ def sync(conn, wake_id: str) -> list[str]:
             _cancel(prot["alpaca_order_id"])
             conn.execute("DELETE FROM protection_orders WHERE symbol=?", (sym,))
         if qty <= 0 or not (t["stop"] or t["take_profit"]):
+            if prot:
+                log.append(f"{sym} : protection retirée chez Alpaca (plus aucun stop ni take profit à poser sur ce titre)")
             continue
         coid = f"tt-prot-{sym}-{wake_id.replace(':', '').replace('-', '')}-{int(time.time() * 1000) % 100000}"
         try:

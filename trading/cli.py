@@ -312,6 +312,17 @@ def _holding_since(fills: list, symbols: list[str]) -> dict:
     return since
 
 
+def _order_origin(o: dict) -> str:
+    coid = str(o.get("client_order_id") or "")
+    if coid.startswith("tt-prot-"):
+        return "protection posée par le script (stop / take profit, actions entières)"
+    if coid.startswith("tt-stop-"):
+        return "vente automatique du script (cours sous le stop)"
+    if coid.startswith("tt-"):
+        return "ordre de l'Arbitre"
+    return "inconnue (pas passé par le script)"
+
+
 def _days_held(since_iso, today) -> int | None:
     n = data_sources.days_until(since_iso, today) if since_iso else None
     return -n if n is not None else None
@@ -357,8 +368,7 @@ def cmd_prepare(_args):
     conn.execute("INSERT OR IGNORE INTO wakes(id, started_at) VALUES (?, ?)", (wake_id, db.now_iso()))
     approvals_log = _process_approvals(conn, wake_id, state)
     protections_log = protections.sync(conn, wake_id)
-    if approvals_log or protections_log:
-        state = _account_state()
+    state = _account_state()  # toujours relu : accords et protections ont pu ouvrir ou annuler des ordres
 
     watch = _watchlist_symbols(config.WATCHLIST_PATH)
     if watch is None:  # fichier abîmé : le réveil continue avec les ETF de référence, et le signale
@@ -405,8 +415,9 @@ def cmd_prepare(_args):
             "detenue_depuis": since.get(p["symbol"]),
             "detenue_depuis_jours": _days_held(since.get(p["symbol"]), today),
         } for p in state["positions"]],
-        "ordres_ouverts": [{"symbole": o["symbol"], "sens": o["side"], "quantite": o["qty"],
-                            "prix_limite": o.get("limit_price"), "statut": o["status"]} for o in state["open_orders"]],
+        "ordres_ouverts": [{"symbole": o["symbol"], "sens": o["side"], "quantite": o["qty"], "type": o.get("type"),
+                            "prix_limite": o.get("limit_price"), "prix_stop": o.get("stop_price"), "statut": o["status"],
+                            "origine": _order_origin(o)} for o in state["open_orders"]],
         "cours": info,
         "accords_traites": approvals_log,
         "protections": {"niveaux_par_titre": levels, "evenements": protections_log,
