@@ -33,7 +33,7 @@ class Broker:
             raise alpaca.AlpacaError("HTTP 403: insufficient qty available for order")
         self.n += 1
         o = {"id": f"p{self.n}", "symbol": symbol, "side": "sell", "qty": str(qty), "status": "new",
-             "type": "limit" if tp else "stop", "stop": stop, "tp": tp, "legs": []}
+             "type": "limit" if tp else "stop", "stop": stop, "tp": tp, "legs": [], "client_order_id": coid}
         self.orders[o["id"]] = o
         return o
 
@@ -81,6 +81,28 @@ class TestProtections(unittest.TestCase):
         self.assertNotIn("SPY", self.active())                                # ETF large : exempté
         self.assertIn("secours", log[0])
         self.assertEqual(protections.sync(self.conn, "2026-12-07T20:13Z"), [])  # rien à changer : pas de churn
+
+    def test_newly_exempted_symbol_loses_its_stop(self):
+        """SGOV a reçu un stop de secours le 10/12, puis est devenu exempté (ETF monétaire) : le stop est retiré et dit."""
+        self.b.pos("SGOV", 2, 100.51, 100.5)
+        with mock.patch.object(config, "SAFETY_STOP_EXEMPT", frozenset()):
+            protections.sync(self.conn, "w1")
+        self.assertIn("SGOV", self.active())
+        log = protections.sync(self.conn, "w2")
+        self.assertNotIn("SGOV", self.active())
+        self.assertTrue(any("SGOV : protection retirée" in line for line in log), log)
+
+    def test_orphan_script_protection_is_cancelled(self):
+        """Ordre de protection du script ouvert chez Alpaca mais absent de la base : retiré."""
+        self.b.pos("SGOV", 2, 100.51, 100.5)
+        self.b.orders["x1"] = {"id": "x1", "symbol": "SGOV", "side": "sell", "qty": "2", "status": "new", "type": "stop",
+                               "stop_price": "70.36", "legs": [], "client_order_id": "tt-prot-SGOV-20261210T2013Z-11677"}
+        self.b.orders["u1"] = {"id": "u1", "symbol": "SGOV", "side": "sell", "qty": "1", "status": "new", "type": "limit",
+                               "legs": [], "client_order_id": "manuel-ilyes"}          # pas du script : on n'y touche pas
+        log = protections.sync(self.conn, "w")
+        self.assertEqual(self.b.orders["x1"]["status"], "canceled")
+        self.assertEqual(self.b.orders["u1"]["status"], "new")
+        self.assertTrue(any("ancienne protection du script retirée" in line for line in log), log)
 
     def test_ai_levels_tighten_but_never_loosen(self):
         self.b.pos("MSFT", 10, 400, 410)

@@ -677,6 +677,9 @@ class TestComputedFigures(unittest.TestCase):
         self.assertEqual(cli._days_held("2026-12-10", date(2026, 12, 11)), 1)
         self.assertIsNone(cli._days_held("pas une date", date(2026, 12, 11)))   # jamais d'erreur dans prepare
         self.assertIsNone(cli._days_held(None, date(2026, 12, 11)))
+        self.assertIn("protection", cli._order_origin({"client_order_id": "tt-prot-SGOV-20261210T2013Z-11677"}))
+        self.assertEqual(cli._order_origin({"client_order_id": "tt-20261211T2013Z-4"}), "ordre de l'Arbitre")
+        self.assertIn("inconnue", cli._order_origin({}))
 
     def test_levels_and_hours(self):
         self.assertEqual(cli._vs_price("940.00", 1037.67), "-9.4 % par rapport au cours (1037.67 $)")
