@@ -1,0 +1,13 @@
+{"orders": [
+  {"symbol": "SGOV", "side": "buy", "quantity": 4.45, "limit_price": 100.75,
+   "intended_amount": 448.34,
+   "thesis": "Placement du cash qui dort (78 % du portefeuille) en bons du Trésor à moins de 3 mois (environ 4 %), maintenant que le plafond monétaire est à 75 %. Tranche de 15 % (accord d'Ilyes requis), qui porte SGOV à environ 25 %. Pas de risque de crédit ni de duration ; à revendre pour financer les tranches SPY ou les satellites. Invalidation : aucune, sauf une baisse rapide des taux courts. Décision de l'Arbitre, cohérente avec la prudence de Bear."},
+  {"symbol": "AVGO", "side": "buy", "quantity": 0.2869, "limit_price": 348.60,
+   "intended_amount": 100.01,
+   "thesis": "Demi-position (environ 3,3 %). Broadcom a publié un T4 qui confirme la thèse par les chiffres : CA 35,44 Md$ (+97 %), CA IA +245 %, prévision T1 de 38,7 Md$, objectif IA FY27 relevé à 125 Md$, rachat de 20 Md$. Le BPA dilué SEC progresse fortement (1,91 puis 2,68 $ sur les deux derniers trimestres publiés). Le titre a tenu son plus bas 20 j et reste à -30 % de son plus haut 52 s. Le risque principal, les garanties de valeur résiduelle (1,5 Md$ aujourd'hui, jusqu'à 50 Md$ fin FY27), est chiffré. Catalyseur : résultats du 2 mars 2027. Invalidation : clôture sous 310 $ (stop), objectif IA de 125 Md$ révisé en baisse ou garanties appelées. Idée de Bull ; l'alerte de Bear (risque de courir après le cours) justifie la demi-taille."}
+],
+"protections": [
+  {"symbol": "AVGO", "stop_loss": 310.00, "raison": "Stop à -10,8 %, sous les clôtures du 4 et du 7 décembre (310,4 et 311,7 $). Fraction : vérifié une fois par réveil."},
+  {"symbol": "REGN", "stop_loss": 940.00, "raison": "Inchangé : -9,8 % sous le cours, niveau d'invalidation écrit à l'entrée."},
+  {"symbol": "CBOE", "stop_loss": 344.00, "raison": "Inchangé : sous le plus bas 20 j (345,84 $)."}
+]}

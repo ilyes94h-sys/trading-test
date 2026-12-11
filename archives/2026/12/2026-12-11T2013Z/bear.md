@@ -1,0 +1,30 @@
+## Bear — réveil 2026-12-11T20:13Z
+### Alertes (2 à 4, par gravité décroissante)
+- MARCHÉ — surveiller — gravité 4
+  Risque : Le rebond technique du jour (SPY +0,34 % à 705,84 $, -6,78 % sur 20 j) et le recul du risque de shutdown (vote de procédure 85-14 au Sénat ce 11 déc. pour financer l'État jusqu'au 19 mars 2027, malgré des blocages retardant le vote final) ne lèvent pas le risque monétaire. Deux jours après la hausse de la Fed (4,00-4,25 %), Austan Goolsbee (Fed de Chicago) alerte ce 11 déc. que l'inflation « s'aggrave » (3,73 % sur un an) sous l'effet des services et de la construction IA (électronique +15 % sur un an), évoquant une politique plus agressive. Les taux restent tendus (2 ans 4,78 %, 10 ans 4,92 %), le VIX élevé (26,23) et les places asiatiques décrochent (Kospi -5,3 %, Nikkei -3,8 %). Le repli du brut reflète un espoir fragile de désescalade Iran/Israël mais l'AIE signale une contraction de la demande mondiale de 2,7 Mb/j en 2026.
+  Échéance : Vote final shutdown ce 11 déc. minuit ; PPI US le 15 déc. ; ventes au détail le 16 déc. ; BCE/BoE le 17 déc. ; BoJ le 18 déc. ; PCE le 23 déc.
+  Ce qui me ferait changer d'avis : PPI (15 déc.) et PCE (23 déc.) nettement sous les attentes, détente du 2 ans sous 4,5 % et VIX durablement sous 20.
+- AVGO — éviter — gravité 4
+  Risque : Piège de poursuite après +7,73 % aujourd'hui (347,62 $, +9,64 % sur 5 j ; fort buzz haussier sur X à 94,4/100 selon l'ambiance des réseaux). Malgré un T4 record (35,44 Md$ de CA) et une cible IA 2027 relevée à 125 Md$, le titre reste cher (PER 40,66x, P/S 17,46x, bêta 1,42, dette LT 57,17 Md$) et -30 % sous son sommet 52 s (495 $). Deux fragilités confirmées le 9 déc. : compression de marge brute semi-conducteurs liée au mix XPU/mémoire, et surtout montée des garanties de valeur résiduelle pour deux clients jeunes (dont Anthropic, déficitaire de 1,3 Md$ sur 9 mois) de 1,5 Md$ au 1er nov. 2026 à ~50 Md$ attendus fin FY2027 — soit plus que tout le FCF FY2026 (45,3 Md$).
+  Échéance : T1 FY2027 le 2 mars 2027 ; sensibilité immédiate au PPI du 15 déc.
+  Ce qui me ferait changer d'avis : Stabilisation durable au-dessus du plus haut 20 j (369,10 $), rentabilité d'Anthropic et plafonnement des garanties sous 50 % du FCF.
+- XOM — éviter — gravité 3
+  Risque : Faux repli opportuniste (-5,01 % à 152,95 $, au bord du plus bas 20 j à 152,27 $ ; XLE -4,69 %). La baisse du Brent sous 85 $ (contre 72,48 $ avant la guerre et ~100 $ de moyenne 2026) conjuguée à la contraction de la demande 2026 et au surplus 2027 prévus par l'AIE (2,5 Mb/j) menace la génération de cash-flow, le Capex 2027 (30 Md$) et les rachats (20 Md$). Morgan Stanley vient d'abaisser son objectif de 187 $ à 182 $ ce 11 déc.
+  Échéance : Résultats le 28 janv. 2027 ; évolution diplomatique Iran/Israël.
+  Ce qui me ferait changer d'avis : Stabilisation du Brent et d'XOM au-dessus de 160 $ après révision des estimations 2027.
+- REGN & CBOE — surveiller — gravité 2
+  Risque : Modéré à court terme, aucun allègement requis : bilans très sains et thèses intactes. Vigilance toutefois près des plus hauts 52 s (REGN 1 042,29 $ vs 1 068 $ ; CBOE 371,81 $ vs 390,69 $). Sur REGN, l'approbation FDA (4 déc.) de Jyelei (Alvotech/Teva), biosimilaire interchangeable d'Eylea 2 mg lançable dès le T4 2026, accélère la concurrence sur Eylea 2 mg, et la décision PTAB sur le brevet ’036 d'Eylea HD (audience le 4 déc.) reste attendue. Sur CBOE (PER 26,64x, objectif Autonomous Research à 352 $), une détente du VIX après un accord budgétaire pèserait sur le cours (-1,18 % depuis l'achat).
+  Échéance : Résultats REGN le 28 janv. 2027, décision PTAB au plus tard le 3 mars 2027 ; résultats CBOE le 4 fév. 2027.
+  Ce qui me ferait changer d'avis : Décision PTAB défavorable à REGN, VIX durablement sous 15 pour CBOE, ou cassure des stops (940 $ / 344 $).
+### Sur le portefeuille
+- concentration, cash, corrélations : Portefeuille très défensif et bien diversifié : 78,1 % cash (2 342,38 $) + 9,96 % SGOV (88,1 % de liquidités/monétaire) ; 11,9 % en actions sur 2 secteurs peu corrélés (REGN 6,01 %, bêta 0,05 ; CBOE 5,91 %, bêta 0,30). **Point opérationnel urgent** : `snapshot.json` affiche un ordre ouvert `SGOV sell` de 2 actions sans prix limite (statut `new`), qui réduirait la poche rémunérée de 10 % à ~3,3 % s'il s'exécute — à vérifier ou annuler avant clôture. Enfin, les stops sur REGN (940 $) et CBOE (344 $) portant sur des fractions, ils ne protègent pas contre un gap durant le week-end.
+### Sources
+- US Senate advances short-term funding bill to avert government shutdown — https://www.theguardian.com/us-news/2026/dec/11/short-term-government-funding-bill-advances — 2026-12-11
+- Oil prices drop to lowest level since August amid hopes of de-escalation in Iran war — https://www.theguardian.com/business/2026/dec/11/oil-prices-drop-iran-war-stock-markets-us-interest-rates — 2026-12-11
+- Chicago Fed's Austan Goolsbee flags AI buildout as inflation worsens — https://qz.com/goolsbee-chicago-fed-inflation-worsening-ai-buildout-121126 — 2026-12-11
+- Are Broadcom's $50 Billion Guarantees An AI Bubble Risk? — https://www.trefis.com/stock/avgo/articles/634025/are-broadcom-s-50-billion-guarantees-an-ai-bubble-risk/2026-12-11 — 2026-12-11
+- Exxon (XOM) Stock Is Down 4.5% Today: Oil Prices Sink — https://www.gurufocus.com/news/9252666/exxon-xom-stock-is-down-45-today-oil-prices-sink — 2026-12-11
+- FDA approves Jyelei, interchangeable aflibercept biosimilar to Eylea — https://www.ophthalmologytimes.com/view/jyelei-approved-interchangeable-aflibercept-biosimilar-eylea — 2026-12-04
+- PTAB PGR2025-00085 (Alvotech v. Regeneron, brevet '036 Eylea HD) — https://onetransform.ai/ptab/PGR2025-00085 — 2026-12-10
+- BLS Schedule December 2026 (PPI 15 déc., Import/Export 17 déc.) — https://www.bls.gov/schedule/2026/12_sched_list.htm — 2026-12-11
+- Autonomous Research Adjusts Price Target on Cboe Global Markets to $352 — https://www.marketscreener.com/news/autonomous-research-adjusts-price-target-on-cboe-global-markets-to-352-from-327-ce7850d8d98df321 — 2026-12-10

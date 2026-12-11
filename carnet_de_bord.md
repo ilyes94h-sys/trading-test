@@ -1,76 +1,111 @@
 # Carnet de bord
 
-_Mis à jour le 2026-12-10 21:13 (heure de Paris). Argent fictif : compte Alpaca papier._
+_Mis à jour le 2026-12-11 21:13 (heure de Paris). Argent fictif : compte Alpaca papier._
 
 ## Performance depuis le début
 
-Période 2026-12-10 → 2026-12-10 · 1 réveils · rendement +0.00 % vs SPY n/d (écart n/d) · baisse max 0.0 % · ordres exécutés 0, bloqués 0, proposés 3 · glissement moyen None pb · coût IA simulé 1.85 $ (rendement net de l'IA -0.06 %)
+Période 2026-12-10 → 2026-12-11 · 2 réveils · rendement -0.05 % vs SPY +0.12 % (écart -0.17 pts) · baisse max 0.05 % · ordres exécutés 3, bloqués 0, proposés 5 · glissement moyen -24.5 pb · coût IA simulé 4.03 $ (rendement net de l'IA -0.18 %)
 
 ## 💶 Coût IA simulé (comme si les tokens étaient payés)
 
-Ce mois-ci : **0.45 €** dépensés · objectif 15 €, plafond 20 € · moyenne 0.45 € par réveil · projection fin de mois **7.16 €**
+Ce mois-ci : **1.14 €** dépensés · objectif 15 €, plafond 20 € · moyenne 0.57 € par réveil · projection fin de mois **9.15 €**
 
-Bull et Bear sur Gemini (facture Google réelle, **hors budget** ci-dessus, plafonnée par le solde prépayé) : **1.15 €** ce mois-ci.
+Bull et Bear sur Gemini (facture Google réelle, **hors budget** ci-dessus, plafonnée par le solde prépayé) : **2.33 €** ce mois-ci.
 
 | Agent | Modèle | Coût du mois | Tokens lus | Tokens écrits | Recherches |
 |---|---|---:|---:|---:|---:|
-| bull-analyst (Gemini hors budget) | gemini-4-neon | 0.61 € | 213 692 | 32 254 | 9 |
-| bear-analyst (Gemini hors budget) | gemini-4-neon | 0.54 € | 190 325 | 28 987 | 9 |
-| arbitre | claude-opus-5-5 | 0.44 € | 229 285 | 10 590 | 0 |
-| orchestrateur | claude-haiku-5-5 | 0.01 € | 265 534 | 1 202 | 0 |
+| bull-analyst (Gemini hors budget) | gemini-4-neon | 1.18 € | 404 657 | 59 682 | 16 |
+| bear-analyst (Gemini hors budget) | gemini-4-neon | 1.15 € | 430 296 | 60 539 | 19 |
+| arbitre | claude-opus-5-5 | 1.13 € | 713 905 | 28 386 | 0 |
+| orchestrateur | claude-haiku-5-5 | 0.02 € | 681 152 | 3 023 | 0 |
 
 Budget appliqué au dernier réveil : mode large, 10 recherches et 5 lectures par analyste, réserve 5.
 
+## ⏳ En attente de ton accord
+
+- **WE3TMR** : buy 4.45 SGOV à 100.75 $ (448 $). Réponds sur Telegram, ou ajoute `OUI WE3TMR` dans `data/approbations_manuelles.txt`.
+
 ## Positions
 
-Aucune position (100 % cash).
+| Titre | Quantité | Prix moyen | Cours | Poids | +/- latente |
+|---|---:|---:|---:|---:|---:|
+| CBOE | 0.4766 | 376.30 | 371.87 | 5.91 % | -1.18 % |
+| REGN | 0.173 | 1039.06 | 1042.35 | 6.01 % | +0.32 % |
+| SGOV | 2.97 | 100.51 | 100.55 | 9.96 % | +0.04 % |
 
-Valeur totale : **3000.0 $** · cash : 3000.0 $
+Valeur totale : **2998.57 $** · cash : 2342.38 $
 
 ## Stratégie active
 
-# Stratégie de l'Arbitre (rédigée le 2026-12-10, premier réveil)
+# Stratégie de l'Arbitre (rédigée le 2026-12-10, révisée le 2026-12-11)
 
 ## Objectif
-Faire fructifier un portefeuille de 3 000 $ (papier) en battant SPY sur l'horizon de plusieurs mois, avec une baisse maximale qui reste nettement sous le coupe-circuit de -15 %. Ma priorité : ne pas perdre gros au départ. Un portefeuille qui commence par -10 % doit ensuite faire +11 % pour revenir à zéro.
+Faire fructifier un portefeuille de 3 000 $ (papier) en battant SPY sur plusieurs mois. Le coupe-circuit est passé à -20 %, mais ma propre limite reste une baisse maximale d'environ -10 % : l'assouplissement des règles ne change pas mon appétit pour le risque.
 
 ## Lecture du régime (décembre 2026)
-La Fed relève ses taux (4,00-4,25 %) et en annonce d'autres. Le 10 ans est à 5 %, l'inflation reste collante (3,7 %) et la tech corrige fort (XLK -11 % sur 20 j, NVDA -27 %). Les actions, l'or et les petites capitalisations baissent ensemble. Dans ce régime :
-- le cash rapporte vraiment (bons du Trésor à environ 4 %) : il n'est pas un coût d'attente ;
-- les valeurs à forte duration (tech chère, valeurs de croissance sans bénéfices) sont pénalisées ;
-- je privilégie les titres à faible bêta dont les bénéfices progressent pour une raison propre à l'entreprise : franchise pharma, opérateurs de marché, défensives de qualité.
+La Fed a relevé ses taux le 9 décembre et certains membres jugent que l'inflation (3,7 %) s'aggrave. Le 2 ans est à 4,8 %, le 10 ans à 4,9 %, le VIX à 26, et la tech a corrigé (XLK -10 % sur 20 j). Donc :
+- le cash placé en SGOV rapporte environ 4 %, le cash qui dort ne rapporte rien ;
+- je privilégie les titres à faible bêta dont les bénéfices progressent pour une raison propre (pharma, opérateurs de marché, défensives de qualité) ; la tech n'est pas exclue si ses résultats publiés prouvent la croissance.
 
 ## Construction du portefeuille
-1. **Cœur indiciel (SPY/QQQ/VOO), jusqu'à 40 %, par tranches de 8 à 10 %.** Pas de première tranche tant que SPY n'a pas tenu son plus bas 20 j (686,75 $) plusieurs séances avec un VIX qui se détend, ou après une baisse supplémentaire nette (environ -12 à -15 % depuis le plus haut) qui offre un vrai rabais. Pas d'achat la veille d'un risque binaire connu (shutdown, FOMC).
-2. **Satellites en actions, 3 à 8 % chacun, 6 à 10 lignes à terme.** Chaque ligne demande une thèse écrite, un catalyseur, une condition d'invalidation et un stop. J'entre par demi-position quand le marché est stressé, puis je complète si la thèse se confirme (résultats, cours qui tient).
-3. **Poche de liquidités rémunérée (SGOV), jusqu'à 15 %.** Le reste du cash attend, réserve de 5 % minimum.
-4. **Diversification** : pas plus de 2 lignes dans un même secteur tant que le portefeuille compte moins de 6 lignes, et pas plus de 25 % du portefeuille par secteur.
+1. **SGOV = parking par défaut, jusqu'à 60 % environ** (plafond réglementaire 75 %). Le cash sans emploi prévu va en SGOV, par ordres d'au plus 15 % (accord d'Ilyes au-delà de 10 %). Je garde en cash la réserve de 5 % plus environ 10 % de poudre sèche, et je vends du SGOV pour financer les achats.
+2. **Cœur indiciel (SPY/VOO/QQQ), jusqu'à 50 % dans ce régime, par tranches de 8 à 10 %.** Les 75 % autorisés ne se justifieront que si la Fed fait une pause et que le VIX passe sous 20. Première tranche quand SPY a clôturé 3 séances au-dessus de 686,75 $ après le vote final anti-shutdown et le PPI du 15 décembre, avec un VIX sous 24, ou après une baisse supplémentaire de -12 à -15 % depuis le plus haut. Pas d'achat la veille d'un risque binaire connu (shutdown, FOMC, CPI).
+3. **Satellites en actions, 3 à 8 % chacun, 6 à 10 lignes à terme**, chacun avec thèse, catalyseur, invalidation et stop. Demi-position quand le marché est stressé, complément si la thèse se confirme.
+4. **Diversification** : au plus 2 lignes par secteur tant que le portefeuille compte moins de 6 lignes, au plus 25 % par secteur.
 
 ## Règles d'entrée
-- La thèse doit tenir sans l'actualité du jour. Une bonne nouvelle ne suffit pas, il faut aussi des chiffres (BPA, flux de trésorerie, chiffres SEC vérifiés par `fiche`).
-- Je ne rattrape pas un couteau qui tombe : un titre en forte baisse (comme NVDA ou les semi-conducteurs aujourd'hui) n'est acheté qu'après stabilisation (plus bas 20 j tenu) et si le risque principal (réglementaire, juridique, financement) est levé ou chiffré.
-- Avant les résultats : pas de position pleine dans les 3 jours qui les précèdent.
-- Bull apporte les idées, Bear fixe le niveau de prudence. Quand Bear signale un risque de marché de gravité 5, je réduis la taille totale déployée, sans pour autant tout bloquer.
+- La thèse doit tenir sans l'actualité du jour : il faut des chiffres (BPA, flux de trésorerie, comptes SEC vérifiés par `fiche`).
+- Pas de couteau qui tombe : un titre en forte baisse n'est acheté qu'après stabilisation (plus bas 20 j tenu) et si son risque principal est levé ou chiffré.
+- **Tech avant une pause de la Fed** : demi-position seulement (environ 3 %), si les résultats publiés confirment la croissance et relèvent les prévisions, si le risque principal est chiffré, avec un stop de -10 à -12 %. Pas d'achat sur une simple note d'analyste ou un thème à la mode.
+- Pas de position pleine dans les 3 jours avant des résultats.
+- Bull apporte les idées, Bear fixe le niveau de prudence. Un risque de marché de gravité 5 chez Bear réduit la taille déployée, sans tout bloquer.
 
 ## Règles de sortie
-- Un stop pour chaque action, en général entre -8 et -12 %, placé sous un support (plus bas 20 j). Comme la plupart des lignes sont des fractions, je sais qu'il n'est vérifié qu'une fois par jour.
+- Un stop par action, en général entre -8 et -12 %, sous un support. Sur une fraction, il n'est vérifié qu'une fois par jour et ne protège pas d'un trou de cotation.
 - Je vends si la condition d'invalidation écrite se réalise, même si le cours tient.
-- Après +20 % sur une ligne, je relève le stop au moins au prix d'entrée et je prends une partie des gains si la ligne dépasse 10 % du portefeuille.
+- Après +20 % sur une ligne, je relève le stop au moins au prix d'entrée et j'allège si la ligne dépasse 10 % du portefeuille.
 - Une ou deux mauvaises nouvelles qui ne touchent pas la thèse ne justifient pas une vente.
 
 ## Ce qui me fera changer d'avis
-- Pause explicite de la Fed et 2 ans sous 4,5 % : je déploie plus vite le cœur indiciel et je réintroduis de la tech de qualité (AVGO, MSFT) si leur repli s'est stabilisé.
-- Si le portefeuille sous-performe SPY de plus de 3 points sur un mois à cause d'un excès de cash dans un marché qui monte, je raccourcis les conditions d'entrée du cœur indiciel.
+- Pause explicite de la Fed et 2 ans sous 4,5 % : je déploie plus vite le cœur indiciel et je complète la tech de qualité.
+- Sous-performance de plus de 3 points face à SPY sur un mois à cause d'un excès de liquidités : je raccourcis les conditions d'entrée du cœur indiciel.
 - Récession avérée (chômage en hausse rapide, crédit sous tension) : j'ajoute des obligations longues (TLT/IEF) et je réduis les cycliques.
 
 ## Discipline
-Au plus 2 à 3 nouveaux ordres par réveil sauf en cas d'urgence, chaque ordre avec une thèse datée, et un bilan honnête des thèses à chaque résumé périodique.
+Au plus 2 à 3 nouveaux ordres par réveil sauf urgence, chacun avec une thèse datée, et un bilan honnête des thèses à chaque résumé périodique. Je ne découpe jamais un ordre pour éviter l'accord d'Ilyes.
 
 ## 🧭 Écarts et changements de stratégie (justifiés par l'Arbitre)
 
+- 2026-12-11T20:13Z · **Changement de stratégie** : SGOV devient le parking par défaut (jusqu'à environ 60 %), le cœur indiciel peut monter à 50 % avec une condition d'entrée précisée (3 clôtures au-dessus de 686,75 $ après le vote anti-shutdown et le PPI, VIX sous 24), et je garde -10 % comme baisse maximale, parce qu'Ilyes a relevé les plafonds alors que le régime de taux n'a pas changé.
+- 2026-12-11T20:13Z · **Changement de stratégie** : la tech peut entrer avant une pause de la Fed en demi-position avec un stop de -10 à -12 %, si les résultats publiés prouvent la croissance et que le risque principal est chiffré, parce que le T4 d'AVGO a levé le doute qui me l'avait fait écarter le 10 décembre.
 - 2026-12-10T20:13Z · **Changement de stratégie** : première stratégie rédigée : cœur indiciel construit par tranches sous conditions (SPY qui tient 686,75 $, VIX qui se détend), satellites à faible bêta avec stops de -8 à -12 % et poche SGOV jusqu'à 15 %, parce que la Fed durcit, que le 10 ans est à 5 % et que les actifs baissent tous ensemble.
 
 ## Derniers réveils
+
+### 2026-12-11T20:13Z
+
+**Marché** : petit rebond (SPY +0,3 % à 705,84 $, au-dessus de son plus bas 20 j de 686,75 $) mené par les semi-conducteurs ; l'énergie chute (XLE -4,7 %), le VIX reste à 26 et le 2 ans à 4,78 %.
+**Bull a dit** : acheter AVGO (5/5, T4 record), META, FTNT et une tranche de SPY, car le shutdown s'éloigne. **Bear a dit** : risque de marché de gravité 4 (Goolsbee juge que l'inflation s'aggrave, PPI le 15 déc.), AVGO serait un piège après +7,7 %, REGN et CBOE restent sains.
+
+**Décision** : 2 achats, 18,3 % du portefeuille au total.
+- SGOV 4,45 à 100,75 $ max (448 $, 15 %, **accord d'Ilyes requis**) : le cash qui dort (78 %) passe en bons du Trésor, puisque le plafond monétaire est maintenant à 75 %.
+- AVGO 0,2869 à 348,60 $ max (100 $, 3,3 %), **stop 310 $** (-10,8 %, fraction vérifiée une fois par réveil). Les comptes SEC et la prévision du T1 (38,7 Md$) confirment la croissance, le plus bas 20 j a tenu et le risque des garanties est chiffré. Je prends une demi-taille parce que Bear a raison sur le risque de courir après le cours.
+- Écartés : META (résultat opérationnel du T3 à 12,99 contre 20,54 Md$ un an plus tôt, dette long terme passée de 28,8 à 80,9 Md$, hausse portée par une note d'analyste) ; FTNT (+35 % en 20 j sur un thème, PER 57, analystes surtout à « conserver ») ; SPY (vote anti-shutdown ce soir, PPI lundi, VIX 26).
+- Stops REGN 940 $ et CBOE 344 $ maintenus. Aucun stop ni take profit déclenché.
+- **Anomalie** : chez Alpaca, une vente au marché de 2 SGOV est ouverte. Je ne l'ai pas demandée.
+
+**Thèses ouvertes** :
+- REGN : pharma peu sensible aux taux (Dupixent, Eylea HD), avis favorable du CHMP pour Pasatru ; invalidée par une décision PTAB défavorable ou une clôture sous 940 $.
+- CBOE : monopole des options SPX/VIX, profite d'une volatilité durable ; invalidée par un VIX durablement sous 13-15 ou un frein sur les 0DTE.
+- SGOV : cash rémunéré (environ 4 %), parking par défaut.
+- AVGO (si exécuté) : la croissance de l'IA (objectif FY27 de 125 Md$) est prouvée par les résultats ; invalidée sous 310 $, par un objectif revu en baisse ou par des garanties appelées.
+
+**Changement de stratégie** : SGOV devient le parking par défaut (jusqu'à environ 60 %), le cœur indiciel peut monter à 50 % avec une condition d'entrée précisée (3 clôtures au-dessus de 686,75 $ après le vote anti-shutdown et le PPI, VIX sous 24), et je garde -10 % comme baisse maximale, parce qu'Ilyes a relevé les plafonds alors que le régime de taux n'a pas changé.
+**Changement de stratégie** : la tech peut entrer avant une pause de la Fed en demi-position avec un stop de -10 à -12 %, si les résultats publiés prouvent la croissance et que le risque principal est chiffré, parce que le T4 d'AVGO a levé le doute qui me l'avait fait écarter le 10 décembre.
+
+**À surveiller au prochain réveil** : accord sur SGOV ; sort de la vente de 2 SGOV ; vote anti-shutdown ; PPI du 15 déc. ; VIX ; AVGO face à 310 $ et 369 $ ; décision PTAB sur REGN.
+
+**Suggestions pour Ilyes** : vérifier l'origine de la vente de 2 SGOV et l'annuler si elle n'est pas voulue. Dispenser d'accord les achats de SGOV au-delà de 10 %, vu son risque quasi nul.
 
 ### 2026-12-10T20:13Z
 
@@ -99,9 +134,11 @@ Aucun stop ni take profit déclenché (aucune position avant ce réveil).
 
 | Réveil | Sens | Qté | Titre | Prix limite | Montant | Statut | Motif |
 |---|---|---:|---|---:|---:|---|---|
-| 2026-12-10T20:13Z | buy | 2.97 | SGOV | 100.71 | 299.11 | envoyé | OK |
-| 2026-12-10T20:13Z | buy | 0.4766 | CBOE | 377.70 | 180.01 | envoyé | OK |
-| 2026-12-10T20:13Z | buy | 0.173 | REGN | 1040.78 | 180.05 | envoyé | OK |
+| 2026-12-11T20:13Z | buy | 0.2869 | AVGO | 348.60 | 100.01 | envoyé | OK |
+| 2026-12-11T20:13Z | buy | 4.45 | SGOV | 100.75 | 448.34 | attend ton accord | Ordre de 448.34 $ > 10% du portefeuille : accord requis |
+| 2026-12-10T20:13Z | buy | 2.97 | SGOV | 100.71 | 299.11 | exécuté | OK |
+| 2026-12-10T20:13Z | buy | 0.4766 | CBOE | 377.70 | 180.01 | exécuté | OK |
+| 2026-12-10T20:13Z | buy | 0.173 | REGN | 1040.78 | 180.05 | exécuté | OK |
 
 ## Mémoire périodique
 

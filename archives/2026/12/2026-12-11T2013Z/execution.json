@@ -1,0 +1,42 @@
+[
+  {
+    "symbol": "SGOV",
+    "side": "buy",
+    "quantity": 4.45,
+    "statut": "pending_approval",
+    "motif": "Ordre de 448.34 $ > 10% du portefeuille : accord requis",
+    "controles_passes": [
+      "forme",
+      "montant",
+      "prix",
+      "coupe-circuit",
+      "cash",
+      "plafonds",
+      "liquidité"
+    ]
+  },
+  {
+    "symbol": "AVGO",
+    "side": "buy",
+    "quantity": 0.2869,
+    "statut": "submitted",
+    "motif": "OK",
+    "controles_passes": [
+      "forme",
+      "montant",
+      "prix",
+      "coupe-circuit",
+      "cash",
+      "plafonds",
+      "liquidité"
+    ]
+  },
+  {
+    "symbol": "protections",
+    "side": "-",
+    "quantity": null,
+    "statut": "info",
+    "motif": "AVGO : niveaux enregistrés (stop 310.00, take profit aucun) | REGN : niveaux enregistrés (stop 940.00, take profit aucun) | CBOE : niveaux enregistrés (stop 344.00, take profit aucun)",
+    "controles_passes": []
+  }
+]
