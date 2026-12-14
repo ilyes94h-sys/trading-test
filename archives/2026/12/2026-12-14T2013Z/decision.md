@@ -1,0 +1,1 @@
+**Décision** : alarme intégrité, aucun agent lancé et aucun ordre passé. les fichiers de règles ont changé sans mise à jour de RISK_FILES_SHA256 (attendu 43f227f858ee…, trouvé 267d0d929da9…). Ordres bloqués.

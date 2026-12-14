@@ -1,0 +1,15 @@
+{
+  "bull-analyst": {
+    "recherches": "0/10",
+    "pages lues": "0/5",
+    "crédits": "0/24"
+  },
+  "bear-analyst": {
+    "recherches": "0/10",
+    "pages lues": "0/5",
+    "crédits": "0/20"
+  },
+  "arbitre": {
+    "crédits": "0/10"
+  }
+}

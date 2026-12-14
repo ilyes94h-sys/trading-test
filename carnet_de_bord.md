@@ -1,14 +1,18 @@
 # Carnet de bord
 
-_Mis à jour le 2026-12-11 21:13 (heure de Paris). Argent fictif : compte Alpaca papier._
+_Mis à jour le 2026-12-14 21:13 (heure de Paris). Argent fictif : compte Alpaca papier._
+
+## 🚨 Alarme intégrité
+
+- 2026-12-14T20:13Z : les fichiers de règles ont changé sans mise à jour de RISK_FILES_SHA256 (attendu 43f227f858ee…, trouvé 267d0d929da9…). Ordres bloqués.
 
 ## Performance depuis le début
 
-Période 2026-12-10 → 2026-12-11 · 2 réveils · rendement -0.05 % vs SPY +0.12 % (écart -0.17 pts) · baisse max 0.05 % · ordres exécutés 3, bloqués 0, proposés 5 · glissement moyen -24.5 pb · coût IA simulé 4.03 $ (rendement net de l'IA -0.18 %)
+Période 2026-12-10 → 2026-12-14 · 3 réveils · rendement -0.10 % vs SPY -0.59 % (écart +0.49 pts) · baisse max 0.1 % · ordres exécutés 4, bloqués 1, proposés 5 · glissement moyen -31.1 pb · coût IA simulé 4.03 $ (rendement net de l'IA -0.23 %)
 
 ## 💶 Coût IA simulé (comme si les tokens étaient payés)
 
-Ce mois-ci : **1.14 €** dépensés · objectif 15 €, plafond 20 € · moyenne 0.57 € par réveil · projection fin de mois **9.15 €**
+Ce mois-ci : **1.15 €** dépensés · objectif 15 €, plafond 20 € · moyenne 0.38 € par réveil · projection fin de mois **6.12 €**
 
 Bull et Bear sur Gemini (facture Google réelle, **hors budget** ci-dessus, plafonnée par le solde prépayé) : **2.33 €** ce mois-ci.
 
@@ -17,23 +21,20 @@ Bull et Bear sur Gemini (facture Google réelle, **hors budget** ci-dessus, plaf
 | bull-analyst (Gemini hors budget) | gemini-4-neon | 1.18 € | 404 657 | 59 682 | 16 |
 | bear-analyst (Gemini hors budget) | gemini-4-neon | 1.15 € | 430 296 | 60 539 | 19 |
 | arbitre | claude-opus-5-5 | 1.13 € | 713 905 | 28 386 | 0 |
-| orchestrateur | claude-haiku-5-5 | 0.02 € | 681 152 | 3 023 | 0 |
+| orchestrateur | claude-haiku-5-5 | 0.02 € | 782 863 | 3 414 | 0 |
 
 Budget appliqué au dernier réveil : mode large, 10 recherches et 5 lectures par analyste, réserve 5.
-
-## ⏳ En attente de ton accord
-
-- **WE3TMR** : buy 4.45 SGOV à 100.75 $ (448 $). Réponds sur Telegram, ou ajoute `OUI WE3TMR` dans `data/approbations_manuelles.txt`.
 
 ## Positions
 
 | Titre | Quantité | Prix moyen | Cours | Poids | +/- latente |
 |---|---:|---:|---:|---:|---:|
-| CBOE | 0.4766 | 376.30 | 371.87 | 5.91 % | -1.18 % |
-| REGN | 0.173 | 1039.06 | 1042.35 | 6.01 % | +0.32 % |
+| AVGO | 0.2869 | 346.83 | 352.32 | 3.37 % | +1.58 % |
+| CBOE | 0.4766 | 376.30 | 368.39 | 5.86 % | -2.10 % |
+| REGN | 0.173 | 1039.06 | 1034.48 | 5.97 % | -0.44 % |
 | SGOV | 2.97 | 100.51 | 100.55 | 9.96 % | +0.04 % |
 
-Valeur totale : **2998.57 $** · cash : 2342.38 $
+Valeur totale : **2997.13 $** · cash : 2242.87 $
 
 ## Stratégie active
 
@@ -81,6 +82,10 @@ Au plus 2 à 3 nouveaux ordres par réveil sauf urgence, chacun avec une thèse 
 - 2026-12-10T20:13Z · **Changement de stratégie** : première stratégie rédigée : cœur indiciel construit par tranches sous conditions (SPY qui tient 686,75 $, VIX qui se détend), satellites à faible bêta avec stops de -8 à -12 % et poche SGOV jusqu'à 15 %, parce que la Fed durcit, que le 10 ans est à 5 % et que les actifs baissent tous ensemble.
 
 ## Derniers réveils
+
+### 2026-12-14T20:13Z
+
+**Décision** : alarme intégrité, aucun agent lancé et aucun ordre passé. les fichiers de règles ont changé sans mise à jour de RISK_FILES_SHA256 (attendu 43f227f858ee…, trouvé 267d0d929da9…). Ordres bloqués.
 
 ### 2026-12-11T20:13Z
 
@@ -134,8 +139,8 @@ Aucun stop ni take profit déclenché (aucune position avant ce réveil).
 
 | Réveil | Sens | Qté | Titre | Prix limite | Montant | Statut | Motif |
 |---|---|---:|---|---:|---:|---|---|
-| 2026-12-11T20:13Z | buy | 0.2869 | AVGO | 348.60 | 100.01 | envoyé | OK |
-| 2026-12-11T20:13Z | buy | 4.45 | SGOV | 100.75 | 448.34 | attend ton accord | Ordre de 448.34 $ > 10% du portefeuille : accord requis |
+| 2026-12-11T20:13Z | buy | 0.2869 | AVGO | 348.60 | 100.01 | exécuté | OK |
+| 2026-12-11T20:13Z | buy | 4.45 | SGOV | 100.75 | 448.34 | bloqué par le script | Approuvé par Ilyes |
 | 2026-12-10T20:13Z | buy | 2.97 | SGOV | 100.71 | 299.11 | exécuté | OK |
 | 2026-12-10T20:13Z | buy | 0.4766 | CBOE | 377.70 | 180.01 | exécuté | OK |
 | 2026-12-10T20:13Z | buy | 0.173 | REGN | 1040.78 | 180.05 | exécuté | OK |
