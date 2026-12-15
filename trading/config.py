@@ -80,10 +80,10 @@ PRICES_USD_PER_MTOK = {
 # API Google, facture réelle). Sans GEMINI_API_KEY, le réveil retombe sur Claude.
 ANALYST_ENGINES = {"bull-analyst": "gemini", "bear-analyst": "gemini"}  # choix d'Ilyes, 10/12/2026
 GEMINI_MODEL = "gemini-4-neon"
-GEMINI_THINKING = "high"                     # low | medium | high | xhigh
+GEMINI_THINKING = "medium"                   # low | medium | high | xhigh
 GEMINI_MAX_TURNS = 40
 GEMINI_DEADLINE_S = 360                      # au-delà, l'agent doit rédiger (la commande tient sous 10 min)
-GEMINI_SEARCHES = 15                         # recherches web par analyste sur Gemini (Google Search gratuit), modes normal/large
+GEMINI_SEARCHES = 10                         # recherches web par analyste sur Gemini (Google Search gratuit), modes normal/large
 GEMINI_HARD_LIMIT_S = 540                    # la commande rend toujours la main avant (l'orchestrateur coupe à 600 s)
 GEMINI_TOOL_TIMEOUT_S = 90                   # une commande fiche/screener/news plus lente renvoie une erreur à l'agent
 # $ par million de tokens : entrée, sortie (pensée comprise), entrée en cache. Vérifiés le 10/12/2026.
