@@ -16,7 +16,7 @@ Les tokens sont comptés **comme si tu les payais au prix de l'API** : objectif 
              + prépare la mémoire et calcule le budget IA du réveil
         │
         ▼
-2. Bull ─┐   deux sous-agents isolés sur Sonnet 5.5 débattent, avec un compteur
+2. Bull ─┐   deux analystes isolés (Gemini 4 Neon, ou Opus 5.5 en effort moyen si Gemini échoue) débattent, avec un compteur
    Bear ─┘   de recherches web fixé par le budget (2 à 10 chacun), 300 mots max
         │
         ▼
@@ -61,7 +61,7 @@ En plus, une vérification GitHub (`.github/workflows/alarme-regles.yml`) tourne
 | Agent | Modèle | Prix API ($ par million de tokens, entrée / sortie) | Coût estimé par réveil |
 |---|---|---|---|
 | Orchestrateur | Haiku 5.5 | 0,10 / 0,50 | ~0,02 € |
-| Bull, Bear | Sonnet 5.5 | 2 / 10 + 0,01 $ par recherche | ~0,05 € + ~0,02 € par recherche |
+| Bull, Bear (relais si Gemini échoue) | Opus 5.5, effort moyen | 4 / 20 + 0,01 $ par recherche | ~0,10 € + ~0,04 € par recherche |
 | Arbitre | Opus 5.5 | 4 / 20 | ~0,18 € |
 | Bull ou Bear sur Gemini (option) | Gemini 4 Neon | 3 / 15, recherches Google gratuites (5 000 par mois) | ~0,45 à 0,55 € |
 

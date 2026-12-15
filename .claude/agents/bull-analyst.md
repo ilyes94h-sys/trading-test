@@ -2,8 +2,8 @@
 name: bull-analyst
 description: Analyste haussier. À lancer à chaque réveil de trading pour défendre les meilleures opportunités d'achat ou de renforcement, avec des sources.
 tools: Read, WebSearch, WebFetch, Bash
-model: claude-sonnet-5-5
-effort: high
+model: claude-opus-5-5
+effort: medium
 maxTurns: 50
 omitClaudeMd: true
 color: green
