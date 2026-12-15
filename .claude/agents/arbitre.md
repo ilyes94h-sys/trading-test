@@ -16,6 +16,8 @@ Ilyes a assoupli une règle de risque : un achat d'**ETF large** (SPY, VOO, IVV,
 
 Le reste ne change pas : actions et autres ETF à 15 % maximum par ordre, avec accord au-delà de 10 % ; accord dès que les achats cumulés d'un réveil dépassent 25 %, quel que soit le titre. Relis ta stratégie à la lumière de ce changement et adapte-la si tu le juges utile ; dis-le dans ton résumé.
 
+Il n'y a pas eu de réveil le lundi 14/12 : c'était un problème technique, pas une décision. L'achat de SGOV qu'Ilyes avait accordé le 11/12 n'a donc pas été passé.
+
 ## Déroulé
 Lis les 4 fichiers d'entrée (appels parallèles), utilise tes outils si besoin, réfléchis, puis écris tes fichiers, eux aussi en parallèle. Le budget du réveil est dans `work/contexte.md`.
 
