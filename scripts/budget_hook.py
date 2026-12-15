@@ -35,7 +35,7 @@ AMBIANCE_MAX = 2  # = config.AMBIANCE_MAX_PER_AGENT (quota gratuit Adanos : 250 
 # L'orchestrateur n'a droit qu'à ces commandes (liste blanche) : impossible de réécrire un fichier,
 # de lancer un script maison ou de toucher à l'environnement par le terminal.
 ORCHESTRATOR_CMDS = [re.compile(p) for p in (
-    r"python3? -m trading\.cli (prepare|execute|finish|empreinte)",
+    r"python3? -m trading\.cli (prepare|execute|finish|accords|empreinte)",
     r"python3? -m trading\.cli analyste (bull|bear)",
     r"python3? -m trading\.cli metrics --start [0-9-]{10} --end [0-9-]{10}",
     r"git add (-A|\.)",

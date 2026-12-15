@@ -19,6 +19,7 @@ import re
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 
 from . import config, db
 
@@ -201,10 +202,19 @@ def fetch_answers(conn) -> dict[str, bool]:
     return answers
 
 
+def in_wake_window(now: datetime | None = None) -> bool:
+    """De 21h05 à 22h05 (Paris), en semaine : le réveil attend tes réponses, la relève GitHub ne doit pas les prendre."""
+    paris = (now or datetime.now(timezone.utc)).astimezone(ZoneInfo("Europe/Paris"))
+    return paris.weekday() < 5 and (21, 5) <= (paris.hour, paris.minute) < (22, 5)
+
+
 def releve() -> int:
     """Lancé toutes les heures par GitHub : note tes réponses avant que Telegram ne les efface (24 h)."""
     if not configured():
         print("Telegram non configuré : rien à relever.")
+        return 0
+    if in_wake_window():  # le réveil lit lui-même tes réponses à ce moment-là (commande `accords`)
+        print("Réveil en cours : relève sautée (le réveil lit tes réponses lui-même).")
         return 0
     offset = _releve_offset()
     polled = _poll(offset)

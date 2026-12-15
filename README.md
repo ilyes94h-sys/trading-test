@@ -41,6 +41,7 @@ Les tokens sont comptés **comme si tu les payais au prix de l'API** : objectif 
 - Coupe-circuit : achats bloqués si le portefeuille perd plus de 20 % depuis son plus haut
 - Stop loss et take profit : l'Arbitre peut en fixer (facultatif) ; le script les pose chez Alpaca en ordres GTC, actifs même la nuit, sur les actions entières (Alpaca refuse les GTC sur une fraction). Une fraction est vérifiée à chaque réveil et vendue par le script si son cours est passé sous le stop. Stop de secours à -30 % sous le prix d'achat pour tout titre, action ou ETF (ETF larges et monétaires exemptés), que l'IA peut resserrer mais pas élargir
 - Ton accord est demandé pour tout achat de plus de 10 % (25 % pour un ETF large ou monétaire, depuis le 15/12/2026), et dès que les achats cumulés d'un réveil dépassent 25 %
+- Accord donné le soir même : après le réveil, `python -m trading.cli accords` lit tes réponses Telegram toutes les 30 s et envoie l'ordre accepté, jusqu'à 10 min avant la clôture de New York (vers 21h50). Plus tard, il part au réveil suivant. La relève GitHub se met en pause de 21h05 à 22h05 pour ne pas lui prendre ta réponse.
 - 5 ordres max par réveil, ordres à cours limité uniquement, pas de levier
 
 Toutes ces valeurs sont dans `trading/config.py`. **Toi seul les modifies**, les agents n'y ont pas accès.
