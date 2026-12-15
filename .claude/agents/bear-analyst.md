@@ -2,8 +2,8 @@
 name: bear-analyst
 description: Analyste baissier. À lancer à chaque réveil de trading pour identifier les risques, les ventes à faire et les achats à éviter, avec des sources.
 tools: Read, WebSearch, WebFetch, Bash
-model: claude-sonnet-5-5
-effort: high
+model: claude-opus-5-5
+effort: medium
 maxTurns: 50
 omitClaudeMd: true
 color: red
