@@ -136,8 +136,9 @@ def verify_order(intent: dict, ctx: MarketContext) -> Verdict:
             return reject(f"Cash disponible insuffisant ({max(available, Decimal(0)):.2f} après réserve et ordres en attente)", order_value)
         checks.append("cash")
 
-        if order_value > ctx.equity * config.MAX_TRADE_PCT:
-            return reject(f"Montant ({order_value}) au-dessus du plafond par ordre ({config.MAX_TRADE_PCT:.0%} du portefeuille)", order_value)
+        trade_cap = config.FAST_ETF_MAX_TRADE_PCT if symbol in config.FAST_ETFS else config.MAX_TRADE_PCT
+        if order_value > ctx.equity * trade_cap:
+            return reject(f"Montant ({order_value}) au-dessus du plafond par ordre ({trade_cap:.0%} du portefeuille)", order_value)
         line_cap = (config.BROAD_ETF_MAX_POSITION_PCT if symbol in config.BROAD_ETFS
                     else config.MONEY_MARKET_MAX_POSITION_PCT if symbol in config.MONEY_MARKET_ETFS
                     else config.MAX_POSITION_PCT)
@@ -160,8 +161,10 @@ def verify_order(intent: dict, ctx: MarketContext) -> Verdict:
 
     # 4. Gros ordre, ou trop d'achats cumulés dans le réveil : ton accord est demandé
     if needs and not ctx.skip_approval:
-        if order_value > ctx.equity * config.APPROVAL_THRESHOLD_PCT:
-            return Verdict(NEEDS_APPROVAL, f"Ordre de {order_value:.2f} $ > {config.APPROVAL_THRESHOLD_PCT:.0%} du portefeuille : accord requis", order_value, checks)
+        threshold = (config.FAST_ETF_APPROVAL_THRESHOLD_PCT if side == "buy" and symbol in config.FAST_ETFS
+                     else config.APPROVAL_THRESHOLD_PCT)
+        if order_value > ctx.equity * threshold:
+            return Verdict(NEEDS_APPROVAL, f"Ordre de {order_value:.2f} $ > {threshold:.0%} du portefeuille : accord requis", order_value, checks)
         if side == "buy" and ctx.wake_buys_value + order_value > ctx.equity * config.WAKE_BUYS_APPROVAL_PCT:
             return Verdict(NEEDS_APPROVAL, f"Achats cumulés du réveil > {config.WAKE_BUYS_APPROVAL_PCT:.0%} du portefeuille : accord requis", order_value, checks)
 

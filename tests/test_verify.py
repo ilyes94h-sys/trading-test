@@ -89,6 +89,17 @@ class TestVerify(unittest.TestCase):
         self.assertEqual(v.status, REJECTED)
         self.assertIn("dépasserait", v.reason)
 
+    def test_broad_and_money_market_etf_buy_up_to_25_percent_without_approval(self):
+        for sym in ("SPY", "SGOV"):
+            etf = {**buy(), "symbol": sym, "quantity": "240", "intended_amount": "24048"}     # 24 %
+            self.assertEqual(verify_order(etf, ctx()).status, OK, sym)
+            etf = {**buy(), "symbol": sym, "quantity": "260", "intended_amount": "26052"}     # 26 %
+            self.assertEqual(verify_order(etf, ctx()).status, REJECTED, sym)               # plafond par ordre
+            etf = {**buy(), "symbol": sym, "quantity": "120", "intended_amount": "12024"}     # 12 % après 15 % ce réveil
+            self.assertEqual(verify_order(etf, ctx(wake_buys_value=D("15000"))).status, NEEDS_APPROVAL, sym)
+        stock = {**buy(), "symbol": "MSFT", "quantity": "120", "intended_amount": "12024"}   # action à 12 %
+        self.assertEqual(verify_order(stock, ctx()).status, NEEDS_APPROVAL)
+
     def test_broad_and_money_market_etf_line_cap_is_75_percent(self):
         for sym in ("SPY", "SGOV", "BIL", "SHV"):
             etf = {**buy(), "symbol": sym}                            # 4 008 $ de plus
