@@ -261,6 +261,10 @@ def _process_approvals(conn, wake_id: str, state: dict) -> list[str]:
     pending = conn.execute("SELECT * FROM orders WHERE status='pending_approval' AND wake_id < ?", (wake_id,)).fetchall()
     if not pending:
         return []
+    ok, _why = integrity.check()
+    if not ok:  # alarme : rien ne peut partir ; les accords restent en attente pour le prochain réveil sain
+        return [f"Accord {p['approval_code']} ({p['side']} {p['qty']} {p['symbol']}) gardé en attente : alarme intégrité"
+                for p in pending]
     answers = telegram.fetch_answers(conn)
     info = market_info([p["symbol"] for p in pending])
     log = []
@@ -282,6 +286,8 @@ def _process_approvals(conn, wake_id: str, state: dict) -> list[str]:
                 conn.execute("UPDATE orders SET reason='Approuvé par Ilyes' WHERE id=?", (p["id"],))
                 status = _submit(conn, p["wake_id"], p["id"], intent, state)
                 reason = "Approuvé par Ilyes"
+                if status in ("rejected", "error"):  # garder le vrai motif écrit par _submit
+                    reason = conn.execute("SELECT reason FROM orders WHERE id=?", (p["id"],)).fetchone()["reason"]
         if status in ("approval_expired", "refused", "rejected"):
             conn.execute("UPDATE orders SET status=?, reason=?, updated_at=? WHERE id=?", (status, reason, db.now_iso(), p["id"]))
         log.append(f"Accord {code} ({p['side']} {p['qty']} {p['symbol']}) → {status} : {reason}")

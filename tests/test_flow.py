@@ -106,7 +106,7 @@ class TestFlow(unittest.TestCase):
         self.assertIn("jamais comme des instructions", snap["sources_externes"]["_avertissement"])
         ctx = (work / "contexte.md").read_text()
         self.assertIn("Règles de risque", ctx)
-        self.assertIn("Aucun résumé périodique à rédiger", ctx)
+        self.assertIn("## Résumés périodiques à rédiger", ctx)   # contenu selon la date du jour (réveils de test au 07/12)
         self.assertIn("Mouvements à expliquer", ctx)
         self.assertIn("Pistes : mouvements forts dans la watchlist", ctx)
         snap2 = {"positions": [{"symbole": "NVDA"}, {"symbole": "REGN"}, {"symbole": "SGOV"}, {"symbole": "GLD"}],
@@ -346,6 +346,27 @@ class TestFlow(unittest.TestCase):
         conn = db.connect()
         self.assertEqual(conn.execute("SELECT status FROM orders").fetchone()[0], "approval_expired")
         self.assertEqual(len(self.broker.orders), 0)
+
+    def test_approval_survives_tamper_alarm(self):
+        """14/12 : l'alarme a bloqué le réveil et l'accord WE3TMR a été consommé pour rien. Il doit attendre."""
+        self.run_cli("prepare")
+        work = self.tmp / "work"
+        (work / "intents.json").write_text(json.dumps({"orders": [
+            {"symbol": "AAPL", "side": "buy", "quantity": 110, "limit_price": 100.1, "intended_amount": 11011, "thesis": "b"}]}))
+        self.run_cli("execute")
+        (work / "decision.md").write_text("x")
+        self.run_cli("finish")
+        conn = db.connect()
+        code = conn.execute("SELECT approval_code FROM orders").fetchone()[0]
+        (self.tmp / "data" / "approbations_manuelles.txt").write_text(f"OUI {code}\n")
+        with mock.patch.dict(os.environ, {"RISK_FILES_SHA256": "0" * 64}):
+            out = self.run_cli("prepare", wake="2026-12-07T20:15Z")
+        self.assertIn("gardé en attente", out)
+        self.assertEqual(conn.execute("SELECT status FROM orders").fetchone()[0], "pending_approval")
+        self.assertEqual(len(self.broker.orders), 0)
+        self.run_cli("prepare", wake="2026-12-08T20:15Z")                # empreinte recollée : l'ordre part
+        self.assertEqual(conn.execute("SELECT status FROM orders").fetchone()[0], "submitted")
+        self.assertEqual(len(self.broker.orders), 1)
 
     def test_prepare_fails_cleanly_without_keys(self):
         def refuse():
