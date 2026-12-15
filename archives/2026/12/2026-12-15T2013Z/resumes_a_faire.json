@@ -1,0 +1,32 @@
+[
+  {
+    "period_type": "weekly",
+    "period_key": "2026-W50",
+    "start_date": "2026-12-07",
+    "end_date": "2026-12-13",
+    "hard_metrics": {
+      "periode": "2026-12-07 → 2026-12-13",
+      "reveils": 2,
+      "valeur_debut": 3000.0,
+      "valeur_fin": 2998.57,
+      "rendement_pct": -0.05,
+      "baisse_max_pct": 0.05,
+      "rendement_SPY_pct": 0.12,
+      "surperformance_pts": -0.17,
+      "ordres_proposes": 5,
+      "ordres_executes": 4,
+      "ordres_bloques": 1,
+      "ordres_soumis_non_executes": 0,
+      "accords_demandes": 1,
+      "accords_refuses_ou_expires": 0,
+      "motifs_blocage": {
+        "Approuvé par Ilyes": 1
+      },
+      "glissement_moyen_pb": -31.1,
+      "frais": 0.0,
+      "cout_ia_simule_usd": 4.03,
+      "rendement_net_ia_pct": -0.18
+    },
+    "resumes_inferieurs": []
+  }
+]

@@ -1,0 +1,12 @@
+{"orders": [
+  {"symbol": "SGOV", "side": "buy", "quantity": 7.40, "limit_price": 100.77,
+   "intended_amount": 745.70,
+   "thesis": "Le cash dort à 75 % du portefeuille et rapporte 0 % ; SGOV (bons du Trésor < 3 mois, environ 4 %) est mon parking par défaut et l'achat accordé le 11/12 n'a jamais été passé (incident du 14/12). Tranche de 24,9 %, désormais permise sans accord pour un ETF monétaire ; SGOV passera à environ 35 %, objectif 55-60 % au prochain réveil. Invalidation : seulement si un emploi meilleur se présente (tranche SPY quand ses conditions sont réunies), auquel cas je vends du SGOV pour le financer. Bear (coût d'opportunité du cash) et Bull (allouer le cash) sont d'accord."},
+  {"symbol": "HWM", "side": "buy", "quantity": 0.3794, "limit_price": 237.20,
+   "intended_amount": 89.99,
+   "thesis": "Demi-position (3 %) pour diversifier hors tech : pièces de moteurs d'avion qui s'usent et se remplacent, demande de pièces de rechange peu liée aux taux. Comptes SEC vérifiés : CA T3 2026 2,70 Md$ contre 2,09 Md$ un an plus tôt, BPA dilué 1,42 $ contre 0,95 $, marge opérationnelle 27,9 %, dette/fonds propres 0,77. Le titre progresse (+3,3 % sur 5 j quand SPY perd 4,3 %) sans trou de cotation, résultats le 10/02/2027. Risque principal : PER de 46,6 dans un régime de hausse des taux, plafonné par un stop à 208 $ (-12 %). Invalidation : clôture sous 208 $, baisse des cadences Airbus/Boeing ou prévision 2027 sous la tendance. Idée de Bull, taille fixée par la prudence de Bear (risque de marché de gravité 4)."}
+],
+"protections": [
+  {"symbol": "HWM", "stop_loss": 208.00, "raison": "-12 % sous le cours, sous la zone de clôtures 209-211 $ du 20/11 au 24/11"},
+  {"symbol": "AVGO", "stop_loss": 318.00, "raison": "stop relevé de 310 à 318 $ (-11 % sous le cours, -8,3 % sous l'entrée), juste sous la clôture de 322,7 $ d'avant le saut du 11/12"}
+]}
