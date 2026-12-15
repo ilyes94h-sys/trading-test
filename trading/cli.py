@@ -21,7 +21,8 @@ import shutil
 import string
 import signal
 import sys
-from datetime import date, datetime, timezone
+import time
+from datetime import date, datetime, timedelta, timezone
 from decimal import ROUND_HALF_UP, Decimal
 
 from . import (alpaca, config, costs, data_sources, db, fiche, integrity, journal, memory, protections, screener,
@@ -257,19 +258,24 @@ def _tradable(sym: str) -> bool:
     return _asset_flags(sym)[0]
 
 
-def _process_approvals(conn, wake_id: str, state: dict) -> list[str]:
-    pending = conn.execute("SELECT * FROM orders WHERE status='pending_approval' AND wake_id < ?", (wake_id,)).fetchall()
+def _process_approvals(conn, wake_id: str, state: dict, expire: bool = True, answers: dict | None = None) -> list[str]:
+    """Accords en attente. expire=False (attente du soir, commande `accords`) : seuls les ordres déjà
+    répondus sont traités, les autres restent en attente ; ceux du réveil en cours sont compris."""
+    pending = conn.execute("SELECT * FROM orders WHERE status='pending_approval' AND wake_id " + ("<" if expire else "<=") + " ?",
+                           (wake_id,)).fetchall()
     if not pending:
         return []
     ok, _why = integrity.check()
     if not ok:  # alarme : rien ne peut partir ; les accords restent en attente pour le prochain réveil sain
         return [f"Accord {p['approval_code']} ({p['side']} {p['qty']} {p['symbol']}) gardé en attente : alarme intégrité"
                 for p in pending]
-    answers = telegram.fetch_answers(conn)
+    answers = telegram.fetch_answers(conn) if answers is None else answers
     info = market_info([p["symbol"] for p in pending])
     log = []
     for p in pending:
         code = p["approval_code"]
+        if code not in answers and not expire:
+            continue  # pas encore de réponse : on attend encore
         if code not in answers:
             status, reason = "approval_expired", "Pas de réponse avant le réveil suivant"
         elif not answers[code]:
@@ -615,7 +621,9 @@ def cmd_execute(_args):
                 f"{'Achat' if side == 'buy' else 'Vente'} de {telegram.esc(intent.get('quantity'))} {telegram.esc(sym)} "
                 f"à {telegram.esc(intent.get('limit_price'))} $, soit {telegram.money(v.order_value)} $\n\n"
                 f"<b>Thèse</b>\n{telegram.esc(str(intent.get('thesis'))[:1500])}\n\n"
-                f"Sans réponse avant le prochain réveil, l'ordre expire.", approval_code=code, html=True)
+                f"Réponds vite et l'ordre part ce soir (jusqu'à {config.EVENING_APPROVAL_STOP_BEFORE_CLOSE_MIN} min avant "
+                f"la clôture de New York, vers 21h50). Plus tard, il part au prochain réveil. Sans réponse d'ici là, il expire.",
+                approval_code=code, html=True)
             status = "pending_approval" + ("" if sent else " (Telegram non configuré)")
             n += 1
         else:
@@ -663,6 +671,51 @@ def cmd_reserve(args):
     _wake()
     last = (_read_json(W / "reserve.json", []) or [{}])[-1]
     print(f"Réserve accordée : +{last.get('accorde', args.n)} recherches ou lectures. Raison notée dans le carnet de bord.")
+
+
+def cmd_accords(_args):
+    """Après le réveil : attend tes réponses Telegram et envoie les ordres acceptés le soir même.
+
+    Une passe dure au plus EVENING_APPROVAL_PASS_S (sous le délai de 10 min d'une commande de l'orchestrateur).
+    Affiche « ENCORE » s'il faut relancer, « FIN » sinon. S'arrête avant la clôture de New York."""
+    w = _read_json(W / "wake.json", {}) or {}
+    wake_id = w.get("wake_id") or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
+    conn = db.connect()
+    ok, why = integrity.check()
+    if not ok:
+        print(f"Alarme intégrité : aucun ordre ce soir ({why}). FIN")
+        return
+    end_pass = time.monotonic() + config.EVENING_APPROVAL_PASS_S
+    while True:
+        pending = conn.execute("SELECT COUNT(*) FROM orders WHERE status='pending_approval'").fetchone()[0]
+        if not pending:
+            print("Aucun accord en attente. FIN")
+            return
+        clock = alpaca.get_clock()
+        close = _parse_time(clock.get("next_close"))
+        stop_at = close - timedelta(minutes=config.EVENING_APPROVAL_STOP_BEFORE_CLOSE_MIN) if close else None
+        if not clock.get("is_open") or not stop_at or datetime.now(timezone.utc) >= stop_at:
+            print(f"{pending} accord(s) sans réponse : marché fermé ou clôture proche, ils attendent le prochain réveil. FIN")
+            return
+        codes = {r[0] for r in conn.execute("SELECT approval_code FROM orders WHERE status='pending_approval'")}
+        answers = telegram.fetch_answers(conn)  # une seule lecture : Telegram ne renvoie pas deux fois une réponse
+        log = (_process_approvals(conn, wake_id, _account_state(), expire=False, answers=answers)
+               if codes & set(answers) else [])
+        for line in log:
+            print(line)
+            telegram.send(("✅ " if "→ submitted" in line else "❌ ") + line + " (ce soir)")
+        if time.monotonic() >= end_pass:
+            left = conn.execute("SELECT COUNT(*) FROM orders WHERE status='pending_approval'").fetchone()[0]
+            print(f"{left} accord(s) encore sans réponse. ENCORE" if left else "Plus aucun accord en attente. FIN")
+            return
+        time.sleep(config.EVENING_APPROVAL_POLL_S)
+
+
+def _parse_time(iso):
+    try:
+        return datetime.fromisoformat(str(iso).replace("Z", "+00:00")).astimezone(timezone.utc)
+    except (TypeError, ValueError):
+        return None
 
 
 def cmd_finish(_args):
@@ -838,6 +891,7 @@ def main(argv=None):
     sub.add_parser("execute").set_defaults(func=cmd_execute)
     sub.add_parser("releve").set_defaults(func=cmd_releve)
     sub.add_parser("finish").set_defaults(func=cmd_finish)
+    sub.add_parser("accords").set_defaults(func=cmd_accords)
     m = sub.add_parser("metrics")
     m.add_argument("--start", required=True)
     m.add_argument("--end", required=True)

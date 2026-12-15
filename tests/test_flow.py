@@ -1,4 +1,5 @@
 """Réveil complet avec un faux Alpaca : prepare → execute → finish, puis accord au réveil suivant."""
+import contextlib
 import io
 import json
 import os
@@ -6,7 +7,7 @@ import shutil
 import tempfile
 import unittest
 from contextlib import redirect_stdout
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
 from unittest import mock
@@ -347,6 +348,52 @@ class TestFlow(unittest.TestCase):
         self.assertEqual(conn.execute("SELECT status FROM orders").fetchone()[0], "approval_expired")
         self.assertEqual(len(self.broker.orders), 0)
 
+    def _pending_aapl(self):
+        self.run_cli("prepare")
+        work = self.tmp / "work"
+        (work / "intents.json").write_text(json.dumps({"orders": [
+            {"symbol": "AAPL", "side": "buy", "quantity": 110, "limit_price": 100.1, "intended_amount": 11011, "thesis": "b"}]}))
+        self.run_cli("execute")
+        (work / "decision.md").write_text("x")
+        self.run_cli("finish")
+        conn = db.connect()
+        return conn, conn.execute("SELECT approval_code FROM orders").fetchone()[0]
+
+    def _evening(self, minutes_to_close=40, is_open=True):
+        close = (datetime.now(timezone.utc) + timedelta(minutes=minutes_to_close)).isoformat()
+        return [mock.patch.object(alpaca, "get_clock", lambda: {"is_open": is_open, "next_open": "x", "next_close": close}),
+                mock.patch.object(cli.time, "sleep", lambda s: None), mock.patch.object(config, "EVENING_APPROVAL_PASS_S", 0)]
+
+    def test_evening_approval_is_sent_the_same_evening(self):
+        conn, code = self._pending_aapl()
+        with contextlib.ExitStack() as st:
+            for p in self._evening():
+                st.enter_context(p)
+            out = self.run_cli("accords")                                     # pas encore de réponse
+            self.assertIn("ENCORE", out)
+            self.assertEqual(conn.execute("SELECT status FROM orders").fetchone()[0], "pending_approval")
+            (self.tmp / "data" / "approbations_manuelles.txt").write_text(f"OUI {code}\n")
+            out = self.run_cli("accords")                                     # Ilyes a répondu : l'ordre part
+        self.assertIn("→ submitted", out)
+        self.assertIn("FIN", out)
+        self.assertEqual(conn.execute("SELECT status FROM orders").fetchone()[0], "submitted")
+        self.assertEqual(len(self.broker.orders), 1)
+
+    def test_evening_wait_stops_before_close(self):
+        conn, code = self._pending_aapl()
+        with contextlib.ExitStack() as st:
+            for p in self._evening(minutes_to_close=5):
+                st.enter_context(p)
+            out = self.run_cli("accords")
+        self.assertIn("clôture proche", out)
+        self.assertIn("FIN", out)
+        self.assertEqual(conn.execute("SELECT status FROM orders").fetchone()[0], "pending_approval")  # pour le réveil suivant
+        self.assertEqual(len(self.broker.orders), 0)
+
+    def test_evening_wait_without_pending_ends_at_once(self):
+        self.run_cli("prepare")
+        self.assertIn("Aucun accord en attente. FIN", self.run_cli("accords"))
+
     def test_approval_survives_tamper_alarm(self):
         """14/12 : l'alarme a bloqué le réveil et l'accord WE3TMR a été consommé pour rien. Il doit attendre."""
         self.run_cli("prepare")
@@ -641,7 +688,9 @@ class TestHook(unittest.TestCase):
         # liste blanche de l'orchestrateur : les commandes de CLAUDE.md passent, le reste non
         for ok in ("python -m trading.cli prepare", "python3 -m trading.cli finish 2>&1",
                    'git add -A && git commit -q -m "Réveil 2026-12-07T20:13Z" && git push -q origin HEAD:main',
-                   "git pull --rebase -q origin main", "cd /home/user/trading-test && python -m trading.cli execute"):
+                   "git pull --rebase -q origin main", "cd /home/user/trading-test && python -m trading.cli execute",
+                   "python -m trading.cli accords",
+                   'git add -A && git commit -q -m "Accords 2026-12-07T20:13Z" && git push -q origin HEAD:main'):
             self.assertEqual(self.call(bash(ok), d), "allow", ok)
         for bad in ("python3 -c \"open('trading/config.py','w')\"", "git checkout HEAD~3 -- trading/verify.py",
                     "cat trading/integrity.py", 'git commit -m "x" && rm -rf trading', "python -m trading.cli execute; ls",

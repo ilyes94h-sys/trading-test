@@ -36,6 +36,11 @@ APPROVAL_THRESHOLD_PCT = Decimal("0.10")  # au-dessus de 10 % : ton accord sur T
 FAST_ETFS = BROAD_ETFS | MONEY_MARKET_ETFS
 FAST_ETF_MAX_TRADE_PCT = Decimal("0.25")
 FAST_ETF_APPROVAL_THRESHOLD_PCT = Decimal("0.25")
+# Accord donné le soir même (Ilyes, 15/12/2026) : après le réveil, `accords` lit Telegram toutes les 30 s
+# et envoie l'ordre accepté, jusqu'à 10 min avant la clôture de New York.
+EVENING_APPROVAL_POLL_S = 30
+EVENING_APPROVAL_PASS_S = 540             # une passe : sous les 10 min d'une commande de l'orchestrateur
+EVENING_APPROVAL_STOP_BEFORE_CLOSE_MIN = 10
 WAKE_BUYS_APPROVAL_PCT = Decimal("0.25")  # au-delà de 25 % d'achats cumulés dans un réveil : ton accord
 APPROVAL_FOR_SELLS = False                # les ventes (qui réduisent le risque) passent sans accord
 CASH_RESERVE_PCT = Decimal("0.05")        # garder 5 % de liquidités

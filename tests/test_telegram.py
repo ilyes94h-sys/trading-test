@@ -8,6 +8,8 @@ from unittest import mock
 
 from trading import config, db, telegram
 
+REAL_WINDOW = telegram.in_wake_window
+
 
 class TestReleve(unittest.TestCase):
     def setUp(self):
@@ -18,6 +20,9 @@ class TestReleve(unittest.TestCase):
             p.start()
             self.addCleanup(p.stop)
         self.updates, self.sent, self.offsets = [], [], []
+        p = mock.patch.object(telegram, "in_wake_window", lambda now=None: False)
+        p.start()
+        self.addCleanup(p.stop)
 
     def fake_call(self, method, payload):
         if method == "getUpdates":  # comme Telegram : un offset efface toutes les réponses de numéro plus petit
@@ -57,6 +62,18 @@ class TestReleve(unittest.TestCase):
             self.assertEqual(telegram.releve(), 0)                              # pas compté deux fois
         self.assertIn("OUI WE3TMR", telegram.releve_path().read_text())
         self.assertIn("offset=5003", telegram.releve_path().read_text())
+
+    def test_relay_leaves_answers_to_the_evening_wake(self):
+        from datetime import datetime, timezone
+        self.assertTrue(REAL_WINDOW(datetime(2026, 12, 15, 20, 30, tzinfo=timezone.utc)))   # mardi 21h30 Paris
+        self.assertFalse(REAL_WINDOW(datetime(2026, 12, 15, 21, 10, tzinfo=timezone.utc)))  # 22h10
+        self.assertFalse(REAL_WINDOW(datetime(2026, 12, 19, 20, 30, tzinfo=timezone.utc)))  # samedi
+        self.assertTrue(REAL_WINDOW(datetime(2026, 7, 14, 19, 30, tzinfo=timezone.utc)))    # été : 21h30 Paris
+        self.updates = [self.msg(10, "OUI ABC123")]
+        with mock.patch.object(telegram, "in_wake_window", lambda now=None: True), \
+                mock.patch.object(telegram, "_call", self.fake_call):
+            self.assertEqual(telegram.releve(), 0)
+        self.assertEqual(len(self.updates), 1)                         # rien d'effacé chez Telegram
 
     def test_manual_file_has_last_word(self):
         telegram.releve_path().write_text("OUI ABC123\noffset=5\n")
