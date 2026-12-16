@@ -32,7 +32,8 @@ MONEY_MARKET_ETFS = frozenset({"SGOV", "BIL", "SHV"})
 MONEY_MARKET_MAX_POSITION_PCT = Decimal("0.75")
 APPROVAL_THRESHOLD_PCT = Decimal("0.10")  # au-dessus de 10 % : ton accord sur Telegram
 # ETF larges et monétaires : un achat peut aller jusqu'à 25 % d'un coup, sans accord (Ilyes, 15/12/2026).
-# Le cumul des achats d'un réveil au-delà de 25 % demande toujours l'accord.
+# Depuis le 16/12/2026 (Ilyes), ces ETF ne comptent plus dans le cumul de 25 % d'achats par réveil :
+# ce cumul ne porte que sur les actions et les autres ETF.
 FAST_ETFS = BROAD_ETFS | MONEY_MARKET_ETFS
 FAST_ETF_MAX_TRADE_PCT = Decimal("0.25")
 FAST_ETF_APPROVAL_THRESHOLD_PCT = Decimal("0.25")
@@ -41,7 +42,7 @@ FAST_ETF_APPROVAL_THRESHOLD_PCT = Decimal("0.25")
 EVENING_APPROVAL_POLL_S = 30
 EVENING_APPROVAL_PASS_S = 540             # une passe : sous les 10 min d'une commande de l'orchestrateur
 EVENING_APPROVAL_STOP_BEFORE_CLOSE_MIN = 10
-WAKE_BUYS_APPROVAL_PCT = Decimal("0.25")  # au-delà de 25 % d'achats cumulés dans un réveil : ton accord
+WAKE_BUYS_APPROVAL_PCT = Decimal("0.25")  # au-delà de 25 % d'achats cumulés dans un réveil (hors ETF larges et monétaires) : ton accord
 APPROVAL_FOR_SELLS = False                # les ventes (qui réduisent le risque) passent sans accord
 CASH_RESERVE_PCT = Decimal("0.05")        # garder 5 % de liquidités
 MAX_POSITIONS = 15
@@ -121,6 +122,11 @@ WEB_LOG_MAX_CHARS = 3000                     # par recherche ou page lue (un ape
 WATCHLIST_MAX = 40
 
 # --- Tableau de bord du marché (dans le contexte de chaque réveil) ---------------
+# Variations longues (Ilyes, 16/12/2026) : tableau de bord et titres de la watchlist, sans crédit.
+LONG_CHANGES = (("var_6m_pct", 6), ("var_1a_pct", 12), ("var_5a_pct", 60))
+LONG_CHANGE_CALENDAR_DAYS = 5 * 366 + 15     # 5 ans d'historique quotidien
+LONG_CHANGE_BARS = 1300                      # ~252 séances par an
+LONG_CHANGE_TOLERANCE_DAYS = 7               # clôture de référence au plus 7 jours avant la date visée
 MARKET_DASHBOARD = {
     "XLK": "Tech", "XLC": "Communication", "XLY": "Conso. discrétionnaire", "XLP": "Conso. de base",
     "XLE": "Énergie", "XLF": "Finance", "XLV": "Santé", "XLI": "Industrie", "XLB": "Matériaux",

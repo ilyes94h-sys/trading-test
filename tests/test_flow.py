@@ -98,6 +98,31 @@ class TestFlow(unittest.TestCase):
             self.run_cli("finish")
         self.assertIn("Alarme intégrité", (self.tmp / "carnet_de_bord.md").read_text())
 
+    def test_broad_and_money_market_etf_buys_stay_out_of_wake_cumulative(self):
+        """16/12/2026 : SGOV à 24 % puis une action à 4 % (28 % au total) partent tous deux sans accord."""
+        self.run_cli("prepare")
+        work = self.tmp / "work"
+        (work / "intents.json").write_text(json.dumps({"orders": [
+            {"symbol": "SGOV", "side": "buy", "quantity": 240, "limit_price": 100.2, "intended_amount": 24048, "thesis": "a"},
+            {"symbol": "MSFT", "side": "buy", "quantity": 40, "limit_price": 100.2, "intended_amount": 4008, "thesis": "b"},
+        ]}))
+        out = self.run_cli("execute")
+        self.assertIn("SGOV → submitted", out)
+        self.assertIn("MSFT → submitted", out)
+
+    def test_long_changes_6_months_1_year_5_years(self):
+        bars = [{"t": "2021-12-15T05:00:00Z", "c": 50}, {"t": "2025-12-12T05:00:00Z", "c": 80},
+                {"t": "2026-06-16T05:00:00Z", "c": 125}, {"t": "2026-12-15T05:00:00Z", "c": 99}]
+        ch = cli._long_changes(Decimal("100"), bars, date(2026, 12, 16))
+        self.assertEqual((ch["var_6m_pct"], ch["var_1a_pct"], ch["var_5a_pct"]), (-20.0, 25.0, 100.0))
+        recent = [{"t": "2024-03-01T05:00:00Z", "c": 40}, *bars[1:]]           # introduit en 2024 : pas de 5 ans
+        self.assertIsNone(cli._long_changes(Decimal("100"), recent, date(2026, 12, 16))["var_5a_pct"])
+        self.run_cli("prepare")
+        ctx = (self.tmp / "work" / "contexte.md").read_text()
+        self.assertIn("| Secteur / actif | Jour | 5 j | 20 j | 6 mois | 1 an | 5 ans |", ctx)
+        snap = json.loads((self.tmp / "work" / "snapshot.json").read_text())
+        self.assertIn("var_5a_pct", snap["cours"]["MSFT"])
+
     def test_full_wake_and_approval(self):
         self.run_cli("prepare")
         work = self.tmp / "work"

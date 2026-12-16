@@ -206,7 +206,7 @@ def risk_rules_text() -> str:
         f"un ETF monétaire ({', '.join(sorted(c.MONEY_MARKET_ETFS))}) ≤ {c.MONEY_MARKET_MAX_POSITION_PCT:.0%}. "
         f"Ces plafonds valent pour chaque ETF. Au plus {c.MAX_POSITIONS} titres différents détenus en même temps (achats en attente compris).",
         f"- Au-dessus de {c.APPROVAL_THRESHOLD_PCT:.0%} du portefeuille ({c.FAST_ETF_APPROVAL_THRESHOLD_PCT:.0%} pour un ETF large ou monétaire), un achat attend l'accord d'Ilyes (exécuté au réveil suivant s'il accepte). "
-        f"Idem dès que les achats cumulés du réveil dépassent {c.WAKE_BUYS_APPROVAL_PCT:.0%}.",
+        f"Idem dès que les achats cumulés du réveil dépassent {c.WAKE_BUYS_APPROVAL_PCT:.0%}, sans compter les ETF larges et monétaires.",
         f"- Réserve de cash {c.CASH_RESERVE_PCT:.0%}. Pas de levier, pas de vente à découvert, ordres à cours limité seulement.",
         f"- Prix limite à ±{c.MAX_PRICE_DEVIATION_PCT:.0%} du dernier prix. Max {c.MAX_ORDERS_PER_WAKE} ordres par réveil.",
         f"- Coupe-circuit : achats bloqués si le portefeuille baisse de plus de {c.KILL_SWITCH_DRAWDOWN_PCT:.0%} depuis son plus haut.",
@@ -354,9 +354,10 @@ def dashboard_text(tb: dict) -> str:
     lines = []
     rows = tb.get("secteurs_et_actifs")
     if isinstance(rows, list):
-        lines += ["| Secteur / actif | Jour | 5 j | 20 j |", "|---|---:|---:|---:|"]
-        lines += [f"| {r['nom']} ({r['symbole']}) | {pct(r.get('var_jour_pct'))} | {pct(r.get('var_5j_pct'))} | {pct(r.get('var_20j_pct'))} |"
-                  for r in rows]
+        cols = (("var_jour_pct", "Jour"), ("var_5j_pct", "5 j"), ("var_20j_pct", "20 j"),
+                ("var_6m_pct", "6 mois"), ("var_1a_pct", "1 an"), ("var_5a_pct", "5 ans"))
+        lines += ["| Secteur / actif | " + " | ".join(t for _, t in cols) + " |", "|---|" + "---:|" * len(cols)]
+        lines += [f"| {r['nom']} ({r['symbole']}) | " + " | ".join(pct(r.get(k)) for k, _ in cols) + " |" for r in rows]
     elif rows:
         lines.append(f"Secteurs : {rows}")
     for key, title in (("plus_fortes_hausses", "Plus fortes hausses du jour"), ("plus_fortes_baisses", "Plus fortes baisses du jour"),
