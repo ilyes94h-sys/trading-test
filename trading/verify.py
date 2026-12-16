@@ -165,7 +165,9 @@ def verify_order(intent: dict, ctx: MarketContext) -> Verdict:
                      else config.APPROVAL_THRESHOLD_PCT)
         if order_value > ctx.equity * threshold:
             return Verdict(NEEDS_APPROVAL, f"Ordre de {order_value:.2f} $ > {threshold:.0%} du portefeuille : accord requis", order_value, checks)
-        if side == "buy" and ctx.wake_buys_value + order_value > ctx.equity * config.WAKE_BUYS_APPROVAL_PCT:
+        # Les ETF larges et monétaires ne comptent pas dans le cumul du réveil (Ilyes, 16/12/2026)
+        if side == "buy" and symbol not in config.FAST_ETFS \
+                and ctx.wake_buys_value + order_value > ctx.equity * config.WAKE_BUYS_APPROVAL_PCT:
             return Verdict(NEEDS_APPROVAL, f"Achats cumulés du réveil > {config.WAKE_BUYS_APPROVAL_PCT:.0%} du portefeuille : accord requis", order_value, checks)
 
     return Verdict(OK, "OK", order_value, checks)

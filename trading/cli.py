@@ -610,7 +610,7 @@ def cmd_execute(_args):
         if v.status == OK:
             status = _submit(conn, wake_id, row_id, intent, state)
             n += 1
-            if side == "buy" and status == "submitted":
+            if side == "buy" and status == "submitted" and sym not in config.FAST_ETFS:  # hors cumul (16/12)
                 wake_buys += v.order_value
         elif v.status == NEEDS_APPROVAL:
             code = "".join(secrets.choice(string.ascii_uppercase + string.digits) for _ in range(6))

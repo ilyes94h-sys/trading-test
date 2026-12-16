@@ -96,7 +96,7 @@ class TestVerify(unittest.TestCase):
             etf = {**buy(), "symbol": sym, "quantity": "260", "intended_amount": "26052"}     # 26 %
             self.assertEqual(verify_order(etf, ctx()).status, REJECTED, sym)               # plafond par ordre
             etf = {**buy(), "symbol": sym, "quantity": "120", "intended_amount": "12024"}     # 12 % après 15 % ce réveil
-            self.assertEqual(verify_order(etf, ctx(wake_buys_value=D("15000"))).status, NEEDS_APPROVAL, sym)
+            self.assertEqual(verify_order(etf, ctx(wake_buys_value=D("15000"))).status, OK, sym)  # hors cumul (16/12)
         stock = {**buy(), "symbol": "MSFT", "quantity": "120", "intended_amount": "12024"}   # action à 12 %
         self.assertEqual(verify_order(stock, ctx()).status, NEEDS_APPROVAL)
 

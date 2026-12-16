@@ -98,6 +98,18 @@ class TestFlow(unittest.TestCase):
             self.run_cli("finish")
         self.assertIn("Alarme intégrité", (self.tmp / "carnet_de_bord.md").read_text())
 
+    def test_broad_and_money_market_etf_buys_stay_out_of_wake_cumulative(self):
+        """16/12/2026 : SGOV à 24 % puis une action à 4 % (28 % au total) partent tous deux sans accord."""
+        self.run_cli("prepare")
+        work = self.tmp / "work"
+        (work / "intents.json").write_text(json.dumps({"orders": [
+            {"symbol": "SGOV", "side": "buy", "quantity": 240, "limit_price": 100.2, "intended_amount": 24048, "thesis": "a"},
+            {"symbol": "MSFT", "side": "buy", "quantity": 40, "limit_price": 100.2, "intended_amount": 4008, "thesis": "b"},
+        ]}))
+        out = self.run_cli("execute")
+        self.assertIn("SGOV → submitted", out)
+        self.assertIn("MSFT → submitted", out)
+
     def test_full_wake_and_approval(self):
         self.run_cli("prepare")
         work = self.tmp / "work"

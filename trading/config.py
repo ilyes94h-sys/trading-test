@@ -32,7 +32,8 @@ MONEY_MARKET_ETFS = frozenset({"SGOV", "BIL", "SHV"})
 MONEY_MARKET_MAX_POSITION_PCT = Decimal("0.75")
 APPROVAL_THRESHOLD_PCT = Decimal("0.10")  # au-dessus de 10 % : ton accord sur Telegram
 # ETF larges et monétaires : un achat peut aller jusqu'à 25 % d'un coup, sans accord (Ilyes, 15/12/2026).
-# Le cumul des achats d'un réveil au-delà de 25 % demande toujours l'accord.
+# Depuis le 16/12/2026 (Ilyes), ces ETF ne comptent plus dans le cumul de 25 % d'achats par réveil :
+# ce cumul ne porte que sur les actions et les autres ETF.
 FAST_ETFS = BROAD_ETFS | MONEY_MARKET_ETFS
 FAST_ETF_MAX_TRADE_PCT = Decimal("0.25")
 FAST_ETF_APPROVAL_THRESHOLD_PCT = Decimal("0.25")
@@ -41,7 +42,7 @@ FAST_ETF_APPROVAL_THRESHOLD_PCT = Decimal("0.25")
 EVENING_APPROVAL_POLL_S = 30
 EVENING_APPROVAL_PASS_S = 540             # une passe : sous les 10 min d'une commande de l'orchestrateur
 EVENING_APPROVAL_STOP_BEFORE_CLOSE_MIN = 10
-WAKE_BUYS_APPROVAL_PCT = Decimal("0.25")  # au-delà de 25 % d'achats cumulés dans un réveil : ton accord
+WAKE_BUYS_APPROVAL_PCT = Decimal("0.25")  # au-delà de 25 % d'achats cumulés dans un réveil (hors ETF larges et monétaires) : ton accord
 APPROVAL_FOR_SELLS = False                # les ventes (qui réduisent le risque) passent sans accord
 CASH_RESERVE_PCT = Decimal("0.05")        # garder 5 % de liquidités
 MAX_POSITIONS = 15
