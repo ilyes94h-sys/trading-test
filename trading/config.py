@@ -122,6 +122,11 @@ WEB_LOG_MAX_CHARS = 3000                     # par recherche ou page lue (un ape
 WATCHLIST_MAX = 40
 
 # --- Tableau de bord du marché (dans le contexte de chaque réveil) ---------------
+# Variations longues (Ilyes, 16/12/2026) : tableau de bord et titres de la watchlist, sans crédit.
+LONG_CHANGES = (("var_6m_pct", 6), ("var_1a_pct", 12), ("var_5a_pct", 60))
+LONG_CHANGE_CALENDAR_DAYS = 5 * 366 + 15     # 5 ans d'historique quotidien
+LONG_CHANGE_BARS = 1300                      # ~252 séances par an
+LONG_CHANGE_TOLERANCE_DAYS = 7               # clôture de référence au plus 7 jours avant la date visée
 MARKET_DASHBOARD = {
     "XLK": "Tech", "XLC": "Communication", "XLY": "Conso. discrétionnaire", "XLP": "Conso. de base",
     "XLE": "Énergie", "XLF": "Finance", "XLV": "Santé", "XLI": "Industrie", "XLB": "Matériaux",

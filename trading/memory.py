@@ -354,9 +354,10 @@ def dashboard_text(tb: dict) -> str:
     lines = []
     rows = tb.get("secteurs_et_actifs")
     if isinstance(rows, list):
-        lines += ["| Secteur / actif | Jour | 5 j | 20 j |", "|---|---:|---:|---:|"]
-        lines += [f"| {r['nom']} ({r['symbole']}) | {pct(r.get('var_jour_pct'))} | {pct(r.get('var_5j_pct'))} | {pct(r.get('var_20j_pct'))} |"
-                  for r in rows]
+        cols = (("var_jour_pct", "Jour"), ("var_5j_pct", "5 j"), ("var_20j_pct", "20 j"),
+                ("var_6m_pct", "6 mois"), ("var_1a_pct", "1 an"), ("var_5a_pct", "5 ans"))
+        lines += ["| Secteur / actif | " + " | ".join(t for _, t in cols) + " |", "|---|" + "---:|" * len(cols)]
+        lines += [f"| {r['nom']} ({r['symbole']}) | " + " | ".join(pct(r.get(k)) for k, _ in cols) + " |" for r in rows]
     elif rows:
         lines.append(f"Secteurs : {rows}")
     for key, title in (("plus_fortes_hausses", "Plus fortes hausses du jour"), ("plus_fortes_baisses", "Plus fortes baisses du jour"),

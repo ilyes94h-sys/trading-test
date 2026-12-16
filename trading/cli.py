@@ -67,13 +67,32 @@ def _wake() -> dict:
 
 
 # --- Données de marché ---------------------------------------------------------------
-def market_info(symbols: list[str]) -> dict:
+def _long_changes(price, b: list, today: date) -> dict:
+    """Variations sur 6 mois, 1 an et 5 ans : par rapport à la dernière clôture à cette date ou avant.
+    None si le titre n'a pas d'historique assez long (introduction en bourse plus récente)."""
+    out = {}
+    for key, months in config.LONG_CHANGES:
+        y, m = divmod(today.year * 12 + today.month - 1 - months, 12)
+        target = date(y, m + 1, min(today.day, 28))
+        older = [x for x in b if str(x.get("t", ""))[:10] <= target.isoformat()]
+        # la clôture de référence doit tomber juste avant la date visée (week-end, jour férié), pas des mois plus tôt
+        ok = older and str(older[-1].get("t", ""))[:10] >= (target - timedelta(days=config.LONG_CHANGE_TOLERANCE_DAYS)).isoformat()
+        ref = D(older[-1]["c"]) if ok else None
+        out[key] = round(float((price - ref) / ref * 100), 1) if price and ref else None
+    return out
+
+
+def market_info(symbols: list[str], long: bool = False) -> dict:
+    """Cours et variations courtes ; avec long=True, aussi sur 6 mois, 1 an et 5 ans (tableau de bord, watchlist)."""
     symbols = sorted({s.upper() for s in symbols})
     snaps = alpaca.get_snapshots(symbols)
-    bars = alpaca.get_daily_bars(symbols, days=21)
+    bars = alpaca.get_daily_bars(symbols, days=config.LONG_CHANGE_BARS, calendar_days=config.LONG_CHANGE_CALENDAR_DAYS) \
+        if long else alpaca.get_daily_bars(symbols, days=21)
+    today = date.today()
     out = {}
     for s in symbols:
-        snap, b = snaps.get(s) or {}, bars.get(s) or []
+        snap, all_bars = snaps.get(s) or {}, bars.get(s) or []
+        b = all_bars[-21:]
         price = alpaca.last_price(snap)
         closes = [D(x["c"]) for x in b]
         prev = D((snap.get("prevDailyBar") or {}).get("c")) or (closes[-2] if len(closes) >= 2 else None)
@@ -91,6 +110,8 @@ def market_info(symbols: list[str]) -> dict:
             "plus_bas_20j": float(min(D(x["l"]) for x in b[-20:])) if b else None,
             "volume_moyen_iex_20j": int(sum(vols) / len(vols)) if vols else None,
         }
+        if long:
+            out[s].update(_long_changes(price, all_bars, today))
     return out
 
 
@@ -98,9 +119,10 @@ def market_dashboard() -> dict:
     """Vue d'ensemble : secteurs, petites capitalisations, obligations, or, et ce qui bouge sur tout le marché."""
     out: dict = {}
     try:
-        info = market_info(list(config.MARKET_DASHBOARD))
+        info = market_info(list(config.MARKET_DASHBOARD), long=True)
         out["secteurs_et_actifs"] = [
-            {"symbole": s, "nom": n, **{k: info.get(s, {}).get(k) for k in ("dernier", "var_jour_pct", "var_5j_pct", "var_20j_pct")}}
+            {"symbole": s, "nom": n, **{k: info.get(s, {}).get(k) for k in
+                                         ("dernier", "var_jour_pct", "var_5j_pct", "var_20j_pct", *(k for k, _ in config.LONG_CHANGES))}}
             for s, n in config.MARKET_DASHBOARD.items()]
     except Exception as e:
         out["secteurs_et_actifs"] = f"indisponible ({str(e)[:100]})"
@@ -388,7 +410,7 @@ def cmd_prepare(_args):
         watch = ["SPY", "QQQ"]
     _write_json(W / "watchlist_avant.json", {"symboles": watch})  # pour réparer une watchlist abîmée à finish
     held = [p["symbol"] for p in state["positions"]]
-    info = market_info([config.BENCHMARK, "QQQ", *held, *watch])
+    info = market_info([config.BENCHMARK, "QQQ", *held, *watch], long=True)
     equity = D(acc["equity"])
     conn.execute("UPDATE wakes SET market_open=?, equity=?, cash=?, benchmark_price=? WHERE id=?",
                  (int(bool(clock.get("is_open"))), str(equity), acc["cash"],
