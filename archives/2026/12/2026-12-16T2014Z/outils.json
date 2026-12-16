@@ -1,0 +1,21 @@
+{
+  "bull-analyst": {
+    "recherches": "5/10",
+    "pages lues": "3/3",
+    "crédits": "13/24",
+    "fiche": "9",
+    "screener": "3",
+    "news": "1"
+  },
+  "bear-analyst": {
+    "recherches": "4/10",
+    "pages lues": "3/3",
+    "crédits": "6/20",
+    "fiche": "5",
+    "news": "1"
+  },
+  "arbitre": {
+    "crédits": "3/10",
+    "fiche": "3"
+  }
+}

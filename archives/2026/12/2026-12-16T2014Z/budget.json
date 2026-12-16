@@ -1,0 +1,22 @@
+{
+  "mode": "normal",
+  "objectif_mois_eur": 15.0,
+  "budget_mois_eur": 20.0,
+  "depense_mois_eur": 1.85,
+  "reste_objectif_eur": 13.15,
+  "reveils_restants": 12,
+  "enveloppe_reveil_eur": 1.1,
+  "cout_fixe_estime_eur": 0.8,
+  "cout_par_recherche_estime_eur": 0.02,
+  "recherches_par_analyste": 6,
+  "lectures_par_analyste": 3,
+  "recherches_gemini": 10,
+  "reserve_reveil": 5,
+  "credits": {
+    "bull-analyst": 24,
+    "bear-analyst": 20,
+    "arbitre": 10
+  },
+  "ambiance_disponible": true,
+  "ambiance_autorise": true
+}

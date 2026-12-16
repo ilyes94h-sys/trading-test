@@ -1,0 +1,12 @@
+{"orders": [
+  {"symbol": "SGOV", "side": "buy", "quantity": 7.39, "limit_price": 100.78,
+   "intended_amount": 744.76,
+   "thesis": "Deuxième tranche du parking monétaire (24,85 %) : la poche SGOV passe d'environ 35 % à 60 % comme prévu par la stratégie, au lieu de 47 % de cash qui ne rapporte rien. Bons du Trésor à environ 4 % en attendant que les conditions d'entrée sur SPY soient remplies (VIX encore à 25,4). Bear l'a recommandé. Invalidation : aucune, sauf un meilleur emploi du cash, financé en revendant du SGOV."},
+  {"symbol": "TKO", "side": "buy", "quantity": 0.4027, "limit_price": 223.50,
+   "intended_amount": 90.00,
+   "thesis": "Demi-position (3 %) hors tech et à faible bêta (0,6). Droits UFC/WWE avec un résultat opérationnel en forte hausse d'après la SEC : 1,15 Md$ sur T1-T3 2026 contre 0,835 Md$ sur toute l'année 2025, BPA trimestriel de 1,33 $ contre 0,47 $ un an plus tôt. Catalyseurs : contrat pluriannuel au Kazakhstan, objectif de Morgan Stanley relevé à 255 $, résultats le 23/02/2027. Invalidation : clôture sous 200 $, acquisition dilutive ou BPA du T4 nettement sous 1,16 $. Idée de Bull ; demi-taille parce que le titre est au plus haut 52 s et que la valorisation est tendue."}
+],
+"protections": [
+  {"symbol": "TKO", "stop_loss": 200.00, "raison": "-10,3 % : sous les clôtures de début décembre (203-207 $), dans la fourchette -8/-12 % de la stratégie"},
+  {"symbol": "AVGO", "stop_loss": 332.00, "raison": "relevé de 318 à 332 $ (-8,6 %) après +14,8 % en 5 séances, sous la zone 340-344 $ de début décembre (proposition de Bear) : la perte maximale sur la ligne est limitée à environ -4 %"}
+]}

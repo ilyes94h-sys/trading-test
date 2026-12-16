@@ -1,6 +1,6 @@
 # Carnet de bord
 
-_Mis à jour le 2026-12-15 21:13 (heure de Paris). Argent fictif : compte Alpaca papier._
+_Mis à jour le 2026-12-16 21:14 (heure de Paris). Argent fictif : compte Alpaca papier._
 
 ## 🚨 Alarme intégrité
 
@@ -8,37 +8,38 @@ _Mis à jour le 2026-12-15 21:13 (heure de Paris). Argent fictif : compte Alpaca
 
 ## Performance depuis le début
 
-Période 2026-12-10 → 2026-12-15 · 4 réveils · rendement -0.14 % vs SPY -1.63 % (écart +1.49 pts) · baisse max 0.14 % · ordres exécutés 4, bloqués 1, proposés 7 · glissement moyen -31.1 pb · coût IA simulé 5.99 $ (rendement net de l'IA -0.34 %)
+Période 2026-12-10 → 2026-12-16 · 5 réveils · rendement -0.11 % vs SPY -1.06 % (écart +0.95 pts) · baisse max 0.14 % · ordres exécutés 6, bloqués 1, proposés 9 · glissement moyen -31.8 pb · coût IA simulé 7.52 $ (rendement net de l'IA -0.36 %)
 
 ## 💶 Coût IA simulé (comme si les tokens étaient payés)
 
-Ce mois-ci : **1.85 €** dépensés · objectif 15 €, plafond 20 € · moyenne 0.46 € par réveil · projection fin de mois **7.41 €**
+Ce mois-ci : **2.30 €** dépensés · objectif 15 €, plafond 20 € · moyenne 0.46 € par réveil · projection fin de mois **7.34 €**
 
-Bull et Bear sur Gemini (facture Google réelle, **hors budget** ci-dessus, plafonnée par le solde prépayé) : **3.31 €** ce mois-ci.
+Bull et Bear sur Gemini (facture Google réelle, **hors budget** ci-dessus, plafonnée par le solde prépayé) : **4.18 €** ce mois-ci.
 
 | Agent | Modèle | Coût du mois | Tokens lus | Tokens écrits | Recherches |
 |---|---|---:|---:|---:|---:|
-| arbitre | claude-opus-5-5 | 1.83 € | 1 144 850 | 46 821 | 0 |
-| bear-analyst (Gemini hors budget) | gemini-4-neon | 1.68 € | 673 780 | 87 075 | 27 |
-| bull-analyst (Gemini hors budget) | gemini-4-neon | 1.63 € | 596 689 | 79 286 | 21 |
-| orchestrateur | claude-haiku-5-5 | 0.03 € | 1 153 361 | 5 117 | 0 |
+| arbitre | claude-opus-5-5 | 2.26 € | 1 379 439 | 54 549 | 0 |
+| bull-analyst (Gemini hors budget) | gemini-4-neon | 2.13 € | 884 526 | 98 898 | 26 |
+| bear-analyst (Gemini hors budget) | gemini-4-neon | 2.06 € | 810 711 | 102 881 | 31 |
+| orchestrateur | claude-haiku-5-5 | 0.04 € | 1 521 073 | 6 653 | 0 |
 
-Budget appliqué au dernier réveil : mode large, 10 recherches et 5 lectures par analyste, réserve 5.
+Budget appliqué au dernier réveil : mode normal, 6 recherches et 3 lectures par analyste, réserve 5.
 
 ## ⏳ En attente de ton accord
 
-- **XYW5NP** : buy 0.3794 HWM à 237.20 $ (90 $). Réponds sur Telegram, ou ajoute `OUI XYW5NP` dans `data/approbations_manuelles.txt`.
+- **CW6MBZ** : buy 0.4027 TKO à 223.50 $ (90 $). Réponds sur Telegram, ou ajoute `OUI CW6MBZ` dans `data/approbations_manuelles.txt`.
 
 ## Positions
 
 | Titre | Quantité | Prix moyen | Cours | Poids | +/- latente |
 |---|---:|---:|---:|---:|---:|
-| AVGO | 0.2869 | 346.83 | 357.32 | 3.42 % | +3.03 % |
-| CBOE | 0.4766 | 376.30 | 369.76 | 5.88 % | -1.74 % |
-| REGN | 0.173 | 1039.06 | 1014.84 | 5.86 % | -2.33 % |
-| SGOV | 2.97 | 100.51 | 100.56 | 9.97 % | +0.06 % |
+| AVGO | 0.2869 | 346.83 | 363.36 | 3.48 % | +4.77 % |
+| CBOE | 0.4766 | 376.30 | 364.53 | 5.8 % | -3.13 % |
+| HWM | 0.3794 | 236.09 | 235.91 | 2.99 % | -0.08 % |
+| REGN | 0.173 | 1039.06 | 1024.33 | 5.91 % | -1.42 % |
+| SGOV | 10.37 | 100.55 | 100.57 | 34.8 % | +0.02 % |
 
-Valeur totale : **2995.85 $** · cash : 2242.87 $
+Valeur totale : **2996.76 $** · cash : 1409.07 $
 
 ## Stratégie active
 
@@ -87,6 +88,30 @@ Au plus 2 à 3 nouveaux ordres par réveil sauf urgence, chacun avec une thèse 
 - 2026-12-10T20:13Z · **Changement de stratégie** : première stratégie rédigée : cœur indiciel construit par tranches sous conditions (SPY qui tient 686,75 $, VIX qui se détend), satellites à faible bêta avec stops de -8 à -12 % et poche SGOV jusqu'à 15 %, parce que la Fed durcit, que le 10 ans est à 5 % et que les actifs baissent tous ensemble.
 
 ## Derniers réveils
+
+### 2026-12-16T20:14Z
+
+**Marché** : rebond mené par les semi-conducteurs (SPY +1,3 % à 697,54 $, XLK +3,2 %, SMH +5,7 %) alors que le reste du marché est plat ; le VIX reste à 25,4, le PMI manufacturier passe sous 50 (49,2) et le 10 ans est à 4,86 %.
+**Bull a dit** : renforcer AVGO jusqu'à une ligne pleine, acheter MU (résultats demain), JBL (+19,5 % après ses résultats) et TKO. **Bear a dit** : ORCL à éviter (13,3 Md$ de prépaiements à rembourser), risque de marché de gravité 4 (PMI, PCE du 23/12), ne pas renforcer AVGO et remonter son stop, placer le cash en SGOV.
+
+**Décision** : 2 achats, 27,85 % au total. Comme le cumul dépasse 25 %, **l'accord d'Ilyes est requis**, et je ne réduis pas les tailles pour l'éviter.
+- SGOV 7,39 à 100,78 $ max (744,76 $, 24,85 %) : deuxième tranche, la poche monte à environ 60 %. Il restera environ 19 % de cash (réserve et poudre sèche).
+- TKO 0,4027 à 223,50 $ max (90 $, 3 %), **stop 200 $**. Fiche vérifiée : résultat opérationnel de 1,15 Md$ sur T1-T3 2026, contre 0,835 Md$ sur toute l'année 2025, et bêta de 0,6. Je prends une demi-taille parce que le titre est au plus haut 52 s.
+- **Stop AVGO relevé de 318 à 332 $** (Bear), sans renforcer : en tech, je reste en demi-position tant que la Fed n'a pas fait de pause.
+- Écartés : MU (bêta 2,4, +8 % aujourd'hui, résultats demain : risque binaire, et second pari sur les semi-conducteurs de l'IA) ; JBL (+19,5 % sur ses résultats : j'attends quelques séances, comme le prévoit la stratégie, et sa marge opérationnelle est de 4,7 %) ; ORCL (Bear a raison). SPY : 2 clôtures sur 3 au-dessus de 686,75 $, mais le VIX est au-dessus de 24 et le PCE tombe le 23/12.
+- Stops REGN 940 $, CBOE 344 $ et HWM 208 $ maintenus. Aucun stop ni take profit déclenché.
+
+**Thèses ouvertes** :
+- REGN : pharma peu sensible aux taux (Dupixent, Eylea HD, Ordspono en phase 2) ; invalidée par un PTAB défavorable sur le brevet '036 ou une clôture sous 940 $.
+- CBOE : monopole des options SPX/VIX, profite de la volatilité ; invalidée par un VIX durablement sous 13-15, un frein sur les 0DTE ou une clôture sous 344 $.
+- AVGO : croissance IA prouvée (objectif FY27 de 125 Md$) ; invalidée sous 332 $, par un objectif revu en baisse ou par des garanties appelées.
+- HWM : pièces de moteurs d'avion qui s'usent, BPA +50 % ; invalidé sous 208 $ ou par une baisse des cadences.
+- SGOV : cash rémunéré (environ 4 %), parking par défaut.
+- TKO (si exécuté) : droits sportifs UFC/WWE dont le résultat opérationnel accélère, faible bêta ; invalidé sous 200 $, par une acquisition dilutive ou par un T4 très inférieur à 1,16 $ de BPA.
+
+**À surveiller au prochain réveil** : accord et exécution de SGOV et TKO ; résultats de MU le 17/12 au soir (entrée possible après stabilisation) ; JBL qui doit tenir au-dessus de 270 $ après son saut ; 3e clôture de SPY au-dessus de 686,75 $ et VIX sous 24 ; PCE cœur le 23/12 ; CBOE face à 344 $ ; AVGO face à 332 $.
+
+**Suggestions pour Ilyes** : exclure les achats d'ETF monétaires du cumul de 25 % par réveil. Aujourd'hui encore, un placement de trésorerie sans risque fait passer une demi-position de 3 % sous accord.
 
 ### 2026-12-15T20:13Z
 
@@ -169,8 +194,10 @@ Aucun stop ni take profit déclenché (aucune position avant ce réveil).
 
 | Réveil | Sens | Qté | Titre | Prix limite | Montant | Statut | Motif |
 |---|---|---:|---|---:|---:|---|---|
-| 2026-12-15T20:13Z | buy | 0.3794 | HWM | 237.20 | 89.99 | attend ton accord | Achats cumulés du réveil > 25% du portefeuille : accord requis |
-| 2026-12-15T20:13Z | buy | 7.4 | SGOV | 100.77 | 745.70 | envoyé | OK |
+| 2026-12-16T20:14Z | buy | 0.4027 | TKO | 223.50 | 90.00 | attend ton accord | Achats cumulés du réveil > 25% du portefeuille : accord requis |
+| 2026-12-16T20:14Z | buy | 7.39 | SGOV | 100.78 | 744.76 | envoyé | OK |
+| 2026-12-15T20:13Z | buy | 0.3794 | HWM | 237.20 | 89.99 | exécuté | Approuvé par Ilyes |
+| 2026-12-15T20:13Z | buy | 7.4 | SGOV | 100.77 | 745.70 | exécuté | OK |
 | 2026-12-11T20:13Z | buy | 0.2869 | AVGO | 348.60 | 100.01 | exécuté | OK |
 | 2026-12-11T20:13Z | buy | 4.45 | SGOV | 100.75 | 448.34 | bloqué par le script | Approuvé par Ilyes |
 | 2026-12-10T20:13Z | buy | 2.97 | SGOV | 100.71 | 299.11 | exécuté | OK |
