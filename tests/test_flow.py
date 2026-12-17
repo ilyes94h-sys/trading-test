@@ -144,7 +144,7 @@ class TestFlow(unittest.TestCase):
                            "MSFT": {"var_20j_pct": -15.9},                        # 20 j : plus un critère
                            "AVGO": {"var_jour_pct": 2.5},                         # watchlist, +5,2 pts : piste
                            "CBOE": {"var_jour_pct": -6.0},                        # watchlist, -3,3 pts : rien (seuil 5)
-                           "QQQ": {"var_jour_pct": -6.0}}}                        # ETF large : jamais
+                           "VOO": {"var_jour_pct": -6.0}}}                        # ETF large : jamais
         self.assertEqual([l.split("**")[1] for l in memory.moves_to_explain(snap2)], ["NVDA", "GLD"])  # détenus : à expliquer
         self.assertIn("écart -6.6 pts", memory.moves_to_explain(snap2)[0])
         self.assertEqual([l.split("**")[1] for l in memory.moves_to_explain(snap2, held_only=False)], ["AVGO"])  # watchlist : piste

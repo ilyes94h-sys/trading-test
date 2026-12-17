@@ -108,6 +108,20 @@ class TestVerify(unittest.TestCase):
         self.assertEqual(verify_order({**buy(), "symbol": "TLT"}, ctx(held_value=D("12000"))).status, REJECTED)  # autre ETF : 15 %
         self.assertEqual(verify_order(buy(), ctx(held_value=D("12000"))).status, REJECTED)  # action : 15 %
 
+    def test_qqq_follows_stock_rules_since_17_12(self):
+        qqq = {**buy(), "symbol": "QQQ", "quantity": "120", "intended_amount": "12024"}      # 12 %
+        self.assertEqual(verify_order(qqq, ctx()).status, NEEDS_APPROVAL)                  # accord au-delà de 10 %
+        qqq = {**buy(), "symbol": "QQQ", "quantity": "160", "intended_amount": "16032"}      # 16 %
+        self.assertEqual(verify_order(qqq, ctx()).status, REJECTED)                        # plafond 15 % par ligne
+        qqq = {**buy(), "symbol": "QQQ"}                                                    # 4 % après 22 % ce réveil
+        self.assertEqual(verify_order(qqq, ctx(wake_buys_value=D("22000"))).status, NEEDS_APPROVAL)  # compté dans le cumul
+
+    def test_stock_line_cap_is_the_only_size_cap(self):
+        stock = {**buy(), "quantity": "150", "intended_amount": "15030"}                     # 15,03 % sans rien détenu
+        self.assertEqual(verify_order(stock, ctx()).status, REJECTED)
+        stock = {**buy(), "quantity": "140", "intended_amount": "14028"}                     # 14 %
+        self.assertEqual(verify_order(stock, ctx()).status, NEEDS_APPROVAL)
+
     def test_max_positions(self):
         self.assertEqual(verify_order(buy(), ctx(position_count=15)).status, REJECTED)
         self.assertEqual(verify_order(buy(), ctx(position_count=15, held_qty=D("1"), held_value=D("100"))).status, OK)

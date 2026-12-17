@@ -36,11 +36,11 @@ Les tokens sont comptés **comme si tu les payais au prix de l'API** : objectif 
 ### Ce que vérifie le script avant chaque ordre (`trading/verify.py`)
 - Montant noté par l'IA = quantité × prix limite (tolérance 0,5 %)
 - Prix limite à ±3 % du dernier cours
-- Achat : cash disponible (hors réserve de 5 % et ordres en attente), 15 % max par ordre (25 % pour un ETF large ou monétaire), 15 % max par action, 75 % max par ETF large (SPY, VOO, IVV, VTI, ITOT, QQQ, VT) et par ETF monétaire (SGOV, BIL, SHV), 15 lignes max, liquidité suffisante, prix > 5 $
+- Achat : cash disponible (hors réserve de 5 % et ordres en attente), 15 % max par action ou autre ETF, 75 % max par ETF large (SPY, VOO, IVV, VTI, ITOT, VT ; QQQ retiré le 17/12/2026) et par ETF monétaire (SGOV, BIL, SHV), 25 % max par ordre pour ces derniers, 15 lignes max, liquidité suffisante, prix > 5 $
 - Vente : jamais plus que ce qui est détenu (pas de vente à découvert)
 - Coupe-circuit : achats bloqués si le portefeuille perd plus de 20 % depuis son plus haut
 - Stop loss et take profit : l'Arbitre peut en fixer (facultatif) ; le script les pose chez Alpaca en ordres GTC, actifs même la nuit, sur les actions entières (Alpaca refuse les GTC sur une fraction). Une fraction est vérifiée à chaque réveil et vendue par le script si son cours est passé sous le stop. Stop de secours à -30 % sous le prix d'achat pour tout titre, action ou ETF (ETF larges et monétaires exemptés), que l'IA peut resserrer mais pas élargir
-- Ton accord est demandé pour tout achat de plus de 10 % (25 % pour un ETF large ou monétaire, depuis le 15/12/2026), et dès que les achats cumulés d'un réveil dépassent 25 % (sans compter les ETF larges et monétaires, depuis le 16/12/2026)
+- Ton accord est demandé pour tout achat d'action ou d'autre ETF de plus de 10 %, et dès que leurs achats cumulés d'un réveil dépassent 25 %. Jamais pour un ETF large ou monétaire (depuis le 15-16/12/2026)
 - Accord donné le soir même : après le réveil, `python -m trading.cli accords` lit tes réponses Telegram toutes les 30 s et envoie l'ordre accepté, jusqu'à 10 min avant la clôture de New York (vers 21h50). Plus tard, il part au réveil suivant. La relève GitHub se met en pause de 21h05 à 22h05 pour ne pas lui prendre ta réponse.
 - 5 ordres max par réveil, ordres à cours limité uniquement, pas de levier
 
