@@ -1,0 +1,26 @@
+[
+  {
+    "symbol": "SPY",
+    "side": "buy",
+    "quantity": 0.4165,
+    "statut": "submitted",
+    "motif": "OK",
+    "controles_passes": [
+      "forme",
+      "montant",
+      "prix",
+      "coupe-circuit",
+      "cash",
+      "plafonds",
+      "liquidité"
+    ]
+  },
+  {
+    "symbol": "protections",
+    "side": "-",
+    "quantity": null,
+    "statut": "info",
+    "motif": "AVGO : niveaux enregistrés (stop 349.00, take profit aucun) | HWM : niveaux enregistrés (stop 218.00, take profit aucun)",
+    "controles_passes": []
+  }
+]
