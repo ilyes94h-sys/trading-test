@@ -205,7 +205,7 @@ def risk_rules_text() -> str:
         f"un ETF large ({', '.join(sorted(c.BROAD_ETFS))}) ≤ {c.BROAD_ETF_MAX_POSITION_PCT:.0%} ; "
         f"un ETF monétaire ({', '.join(sorted(c.MONEY_MARKET_ETFS))}) ≤ {c.MONEY_MARKET_MAX_POSITION_PCT:.0%}. "
         f"Ces plafonds valent pour chaque ETF. Au plus {c.MAX_POSITIONS} titres différents détenus en même temps (achats en attente compris).",
-        f"- Au-dessus de {c.APPROVAL_THRESHOLD_PCT:.0%} du portefeuille ({c.FAST_ETF_APPROVAL_THRESHOLD_PCT:.0%} pour un ETF large ou monétaire), un achat attend l'accord d'Ilyes (exécuté au réveil suivant s'il accepte). "
+        f"- Au-dessus de {c.APPROVAL_THRESHOLD_PCT:.0%} du portefeuille ({c.FAST_ETF_APPROVAL_THRESHOLD_PCT:.0%} pour un ETF large ou monétaire), un achat attend l'accord d'Ilyes (envoyé le soir même s'il accepte avant 10 min de la clôture, sinon au réveil suivant). "
         f"Idem dès que les achats cumulés du réveil dépassent {c.WAKE_BUYS_APPROVAL_PCT:.0%}, sans compter les ETF larges et monétaires.",
         f"- Réserve de cash {c.CASH_RESERVE_PCT:.0%}. Pas de levier, pas de vente à découvert, ordres à cours limité seulement.",
         f"- Prix limite à ±{c.MAX_PRICE_DEVIATION_PCT:.0%} du dernier prix. Max {c.MAX_ORDERS_PER_WAKE} ordres par réveil.",
