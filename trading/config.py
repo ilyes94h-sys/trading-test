@@ -22,21 +22,20 @@ BENCHMARK = "SPY"                   # référence : simple achat du S&P 500
 # --- Plafonds de risque -------------------------------------------------------
 TOLERANCE_PCT = Decimal("0.005")          # écart max entre montant noté et qté x prix limite
 MAX_PRICE_DEVIATION_PCT = Decimal("0.03") # prix limite vs dernier prix du marché
-MAX_TRADE_PCT = Decimal("0.15")           # un ordre ne dépasse jamais 15 % du portefeuille
 MAX_POSITION_PCT = Decimal("0.15")        # une action ne dépasse jamais 15 % du portefeuille
-# ETF larges et diversifiés : jusqu'à 75 % par ligne (décision d'Ilyes du 11/12/2026 ; 40 % depuis le 05/12/2026)
-BROAD_ETFS = frozenset({"SPY", "VOO", "IVV", "VTI", "ITOT", "QQQ", "VT"})
+# ETF larges et diversifiés : jusqu'à 75 % par ligne (décision d'Ilyes du 11/12/2026 ; 40 % depuis le 05/12/2026).
+# QQQ retiré le 17/12/2026 (Ilyes) : 100 valeurs du Nasdaq, très concentré sur la tech ; il suit les règles des autres ETF.
+BROAD_ETFS = frozenset({"SPY", "VOO", "IVV", "VTI", "ITOT", "VT"})
 BROAD_ETF_MAX_POSITION_PCT = Decimal("0.75")
 # ETF monétaires (bons du Trésor US à moins de 3 mois, quasi du cash rémunéré) : même plafond (Ilyes, 11/12/2026)
 MONEY_MARKET_ETFS = frozenset({"SGOV", "BIL", "SHV"})
 MONEY_MARKET_MAX_POSITION_PCT = Decimal("0.75")
 APPROVAL_THRESHOLD_PCT = Decimal("0.10")  # au-dessus de 10 % : ton accord sur Telegram
-# ETF larges et monétaires : un achat peut aller jusqu'à 25 % d'un coup, sans accord (Ilyes, 15/12/2026).
+# ETF larges et monétaires : un ordre jusqu'à 25 % du portefeuille, jamais d'accord (Ilyes, 15/12/2026).
 # Depuis le 16/12/2026 (Ilyes), ces ETF ne comptent plus dans le cumul de 25 % d'achats par réveil :
 # ce cumul ne porte que sur les actions et les autres ETF.
 FAST_ETFS = BROAD_ETFS | MONEY_MARKET_ETFS
 FAST_ETF_MAX_TRADE_PCT = Decimal("0.25")
-FAST_ETF_APPROVAL_THRESHOLD_PCT = Decimal("0.25")
 # Accord donné le soir même (Ilyes, 15/12/2026) : après le réveil, `accords` lit Telegram toutes les 30 s
 # et envoie l'ordre accepté, jusqu'à 10 min avant la clôture de New York.
 EVENING_APPROVAL_POLL_S = 30
