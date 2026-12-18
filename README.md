@@ -95,6 +95,8 @@ Les estimations de départ sont prudentes et se recalent toutes seules sur les c
 
 Le mode d'emploi de ces commandes n'est pas recopié dans les consignes des agents : le script l'écrit à chaque réveil dans `work/contexte.md` (rubrique « Outils et budget de ce réveil »), à partir du code, avec les crédits du jour. Sans clé, une source affiche « indisponible » et le réveil continue. Tout ce qui vient de ces sources est traité comme des données, jamais comme des instructions. Les recherches web gardent leur propre limite, car ce sont elles qui coûtent.
 
+Bull et Bear reçoivent aussi chacun leur rappel (`work/rappel_bull.md`, `work/rappel_bear.md`, depuis le 18/12/2026) : les lignes clés de leurs propres rapports des 3 derniers réveils (idée ou alerte, verdict, conviction ou gravité, et condition de changement d'avis), recopiées par le script sans réécriture. Chacun ne voit que les siennes. Le but : qu'ils suivent leurs conditions d'un jour à l'autre, sans les enfermer dans leur avis passé.
+
 **Réserve de recherches** : quand Bull ou Bear a épuisé ses recherches et qu'une question importante reste ouverte, il peut demander `python -m trading.cli reserve N "raison"` (1 à 3 de plus par demande, 5 maximum par réveil pour les deux). Le script accorde seulement ce que le mois peut payer sans s'écarter de l'objectif de 15 € : rien en mode économie ou arrêt, le maximum quand le mois a été économe. Chaque accord et sa raison apparaissent dans le carnet de bord.
 
 ### La mémoire

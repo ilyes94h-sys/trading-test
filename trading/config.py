@@ -116,6 +116,8 @@ ADANOS_BASE = "https://api.adanos.com"
 AMBIANCE_MAX_PER_AGENT = 2
 AMBIANCE_DAYS = 7
 TERMINAL_LOG_FULL_DAYS = 30                  # archives/…/terminal.md : résultats complets gardés 30 jours
+# Bull et Bear relisent les lignes clés de leurs propres rapports des derniers réveils (Ilyes, 18/12/2026)
+OWN_RECAP_WAKES = 3
 TERMINAL_LOG_MAX_CHARS = 25000               # par commande du terminal (une fiche de 3 titres en fait ~22 000)
 WEB_LOG_MAX_CHARS = 3000                     # par recherche ou page lue (un aperçu suffit pour l'audit)
 WATCHLIST_MAX = 40

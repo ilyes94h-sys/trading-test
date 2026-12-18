@@ -479,6 +479,12 @@ def cmd_prepare(_args):
     due = memory.due_summaries(conn)
     _write_json(W / "resumes_a_faire.json", due)
     (W / "contexte.md").write_text(memory.build_context(conn, snapshot, strategy, budget, due))
+    for nom in ("bull", "bear"):  # chacun relit ses propres avis récents, jamais ceux de l'autre (Ilyes, 18/12/2026)
+        recap = memory.own_recap(nom)
+        if recap:
+            (W / f"rappel_{nom}.md").write_text(recap)
+        else:
+            (W / f"rappel_{nom}.md").unlink(missing_ok=True)
     _write_json(W / "wake.json", {"wake_id": wake_id, "quotes": 0})
     _write_json(W / "compteurs.json", {})
 

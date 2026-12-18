@@ -65,7 +65,7 @@ ARBITRE_WRITABLE_FILES = ("memoire/strategie.md", "data/watchlist.json")
 ARBITRE_NOT_WRITABLE = ("bull.md", "bear.md", "budget.json", "compteurs.json", "session.json",
                         "agents.json", "snapshot.json", "wake.json", "execution.json", "couts.json", "reserve.json",
                         "strategie_avant.md", "screener.json", "resumes_a_faire.json", "contexte.md",
-                        "watchlist_avant.json")
+                        "watchlist_avant.json", "rappel_bull.md", "rappel_bear.md")
 ORCHESTRATOR_WRITABLE = ("work/bull.md", "work/bear.md")
 # Lecture : le dépôt, plus les gros résultats d'outils que Claude Code range sous ~/.claude/projects.
 # Tout le reste (/proc/self/environ, fichiers de configuration…) contient des clés : refusé.
