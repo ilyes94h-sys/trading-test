@@ -30,6 +30,11 @@ class TestGemini(unittest.TestCase):
                 self.assertEqual(ga.engine("bear-analyst"), "gemini")
                 self.assertEqual(ga.engine("bull-analyst"), "claude")
 
+    def test_own_recap_only_for_its_agent(self):
+        (self.tmp / "rappel_bear.md").write_text("# Tes avis\n- MARCHÉ — éviter — gravité 4")
+        self.assertIn("gravité 4", ga.first_message("W", "bear-analyst"))
+        self.assertNotIn("gravité 4", ga.first_message("W", "bull-analyst"))   # chacun ne voit que ses avis
+
     def test_run_loop(self):
         bodies, hooks, clis = [], [], []
         sig_part = {"functionCall": {"name": "fiche", "args": {"symboles": ["nvda"]}}, "thoughtSignature": "SIG1"}

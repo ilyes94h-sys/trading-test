@@ -36,7 +36,7 @@ def _left() -> float:
 ADAPTER = """
 
 ## Fonctionnement de ce réveil (moteur Gemini)
-Tu n'as ni terminal ni accès aux fichiers : `work/contexte.md` et `work/snapshot.json` sont recopiés en entier dans le premier message. Les commandes du mode d'emploi sont des fonctions que tu appelles directement : `fiche`, `screener`, `news`, `ambiance` (si le mode d'emploi la liste) et `reserve`. La recherche web est la fonction `recherche_web`, la lecture d'une page entière `lire_page`. Quotas et crédits sont les mêmes que dans le mode d'emploi ; un appel refusé te dit pourquoi.
+Tu n'as ni terminal ni accès aux fichiers : `work/contexte.md`, `work/snapshot.json` et, s'il existe, ton rappel `work/rappel_bull.md` ou `work/rappel_bear.md` sont recopiés en entier dans le premier message. Les commandes du mode d'emploi sont des fonctions que tu appelles directement : `fiche`, `screener`, `news`, `ambiance` (si le mode d'emploi la liste) et `reserve`. La recherche web est la fonction `recherche_web`, la lecture d'une page entière `lire_page`. Quotas et crédits sont les mêmes que dans le mode d'emploi ; un appel refusé te dit pourquoi.
 Ton dernier message, sans appel de fonction, est ton rapport final, au format demandé : rien d'autre (pas de préambule)."""
 
 TOOLS = [
@@ -281,18 +281,22 @@ def system_prompt(agent: str) -> str:
     return text.strip() + adapter
 
 
-def first_message(wake_id: str) -> str:
+def first_message(wake_id: str, agent: str = "") -> str:
     ctx = (config.WORK_DIR / "contexte.md").read_text()
     snap = (config.WORK_DIR / "snapshot.json").read_text()
-    return (f"Réveil {wake_id}. Rends ton rapport.\n\n===== work/contexte.md =====\n{ctx}\n\n"
-            f"===== work/snapshot.json =====\n{snap}")
+    msg = (f"Réveil {wake_id}. Rends ton rapport.\n\n===== work/contexte.md =====\n{ctx}\n\n"
+           f"===== work/snapshot.json =====\n{snap}")
+    recap = config.WORK_DIR / f"rappel_{agent.split('-')[0]}.md"
+    if agent and recap.exists():
+        msg += f"\n\n===== work/{recap.name} =====\n{recap.read_text()}"
+    return msg
 
 
 def run(agent: str, wake_id: str, model: str | None = None) -> dict:
     model = model or config.GEMINI_MODEL
     meter = Meter(model)
     journal: list[dict] = []
-    contents = [{"role": "user", "parts": [{"text": first_message(wake_id)}]}]
+    contents = [{"role": "user", "parts": [{"text": first_message(wake_id, agent)}]}]
     base = {"systemInstruction": {"parts": [{"text": system_prompt(agent)}]},
             "tools": [{"functionDeclarations": TOOLS}],
             "generationConfig": {"thinkingConfig": {"thinkingLevel": config.GEMINI_THINKING},
