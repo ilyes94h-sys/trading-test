@@ -1,6 +1,6 @@
 # Carnet de bord
 
-_Mis à jour le 2026-12-17 21:13 (heure de Paris). Argent fictif : compte Alpaca papier._
+_Mis à jour le 2026-12-18 21:13 (heure de Paris). Argent fictif : compte Alpaca papier._
 
 ## 🚨 Alarme intégrité
 
@@ -8,20 +8,20 @@ _Mis à jour le 2026-12-17 21:13 (heure de Paris). Argent fictif : compte Alpaca
 
 ## Performance depuis le début
 
-Période 2026-12-10 → 2026-12-17 · 6 réveils · rendement +0.12 % vs SPY +1.87 % (écart -1.76 pts) · baisse max 0.14 % · ordres exécutés 8, bloqués 1, proposés 10 · glissement moyen -31.7 pb · coût IA simulé 9.46 $ (rendement net de l'IA -0.20 %)
+Période 2026-12-10 → 2026-12-18 · 7 réveils · rendement +0.08 % vs SPY +3.09 % (écart -3.02 pts) · baisse max 0.14 % · ordres exécutés 9, bloqués 1, proposés 11 · glissement moyen -31.4 pb · coût IA simulé 11.28 $ (rendement net de l'IA -0.30 %)
 
 ## 💶 Coût IA simulé (comme si les tokens étaient payés)
 
-Ce mois-ci : **2.95 €** dépensés · objectif 15 €, plafond 20 € · moyenne 0.49 € par réveil · projection fin de mois **7.87 €**
+Ce mois-ci : **3.50 €** dépensés · objectif 15 €, plafond 20 € · moyenne 0.50 € par réveil · projection fin de mois **8.00 €**
 
-Bull et Bear sur Gemini (facture Google réelle, **hors budget** ci-dessus, plafonnée par le solde prépayé) : **5.20 €** ce mois-ci.
+Bull et Bear sur Gemini (facture Google réelle, **hors budget** ci-dessus, plafonnée par le solde prépayé) : **6.23 €** ce mois-ci.
 
 | Agent | Modèle | Coût du mois | Tokens lus | Tokens écrits | Recherches |
 |---|---|---:|---:|---:|---:|
-| arbitre | claude-opus-5-5 | 2.91 € | 1 855 093 | 69 539 | 0 |
-| bear-analyst (Gemini hors budget) | gemini-4-neon | 2.61 € | 1 119 284 | 127 220 | 38 |
-| bull-analyst (Gemini hors budget) | gemini-4-neon | 2.60 € | 1 116 685 | 117 867 | 31 |
-| orchestrateur | claude-haiku-5-5 | 0.04 € | 1 835 460 | 7 880 | 0 |
+| arbitre | claude-opus-5-5 | 3.45 € | 2 259 253 | 79 815 | 0 |
+| bull-analyst (Gemini hors budget) | gemini-4-neon | 3.12 € | 1 442 178 | 139 413 | 36 |
+| bear-analyst (Gemini hors budget) | gemini-4-neon | 3.10 € | 1 350 849 | 150 277 | 44 |
+| orchestrateur | claude-haiku-5-5 | 0.05 € | 2 149 508 | 9 060 | 0 |
 
 Budget appliqué au dernier réveil : mode large, 10 recherches et 5 lectures par analyste, réserve 5.
 
@@ -29,14 +29,15 @@ Budget appliqué au dernier réveil : mode large, 10 recherches et 5 lectures pa
 
 | Titre | Quantité | Prix moyen | Cours | Poids | +/- latente |
 |---|---:|---:|---:|---:|---:|
-| AVGO | 0.2869 | 346.83 | 387.28 | 3.7 % | +11.66 % |
-| CBOE | 0.4766 | 376.30 | 365.65 | 5.8 % | -2.83 % |
-| HWM | 0.3794 | 236.09 | 241.43 | 3.05 % | +2.26 % |
-| REGN | 0.173 | 1039.06 | 1025.00 | 5.9 % | -1.35 % |
-| SGOV | 17.76 | 100.56 | 100.58 | 59.48 % | +0.02 % |
-| TKO | 0.4027 | 222.55 | 215.29 | 2.89 % | -3.26 % |
+| AVGO | 0.2869 | 346.83 | 390.67 | 3.73 % | +12.64 % |
+| CBOE | 0.4766 | 376.30 | 366.76 | 5.82 % | -2.53 % |
+| HWM | 0.3794 | 236.09 | 239.47 | 3.03 % | +1.43 % |
+| REGN | 0.173 | 1039.06 | 1031.77 | 5.95 % | -0.70 % |
+| SGOV | 17.76 | 100.56 | 100.28 | 59.32 % | -0.28 % |
+| SPY | 0.4165 | 718.26 | 726.84 | 10.08 % | +1.20 % |
+| TKO | 0.4027 | 222.55 | 212.05 | 2.84 % | -4.72 % |
 
-Valeur totale : **3003.55 $** · cash : 576.15 $
+Valeur totale : **3002.37 $** · cash : 276.99 $
 
 ## Stratégie active
 
@@ -83,6 +84,7 @@ Au plus 2 à 3 nouveaux ordres par réveil sauf urgence, chacun avec une thèse 
 
 ## 🧭 Écarts et changements de stratégie (justifiés par l'Arbitre)
 
+- 2026-12-18T20:13Z · **Écart à la stratégie** : la règle « attendre quelques séances après un saut de plus de 8 % » n'est pas appliquée à VLO (+8,7 % en 3 séances), parce que sa fonction de couverture compte avant le PCE ; une clôture sous 313 $ d'ici deux semaines montrerait que c'était une erreur.
 - 2026-12-17T20:13Z · **Changement de stratégie** : QQQ sort du cœur indiciel, désormais réservé aux ETF larges (SPY/VOO), et devient un satellite tech ; les tranches de SPY (10 %, une par semaine au plus, financées par SGOV après chaque risque binaire passé, cible de 30 % avant une pause de la Fed) se font sans accord, parce que les règles ont changé les 16 et 17/12 et que la condition d'entrée est remplie.
 - 2026-12-15T20:13Z · **Changement de stratégie** : SGOV se remplit désormais par tranches allant jusqu'à 25 % sans accord, pour atteindre environ 55-60 % en deux réveils, et j'assume l'accord exigé quand les achats cumulés d'un réveil dépassent 25 %, parce qu'Ilyes a assoupli la règle le 15/12 et que 75 % de cash ne rapporte rien.
 - 2026-12-11T20:13Z · **Changement de stratégie** : SGOV devient le parking par défaut (jusqu'à environ 60 %), le cœur indiciel peut monter à 50 % avec une condition d'entrée précisée (3 clôtures au-dessus de 686,75 $ après le vote anti-shutdown et le PPI, VIX sous 24), et je garde -10 % comme baisse maximale, parce qu'Ilyes a relevé les plafonds alors que le régime de taux n'a pas changé.
@@ -90,6 +92,32 @@ Au plus 2 à 3 nouveaux ordres par réveil sauf urgence, chacun avec une thèse 
 - 2026-12-10T20:13Z · **Changement de stratégie** : première stratégie rédigée : cœur indiciel construit par tranches sous conditions (SPY qui tient 686,75 $, VIX qui se détend), satellites à faible bêta avec stops de -8 à -12 % et poche SGOV jusqu'à 15 %, parce que la Fed durcit, que le 10 ans est à 5 % et que les actifs baissent tous ensemble.
 
 ## Derniers réveils
+
+### 2026-12-18T20:13Z
+
+**Marché** : la hausse continue (SPY +1,1 % à 726,83 $, VIX 20,4) un jour de triple échéance, mais le 10 ans frôle 5 %, le Brent approche 90 $ (attaques près d'Ormuz) et MU chute de 6,8 % malgré un trimestre record.
+
+**Bull a dit** : acheter VLO (5/5), porter SPY à 20-25 % tout de suite, acheter MU et CPAY. **Bear a dit** : éviter NVDA (gravité 5 : Sénat, DOJ), pas de tranche SPY avant le PCE du 23/12 (gravité 4), stop AVGO vers 360-365 $, éviter MU (même exposition IA qu'AVGO).
+
+**Décision** : 1 achat.
+- VLO 0,2525 à 356,50 $ max (90 $, 3 %), **stop 313 $**, payé avec le cash (il en restera environ 6 %). La fiche SEC confirme les chiffres (résultat opérationnel T3 9,07 Md$ contre 1,51 Md$, trésorerie supérieure à la dette). Le titre ajoute l'énergie, absente du portefeuille, et couvre en partie le risque d'Ormuz. Demi-position, car les bénéfices sont au sommet du cycle (BPA T4 attendu 18,42 $ contre 23,89 $).
+- **Stop AVGO relevé de 349 à 358 $** (Bear), sans renforcer.
+- Écartés : SPY (la tranche 2 attend le PCE, comme prévu) ; MU (Bear : second pari IA, bêta 2,35 ; à revoir au-dessus de 760 $) ; NVDA (Bear) ; CPAY, mis en watchlist (+8,4 % en 5 j au plus haut 52 s, dette LT passée de 8,1 à 11,2 Md$ en un an, catalyseur = une note d'analyste ; entrée possible vers 450 $).
+- Stops REGN 940 $, CBOE 344 $, HWM 218 $, TKO 200 $ maintenus. Aucun stop ni take profit déclenché.
+
+**Thèses ouvertes** :
+- REGN : pharma peu sensible aux taux (Dupixent, Eylea HD) ; invalidée par un PTAB défavorable sur le brevet '036 ou sous 940 $.
+- CBOE : monopole des options SPX/VIX ; invalidée par un VIX durablement sous 13-15, un frein sur les 0DTE ou sous 344 $.
+- AVGO : croissance IA prouvée (objectif FY27 de 125 Md$) ; invalidée sous 358 $ ou si l'objectif baisse.
+- HWM : pièces de moteurs d'avion, BPA +49 % ; invalidé sous 218 $ ou par une baisse des cadences.
+- TKO : droits UFC/WWE, résultat opérationnel en accélération ; invalidé sous 200 $ ou par une acquisition dilutive.
+- SPY : tranche 1 du cœur ; tranches suspendues sous 686,75 $ ou VIX au-dessus de 26.
+- SGOV : cash rémunéré (environ 4 %), poudre sèche.
+- VLO (si exécuté) : marges de raffinage élevées, PER 6,8, couverture d'Ormuz ; invalidé sous 313 $, par une désescalade qui écrase les marges ou un T4 nettement sous 18 $.
+
+**Écart à la stratégie** : la règle « attendre quelques séances après un saut de plus de 8 % » n'est pas appliquée à VLO (+8,7 % en 3 séances), parce que sa fonction de couverture compte avant le PCE ; une clôture sous 313 $ d'ici deux semaines montrerait que c'était une erreur.
+
+**À surveiller au prochain réveil** : exécution de VLO ; le retard sur SPY (-3,02 pts) déclenche la règle écrite : tranche 2 de 15 % après le PCE du 23/12 si SPY reste au-dessus de 700 $ et le VIX sous 24 ; aucun achat le 22/12 ; 10 ans face à 5 % ; Ormuz ; MU au-dessus de 760 $ ; CPAY sur repli ; AVGO face à 358 $.
 
 ### 2026-12-17T20:13Z
 
@@ -192,34 +220,12 @@ Au plus 2 à 3 nouveaux ordres par réveil sauf urgence, chacun avec une thèse 
 
 **Suggestions pour Ilyes** : vérifier l'origine de la vente de 2 SGOV et l'annuler si elle n'est pas voulue. Dispenser d'accord les achats de SGOV au-delà de 10 %, vu son risque quasi nul.
 
-### 2026-12-10T20:13Z
-
-**Marché** : la séance baisse partout (SPY -2,7 %, XLK -3,5 %, or -3,9 %) après la hausse de taux de la Fed du 9 déc. et un CPI collant (3,7 %). Le 10 ans est à 5,01 % et seul TLT monte.
-**Bull a dit** : profiter du repli pour acheter AVGO, DIS, CBOE et REGN. **Bear a dit** : risque de marché de gravité 5 (Fed qui durcit, shutdown possible le 11 déc., thème IA fragilisé), éviter NVDA/MSFT/GLD, garder 85 à 100 % de cash.
-
-**Décision** : 3 achats, soit 22 % du portefeuille, vérifiés par `fiche`. Je suis Bear sur la prudence globale et Bull sur deux idées peu corrélées au marché.
-- REGN 0,1730 à 1 040,78 $ max (environ 180 $, 6 %) : bêta 0,06, BPA T3 dilué 18,45 $ contre 13,62 $ (SEC). **Stop 940 $.**
-- CBOE 0,4766 à 377,70 $ max (environ 180 $, 6 %) : bêta 0,30, l'action profite de la volatilité que craint Bear. **Stop 344 $** (sous le plus bas 20 j). Ce sont des fractions : le stop n'est vérifié qu'une fois par réveil.
-- SGOV 2,97 à 100,71 $ max (environ 299 $, 10 %) : bons du Trésor à environ 4 % plutôt que du cash qui ne rapporte rien.
-- Idées écartées : AVGO, car les semi-conducteurs restent sous pression, les objectifs des analystes baissent et les garanties de valeur résiduelle (jusqu'à 50 Md$) ajoutent un risque ; je le mets en watchlist. DIS : je n'achète pas juste sous son plus haut 52 s, avant un événement (*Avengers*), avec un BPA sur 12 mois en recul de 17,8 %. Pas de SPY avant que le risque de shutdown soit levé.
-Aucun stop ni take profit déclenché (aucune position avant ce réveil).
-
-**Thèses ouvertes** (si exécutées) :
-- REGN : franchise pharma peu sensible aux taux, BPA porté par 100 % de sa part des profits Dupixent et la croissance d'Eylea HD ; invalidée par une décision PTAB défavorable ou une clôture sous 940 $.
-- CBOE : monopole des options SPX/VIX qui profite d'une volatilité durable ; invalidée par un VIX qui reste sous 13 ou un frein réglementaire sur les 0DTE.
-- SGOV : cash rémunéré en attendant de meilleures entrées.
-
-**Changement de stratégie** : première stratégie rédigée : cœur indiciel construit par tranches sous conditions (SPY qui tient 686,75 $, VIX qui se détend), satellites à faible bêta avec stops de -8 à -12 % et poche SGOV jusqu'à 15 %, parce que la Fed durcit, que le 10 ans est à 5 % et que les actifs baissent tous ensemble.
-
-**À surveiller au prochain réveil** : exécution des 3 ordres ; shutdown (11 déc. minuit) ; SPY face à 686,75 $ ; VIX ; décision PTAB sur REGN ; stabilisation d'AVGO ; DIS après le 18 déc.
-
-**Suggestions pour Ilyes** : le plafond de 15 % sur les ETF monétaires (SGOV/BIL) pousse à garder beaucoup de cash non rémunéré. Les traiter comme des ETF larges (40 %) serait cohérent avec leur risque quasi nul.
-
 ## Derniers ordres (contrôle des montants)
 
 | Réveil | Sens | Qté | Titre | Prix limite | Montant | Statut | Motif |
 |---|---|---:|---|---:|---:|---|---|
-| 2026-12-17T20:13Z | buy | 0.4165 | SPY | 720.37 | 300.03 | envoyé | OK |
+| 2026-12-18T20:13Z | buy | 0.2525 | VLO | 356.50 | 90.02 | envoyé | OK |
+| 2026-12-17T20:13Z | buy | 0.4165 | SPY | 720.37 | 300.03 | exécuté | OK |
 | 2026-12-16T20:14Z | buy | 0.4027 | TKO | 223.50 | 90.00 | exécuté | Approuvé par Ilyes |
 | 2026-12-16T20:14Z | buy | 7.39 | SGOV | 100.78 | 744.76 | exécuté | OK |
 | 2026-12-15T20:13Z | buy | 0.3794 | HWM | 237.20 | 89.99 | exécuté | Approuvé par Ilyes |

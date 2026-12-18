@@ -1,0 +1,9 @@
+{"orders": [
+  {"symbol": "VLO", "side": "buy", "quantity": 0.2525, "limit_price": 356.50,
+   "intended_amount": 90.02,
+   "thesis": "Demi-position (3 %) dans le raffinage, secteur absent du portefeuille et couverture partielle du risque principal (Ormuz, Brent vers 90 $) qui menace les autres lignes. Fiche SEC : résultat opérationnel T3 2026 9,07 Md$ contre 1,51 Md$, BPA 23,89 $ contre 3,53 $, trésorerie 9,84 Md$ contre 8,26 Md$ de dette LT, PER 6,8, bêta 0,66, dividende 3,3 %. Bénéfices au pic du cycle (BPA T4 attendu 18,42 $), d'où la demi-taille. Catalyseur : T4 le 27/01/2027. Invalidation : clôture sous 313 $ (plus bas 20 j 314 $), désescalade durable à Ormuz qui écrase les marges, ou T4 nettement sous 18 $. Idée de Bull, taille fixée par la prudence de Bear sur le marché."}
+],
+"protections": [
+  {"symbol": "VLO", "stop_loss": 313.00, "raison": "sous le plus bas 20 j (314,06 $), -12 % ; fraction vérifiée une fois par réveil"},
+  {"symbol": "AVGO", "stop_loss": 358.00, "raison": "relevé de 349 à 358 $, sous la cassure du 16/12 (359,8 $), protège environ +3 % de gain (Bear)"}
+]}

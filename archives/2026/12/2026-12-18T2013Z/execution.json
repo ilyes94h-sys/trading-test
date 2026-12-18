@@ -1,0 +1,26 @@
+[
+  {
+    "symbol": "VLO",
+    "side": "buy",
+    "quantity": 0.2525,
+    "statut": "submitted",
+    "motif": "OK",
+    "controles_passes": [
+      "forme",
+      "montant",
+      "prix",
+      "coupe-circuit",
+      "cash",
+      "plafonds",
+      "liquidité"
+    ]
+  },
+  {
+    "symbol": "protections",
+    "side": "-",
+    "quantity": null,
+    "statut": "info",
+    "motif": "VLO : niveaux enregistrés (stop 313.00, take profit aucun) | AVGO : niveaux enregistrés (stop 358.00, take profit aucun)",
+    "controles_passes": []
+  }
+]
