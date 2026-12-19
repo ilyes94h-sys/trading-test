@@ -69,6 +69,7 @@ class TestReleve(unittest.TestCase):
         self.assertFalse(REAL_WINDOW(datetime(2026, 12, 15, 21, 10, tzinfo=timezone.utc)))  # 22h10
         self.assertFalse(REAL_WINDOW(datetime(2026, 12, 19, 20, 30, tzinfo=timezone.utc)))  # samedi
         self.assertTrue(REAL_WINDOW(datetime(2026, 7, 14, 19, 30, tzinfo=timezone.utc)))    # été : 21h30 Paris
+        self.assertTrue(REAL_WINDOW(datetime(2027, 3, 16, 19, 30, tzinfo=timezone.utc)))    # heures décalées : 15h30 NY, 20h30 Paris
         self.updates = [self.msg(10, "OUI ABC123")]
         with mock.patch.object(telegram, "in_wake_window", lambda now=None: True), \
                 mock.patch.object(telegram, "_call", self.fake_call):

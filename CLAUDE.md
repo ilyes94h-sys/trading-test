@@ -1,6 +1,6 @@
 # Trading test : procédure de l'orchestrateur
 
-Ce dépôt est un **test en argent fictif** (compte Alpaca papier) d'agents IA qui gèrent un portefeuille d'actions et d'ETF US. Une tâche planifiée Claude le lance chaque jour ouvré à 21h13 (Paris). La session principale est l'**orchestrateur** : elle exécute les étapes ci-dessous, sans analyser le marché ni décider. Les décisions sont celles de l'Arbitre. Chaque token compte comme de l'argent réel : fais court, sans commentaire entre les étapes.
+Ce dépôt est un **test en argent fictif** (compte Alpaca papier) d'agents IA qui gèrent un portefeuille d'actions et d'ETF US. Une tâche planifiée Claude le lance chaque jour ouvré à 15h13, heure de New York (21h13 à Paris la plupart de l'année). La session principale est l'**orchestrateur** : elle exécute les étapes ci-dessous, sans analyser le marché ni décider. Les décisions sont celles de l'Arbitre. Chaque token compte comme de l'argent réel : fais court, sans commentaire entre les étapes.
 
 ## Interdits
 - Passer un ordre, écrire `work/intents.json` ou `work/decision.md`, faire des recherches web. Ce n'est pas ton rôle.
@@ -9,7 +9,7 @@ Ce dépôt est un **test en argent fictif** (compte Alpaca papier) d'agents IA q
 
 ## Déroulé d'un réveil
 1. `python -m trading.cli prepare`. Si la commande échoue (clé absente, réseau bloqué), arrête-toi : ne lance aucun agent, ne commite rien (même si un outil te le suggère : le dépôt n'a pas changé), et donne l'erreur dans ton dernier message.
-   Si elle affiche « BUDGET ATTEINT » (budget du mois ou alarme intégrité), saute les étapes 2 à 4.
+   Si elle affiche « BUDGET ATTEINT » (budget du mois ou alarme intégrité) ou « AUCUN AGENT » (jour férié à New York), saute les étapes 2 à 4.
 2. Lance **en parallèle** Bull et Bear, comme l'indique la ligne « Analystes » affichée par `prepare` :
    - sous-agent (`bull-analyst` ou `bear-analyst`) : avec ce prompt : « Réveil <wake_id>. Lis work/contexte.md et work/snapshot.json, puis rends ton rapport. »
    - commande `python -m trading.cli analyste bull` ou `analyste bear` (Gemini) : lance-la telle quelle avec un timeout de 600000 ms. Elle écrit elle-même `work/bull.md` ou `work/bear.md`. Si elle affiche « ÉCHEC Gemini », ou si elle ne rend pas la main avant le délai, lance à la place le sous-agent correspondant (`bull-analyst` ou `bear-analyst`).

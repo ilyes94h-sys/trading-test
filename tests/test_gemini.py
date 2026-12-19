@@ -35,6 +35,19 @@ class TestGemini(unittest.TestCase):
         self.assertIn("gravité 4", ga.first_message("W", "bear-analyst"))
         self.assertNotIn("gravité 4", ga.first_message("W", "bull-analyst"))   # chacun ne voit que ses avis
 
+    def test_private_hosts_refused_even_behind_a_name_or_redirect(self):
+        import socket
+        self.assertTrue(ga._private_host("http://169.254.169.254/latest"))
+        with mock.patch.object(socket, "getaddrinfo", lambda h, p: [(2, 1, 6, "", ("10.0.0.5", 0))]):
+            self.assertTrue(ga._private_host("https://piege.example.com/"))          # nom qui pointe vers le réseau interne
+        with mock.patch.object(socket, "getaddrinfo", lambda h, p: [(2, 1, 6, "", ("93.184.216.34", 0))]):
+            self.assertFalse(ga._private_host("https://www.example.com/"))
+        with mock.patch.object(socket, "getaddrinfo", mock.Mock(side_effect=socket.gaierror)):
+            self.assertFalse(ga._private_host("https://www.reuters.com/"))            # résolu par le proxy
+        h = ga._CheckedRedirect()
+        with self.assertRaises(ga.urllib.error.HTTPError):
+            h.redirect_request(None, None, 302, "Found", {}, "http://127.0.0.1/admin")
+
     def test_run_loop(self):
         bodies, hooks, clis = [], [], []
         sig_part = {"functionCall": {"name": "fiche", "args": {"symboles": ["nvda"]}}, "thoughtSignature": "SIG1"}
@@ -217,7 +230,7 @@ class TestGemini(unittest.TestCase):
 
             def __exit__(self, *a):
                 return False
-        with mock.patch("urllib.request.urlopen", lambda *a, **k: Resp()):
+        with mock.patch.object(ga, "_open", lambda *a, **k: Resp()):
             t = ga._page_text("https://site/a")
         self.assertIn("Le CA & la marge.", t)
         self.assertNotIn("evil", t)

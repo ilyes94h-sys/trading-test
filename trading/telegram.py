@@ -203,9 +203,10 @@ def fetch_answers(conn) -> dict[str, bool]:
 
 
 def in_wake_window(now: datetime | None = None) -> bool:
-    """De 21h05 à 22h05 (Paris), en semaine : le réveil attend tes réponses, la relève GitHub ne doit pas les prendre."""
-    paris = (now or datetime.now(timezone.utc)).astimezone(ZoneInfo("Europe/Paris"))
-    return paris.weekday() < 5 and (21, 5) <= (paris.hour, paris.minute) < (22, 5)
+    """De 15h05 à 16h05 à New York (21h05-22h05 à Paris la plupart de l'année), en semaine : le réveil attend
+    tes réponses, la relève GitHub ne doit pas les prendre. Heure de New York, comme le réveil, depuis le 19/12/2026."""
+    ny = (now or datetime.now(timezone.utc)).astimezone(ZoneInfo("America/New_York"))
+    return ny.weekday() < 5 and (15, 5) <= (ny.hour, ny.minute) < (16, 5)
 
 
 def releve() -> int:

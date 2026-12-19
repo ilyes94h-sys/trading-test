@@ -65,7 +65,7 @@ MAX_QTY_PCT_OF_IEX_VOLUME = Decimal("0.25")
 MONTHLY_AI_TARGET_EUR = Decimal("15")   # objectif : les budgets de recherche visent ce montant
 MONTHLY_AI_BUDGET_EUR = Decimal("20")   # plafond dur : une fois atteint, plus aucun agent ce mois-ci
 USD_PER_EUR = Decimal("1.16")        # taux approximatif, à ajuster de temps en temps
-WAKES_PER_DAY = 1                    # 1 réveil à 21h13 (Paris), bourse US ouverte
+WAKES_PER_DAY = 1                    # 1 réveil à 15h13 (New York), bourse US ouverte
 MODELS = {"orchestrateur": "claude-haiku-5-5", "bull-analyst": "claude-opus-5-5",
           "bear-analyst": "claude-opus-5-5", "arbitre": "claude-opus-5-5"}
 # Prix publics API en $ par million de tokens : entrée, sortie, lecture cache,

@@ -202,7 +202,7 @@ def risk_rules_text() -> str:
     c = config
     return "\n".join([
         f"- Actions et autres ETF : {c.MAX_POSITION_PCT:.0%} du portefeuille au plus par ligne ; accord d'Ilyes pour un achat de plus de "
-        f"{c.APPROVAL_THRESHOLD_PCT:.0%}, ou dès que leurs achats cumulés du réveil dépassent {c.WAKE_BUYS_APPROVAL_PCT:.0%}.",
+        f"{c.APPROVAL_THRESHOLD_PCT:.0%}, ou dès que leurs achats cumulés du réveil (en attente d'accord compris) dépassent {c.WAKE_BUYS_APPROVAL_PCT:.0%}.",
         f"- ETF larges ({', '.join(sorted(c.BROAD_ETFS))}) et monétaires ({', '.join(sorted(c.MONEY_MARKET_ETFS))}) : "
         f"{c.FAST_ETF_MAX_TRADE_PCT:.0%} au plus par ordre, {c.BROAD_ETF_MAX_POSITION_PCT:.0%} au plus par ETF, jamais d'accord, hors cumul du réveil.",
         f"- Au plus {c.MAX_POSITIONS} titres différents détenus en même temps (achats en attente compris). Un achat accepté par Ilyes part "

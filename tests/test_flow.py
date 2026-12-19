@@ -57,6 +57,7 @@ class TestFlow(unittest.TestCase):
             mock.patch.object(alpaca, "get_positions", lambda: []),
             mock.patch.object(alpaca, "get_open_orders", lambda: []),
             mock.patch.object(alpaca, "get_clock", lambda: {"is_open": False, "next_open": "x", "next_close": "y"}),
+            mock.patch.object(alpaca, "is_trading_day", lambda d: True),
             mock.patch.object(alpaca, "get_asset", lambda s: {"tradable": True, "status": "active", "exchange": "NASDAQ"}),
             mock.patch.object(alpaca, "get_snapshots", b.snapshots),
             mock.patch.object(alpaca, "get_daily_bars", b.bars),
@@ -109,6 +110,29 @@ class TestFlow(unittest.TestCase):
         out = self.run_cli("execute")
         self.assertIn("SGOV → submitted", out)
         self.assertIn("MSFT → submitted", out)
+
+    def test_pending_approval_counts_in_wake_cumulative(self):
+        """19/12/2026 : un achat en attente d'accord compte dans le cumul de 25 % du réveil."""
+        self.run_cli("prepare")
+        (self.tmp / "work" / "intents.json").write_text(json.dumps({"orders": [
+            {"symbol": "MSFT", "side": "buy", "quantity": 120, "limit_price": 100.2, "intended_amount": 12024, "thesis": "a"},
+            {"symbol": "AAPL", "side": "buy", "quantity": 90, "limit_price": 100.2, "intended_amount": 9018, "thesis": "b"},
+            {"symbol": "AMZN", "side": "buy", "quantity": 50, "limit_price": 100.2, "intended_amount": 5010, "thesis": "c"},
+        ]}))
+        out = self.run_cli("execute")
+        self.assertIn("MSFT → pending_approval", out)    # 12 % : accord
+        self.assertIn("AAPL → submitted", out)           # 21 % avec MSFT en attente
+        self.assertIn("AMZN → pending_approval", out)    # 26 % : cumul dépassé
+
+    def test_us_holiday_runs_no_agent(self):
+        with mock.patch.object(alpaca, "is_trading_day", lambda d: False):
+            out = self.run_cli("prepare")
+        self.assertIn("AUCUN AGENT", out)
+        self.assertNotIn("Analystes :", out)
+        self.assertIn("jour férié", (self.tmp / "work" / "decision.md").read_text())
+        self.assertEqual(json.loads((self.tmp / "work" / "intents.json").read_text()), {"orders": []})
+        with mock.patch.object(alpaca, "is_trading_day", mock.Mock(side_effect=OSError("hors ligne"))):
+            self.assertNotIn("AUCUN AGENT", self.run_cli("prepare"))   # calendrier injoignable : réveil normal
 
     def test_long_changes_6_months_1_year_5_years(self):
         bars = [{"t": "2021-12-15T05:00:00Z", "c": 50}, {"t": "2025-12-12T05:00:00Z", "c": 80},
@@ -604,6 +628,13 @@ class TestHook(unittest.TestCase):
         script = Path(__file__).resolve().parent.parent / "scripts" / "budget_hook.py"
         r = subprocess.run([sys.executable, str(script)], input=json.dumps(event), capture_output=True, text=True, env=env)
         return json.loads(r.stdout)["hookSpecificOutput"]["permissionDecisionReason"] if r.stdout.strip() else ""
+
+    def test_unreadable_input_is_refused(self):
+        import subprocess
+        import sys
+        script = Path(__file__).resolve().parent.parent / "scripts" / "budget_hook.py"
+        r = subprocess.run([sys.executable, str(script)], input="pas du json", capture_output=True, text=True)
+        self.assertEqual(json.loads(r.stdout)["hookSpecificOutput"]["permissionDecision"], "deny")
 
     def test_gemini_search_quota(self):
         d = Path(tempfile.mkdtemp())
