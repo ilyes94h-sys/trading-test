@@ -72,6 +72,12 @@ def get_clock() -> dict:
     return trading("GET", "/v2/clock")
 
 
+def is_trading_day(day) -> bool:
+    """Vrai si la bourse de New York a une séance ce jour-là (même écourtée)."""
+    cal = trading("GET", "/v2/calendar", params={"start": day.isoformat(), "end": day.isoformat()}) or []
+    return any(str(c.get("date")) == day.isoformat() for c in cal)
+
+
 def get_fills() -> list:
     """Toutes les exécutions du compte (achats, ventes, stops déclenchés), de la plus ancienne à la plus récente."""
     out, token = [], None

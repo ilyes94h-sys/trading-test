@@ -1,14 +1,14 @@
 # Trading test : des agents IA qui gèrent un portefeuille fictif
 
 Test sur le long terme d'agents IA qui investissent en bourse avec de l'argent **fictif** (compte papier Alpaca).
-Tout tourne dans le cloud, PC éteint, sans serveur payant : une tâche planifiée Claude se réveille chaque jour ouvré à 21h13 (heure de Paris, 45 minutes avant la clôture de New York), lance les agents, et sauvegarde la mémoire dans ce dépôt.
+Tout tourne dans le cloud, PC éteint, sans serveur payant : une tâche planifiée Claude se réveille chaque jour ouvré à 15h13 heure de New York (21h13 à Paris la plupart de l'année, 45 minutes avant la clôture), lance les agents, et sauvegarde la mémoire dans ce dépôt.
 
 Les tokens sont comptés **comme si tu les payais au prix de l'API** : objectif 15 € par mois, plafond dur 20 €.
 
 ## Comment ça marche
 
 ```
-21h13 (Paris), du lundi au vendredi — orchestrateur sur Haiku 5.5 (quasi gratuit)
+15h13 (New York), soit 21h13 à Paris la plupart de l'année, du lundi au vendredi ; aucun agent les jours fériés américains — orchestrateur sur Haiku 5.5 (quasi gratuit)
         │
         ▼
 1. prepare   Python prend une photo figée du compte et des cours (Alpaca)
@@ -41,7 +41,7 @@ Les tokens sont comptés **comme si tu les payais au prix de l'API** : objectif 
 - Coupe-circuit : achats bloqués si le portefeuille perd plus de 20 % depuis son plus haut
 - Stop loss et take profit : l'Arbitre peut en fixer (facultatif) ; le script les pose chez Alpaca en ordres GTC, actifs même la nuit, sur les actions entières (Alpaca refuse les GTC sur une fraction). Une fraction est vérifiée à chaque réveil et vendue par le script si son cours est passé sous le stop. Stop de secours à -30 % sous le prix d'achat pour tout titre, action ou ETF (ETF larges et monétaires exemptés), que l'IA peut resserrer mais pas élargir
 - Ton accord est demandé pour tout achat d'action ou d'autre ETF de plus de 10 %, et dès que leurs achats cumulés d'un réveil dépassent 25 %. Jamais pour un ETF large ou monétaire (depuis le 15-16/12/2026)
-- Accord donné le soir même : après le réveil, `python -m trading.cli accords` lit tes réponses Telegram toutes les 30 s et envoie l'ordre accepté, jusqu'à 10 min avant la clôture de New York (vers 21h50). Plus tard, il part au réveil suivant. La relève GitHub se met en pause de 21h05 à 22h05 pour ne pas lui prendre ta réponse.
+- Accord donné le soir même : après le réveil, `python -m trading.cli accords` lit tes réponses Telegram toutes les 30 s et envoie l'ordre accepté, jusqu'à 10 min avant la clôture de New York (vers 21h50). Plus tard, il part au réveil suivant. La relève GitHub se met en pause de 15h05 à 16h05 heure de New York (21h05-22h05 à Paris la plupart de l'année) pour ne pas lui prendre ta réponse.
 - 5 ordres max par réveil, ordres à cours limité uniquement, pas de levier
 
 Toutes ces valeurs sont dans `trading/config.py`. **Toi seul les modifies**, les agents n'y ont pas accès.
@@ -150,7 +150,7 @@ Sur [claude.ai/code](https://claude.ai/code), ouvre le sélecteur d'environnemen
 Sur [claude.ai/code/routines](https://claude.ai/code/routines), crée une nouvelle tâche :
 - **Dépôt** : `trading-test`
 - **Environnement** : celui de l'étape 3
-- **Planification** : Custom, avec `CRON_TZ=Europe/Paris 13 21 * * 1-5` (21h13, du lundi au vendredi)
+- **Planification** : Custom, avec `CRON_TZ=America/New_York 13 15 * * 1-5` (15h13 à New York, du lundi au vendredi ; depuis le 19/12/2026, pour suivre la bourse pendant les semaines où l'heure d'été américaine et l'européenne sont décalées)
 - **Modèle** : Haiku 5.5 si le formulaire le propose (sinon `.claude/settings.json` le fixe déjà). L'Arbitre passe sur Opus 5.5 tout seul.
 - **Prompt** : copie le texte de `PROMPT_TACHE_PLANIFIEE.md`
 

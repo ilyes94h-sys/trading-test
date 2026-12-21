@@ -30,7 +30,7 @@ OTHER_FILES = (
 
 
 def files(root: Path = REPO) -> list[str]:
-    code = sorted(p.relative_to(root).as_posix() for d in ("trading", "scripts") for p in (root / d).glob("*.py"))
+    code = sorted(p.relative_to(root).as_posix() for d in ("trading", "scripts") for p in (root / d).rglob("*.py"))
     return code + list(OTHER_FILES)
 
 

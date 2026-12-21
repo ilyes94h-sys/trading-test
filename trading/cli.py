@@ -506,7 +506,13 @@ def cmd_prepare(_args):
         (W / "decision.md").write_text("**Décision** : plafond du budget IA du mois atteint, aucun agent lancé. "
                                        "Positions conservées sans changement.")
         print("BUDGET ATTEINT : ne lance aucun agent, passe directement à execute puis finish.")
-    if ok and budget["mode"] != "arrêt":
+    elif _market_closed_all_day():
+        _write_json(W / "intents.json", {"orders": []})
+        (W / "decision.md").write_text("**Décision** : la bourse de New York est fermée toute la journée (jour férié), "
+                                       "aucun agent lancé. Positions conservées sans changement.")
+        print("AUCUN AGENT : bourse de New York fermée aujourd'hui (jour férié). Passe directement à execute puis finish.")
+    agents_tonight = not (W / "decision.md").exists()
+    if agents_tonight:
         try:  # calcul une fois par réveil ; une panne ici n'empêche pas le réveil
             print(screener.build_cache(W, memory.paris_today()))
         except Exception as e:
@@ -516,7 +522,7 @@ def cmd_prepare(_args):
           f"Recherches par analyste : {budget['recherches_par_analyste']}, lectures : {budget['lectures_par_analyste']}. "
           "Crédits du terminal : " + ", ".join(f"{_NAMES[a]} {n}" for a, n in budget["credits"].items()) + ".")
     print(f"Résumés à rédiger : {[d['period_type'] + ' ' + d['period_key'] for d in due] or 'aucun'}")
-    if ok and budget["mode"] != "arrêt":
+    if agents_tonight:
         from . import gemini_agent
         how = []
         for agent, nom in (("bull-analyst", "bull"), ("bear-analyst", "bear")):
@@ -526,6 +532,16 @@ def cmd_prepare(_args):
                 how.append(f"{_NAMES[agent]} → sous-agent `{agent}`")
         print("Analystes : " + " ; ".join(how) + ".")
     print("Fichiers : work/contexte.md, work/snapshot.json, work/resumes_a_faire.json")
+
+
+def _market_closed_all_day() -> bool:
+    """Jour férié à New York (pas de séance du tout, ni même écourtée) : les agents ne servent à rien ce soir.
+    Calendrier injoignable : on fait comme si la bourse était ouverte."""
+    try:
+        from zoneinfo import ZoneInfo
+        return not alpaca.is_trading_day(datetime.now(ZoneInfo("America/New_York")).date())
+    except Exception:
+        return False
 
 
 def cmd_news(args):
@@ -641,6 +657,8 @@ def cmd_execute(_args):
             if side == "buy" and status == "submitted" and sym not in config.FAST_ETFS:  # hors cumul (16/12)
                 wake_buys += v.order_value
         elif v.status == NEEDS_APPROVAL:
+            if side == "buy" and sym not in config.FAST_ETFS:  # un achat en attente d'accord compte dans le cumul (19/12)
+                wake_buys += v.order_value
             code = "".join(secrets.choice(string.ascii_uppercase + string.digits) for _ in range(6))
             conn.execute("UPDATE orders SET status='pending_approval', approval_code=? WHERE id=?", (code, row_id))
             conn.commit()

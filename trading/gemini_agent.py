@@ -161,7 +161,7 @@ def _page_text(url: str, limit: int = 15000) -> str:
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; trading-test/1.0)",
                                                "Accept": "text/html,application/xhtml+xml,text/plain"})
     try:
-        with urllib.request.urlopen(req, timeout=30) as resp:
+        with _open(req, timeout=30) as resp:
             raw = resp.read(3_000_000).decode(resp.headers.get_content_charset() or "utf-8", errors="ignore")
             final = resp.geturl()
     except urllib.error.HTTPError as e:
@@ -184,10 +184,35 @@ def _private_host(url: str) -> bool:
     if not host or host == "localhost" or host.endswith((".local", ".internal", ".localhost")):
         return True
     try:
-        ip = ipaddress.ip_address(host)
+        return not ipaddress.ip_address(host).is_global
     except ValueError:
+        pass
+    # Un nom de domaine peut pointer vers une adresse interne : on vérifie toutes les adresses qu'il donne.
+    # Si le nom ne se résout pas ici (réseau qui passe par un proxy), c'est le proxy qui le résoudra.
+    import socket
+    try:
+        infos = socket.getaddrinfo(host, None)
+    except (OSError, UnicodeError):
         return False
-    return not ip.is_global
+    for info in infos:
+        try:
+            if not ipaddress.ip_address(info[4][0].split("%")[0]).is_global:
+                return True
+        except ValueError:
+            return True
+    return False
+
+
+def _open(req, timeout: int):
+    return urllib.request.build_opener(_CheckedRedirect).open(req, timeout=timeout)
+
+
+class _CheckedRedirect(urllib.request.HTTPRedirectHandler):
+    """Chaque redirection est revérifiée : une page publique ne peut pas renvoyer vers une adresse interne."""
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not re.match(r"^https?://", newurl) or _private_host(newurl):
+            raise urllib.error.HTTPError(newurl, 403, "redirection refusée", headers, fp)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):

@@ -123,8 +123,8 @@ def _save(name, obj):
 def main():
     try:
         event = json.load(sys.stdin)
-    except Exception:
-        sys.exit(0)
+    except Exception:  # entrée illisible : on refuse plutôt que de laisser passer un outil sans contrôle
+        deny("Contrôle impossible (entrée du hook illisible) : outil refusé.")
     WORK.mkdir(parents=True, exist_ok=True)
     # Bull et Bear tournent en parallèle : un verrou évite que deux appels perdent un compteur.
     with open(WORK / ".hook.lock", "w") as lock:
