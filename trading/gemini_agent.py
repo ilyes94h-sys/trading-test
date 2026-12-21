@@ -40,18 +40,18 @@ Tu n'as ni terminal ni accès aux fichiers : `work/contexte.md`, `work/snapshot.
 Ton dernier message, sans appel de fonction, est ton rapport final, au format demandé : rien d'autre (pas de préambule)."""
 
 TOOLS = [
-    {"name": "fiche", "description": "Tout sur 1 à 3 titres cotés aux États-Unis : cours, courbes sur 5 ans, un an et 20 séances, ratios, avis d'analystes et date des prochains résultats, comptes officiels SEC, actualités des 7 derniers jours. 1 crédit par titre.",
-     "parameters": {"type": "object", "properties": {"symboles": {"type": "array", "items": {"type": "string"}, "description": "1 à 3 symboles, ex. [\"NVDA\"]"}}, "required": ["symboles"]}},
     {"name": "screener", "description": "Chercher dans environ 1 700 actions et ETF avec des critères clé=valeur (syntaxe dans le mode d'emploi de contexte.md). 1 crédit.",
      "parameters": {"type": "object", "properties": {"criteres": {"type": "array", "items": {"type": "string"}, "description": "ex. [\"type=actions\", \"secteur=sante\", \"tri=haut52\", \"sens=bas\"]"}}, "required": ["criteres"]}},
-    {"name": "news", "description": "Actualités des 7 derniers jours : tout le marché (sans symbole) ou 1 à 3 titres. 1 crédit.",
-     "parameters": {"type": "object", "properties": {"symboles": {"type": "array", "items": {"type": "string"}}}}},
-    {"name": "ambiance", "description": "Humeur des particuliers sur Reddit et X pour 1 à 3 titres (7 derniers jours). Seulement si le mode d'emploi la liste. Jamais une preuve. 1 crédit.",
-     "parameters": {"type": "object", "properties": {"symboles": {"type": "array", "items": {"type": "string"}}}, "required": ["symboles"]}},
+    {"name": "fiche", "description": "Tout sur 1 à 3 titres cotés aux États-Unis : cours, courbes sur 5 ans, un an et 20 séances, ratios, avis d'analystes et date des prochains résultats, comptes officiels SEC, actualités des 7 derniers jours. 1 crédit par titre.",
+     "parameters": {"type": "object", "properties": {"symboles": {"type": "array", "items": {"type": "string"}, "description": "1 à 3 symboles, ex. [\"NVDA\"]"}}, "required": ["symboles"]}},
     {"name": "recherche_web", "description": "Recherche Google : renvoie les faits trouvés avec leurs sources (titre, adresse). Compte dans ton quota de recherches.",
      "parameters": {"type": "object", "properties": {"requete": {"type": "string"}}, "required": ["requete"]}},
     {"name": "lire_page", "description": "Lit une page web entière (article, communiqué). Compte dans ton quota de lectures.",
      "parameters": {"type": "object", "properties": {"url": {"type": "string"}}, "required": ["url"]}},
+    {"name": "news", "description": "Actualités des 7 derniers jours : tout le marché (sans symbole) ou 1 à 3 titres. 1 crédit.",
+     "parameters": {"type": "object", "properties": {"symboles": {"type": "array", "items": {"type": "string"}}}}},
+    {"name": "ambiance", "description": "Humeur des particuliers sur Reddit et X pour 1 à 3 titres (7 derniers jours). Seulement si le mode d'emploi la liste. Jamais une preuve. 1 crédit.",
+     "parameters": {"type": "object", "properties": {"symboles": {"type": "array", "items": {"type": "string"}}}, "required": ["symboles"]}},
     {"name": "reserve", "description": "Demande 1 à 3 recherches ou lectures en plus, une fois ton quota épuisé, pour une question importante.",
      "parameters": {"type": "object", "properties": {"n": {"type": "integer"}, "raison": {"type": "string", "description": "une ligne, 10 à 200 caractères"}}, "required": ["n", "raison"]}},
 ]
