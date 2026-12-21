@@ -1,0 +1,17 @@
+{"orders": [
+  {"symbol": "SGOV", "side": "sell", "quantity": 2, "limit_price": 100.25,
+   "intended_amount": 200.50,
+   "thesis": "Financement des deux demi-positions SN et AMZN en gardant la réserve de 5 % de cash ; SGOV reste la poudre sèche (environ 52 % après la vente) pour la tranche 2 de SPY prévue après le PCE du 23/12."},
+  {"symbol": "SN", "side": "buy", "quantity": 0.3521, "limit_price": 255.60,
+   "intended_amount": 90.00,
+   "thesis": "Demi-position (3 %) proposée par Bull, fiche SEC vérifiée : T3 2026 CA 1,98 Md$ contre 1,63 Md$, résultat opérationnel 442,9 M$ contre 262,9 M$, BPA 2,39 $ contre 1,33 $, dette LT en baisse (667 M$), 23 avis d'achat sur 24. Apporte la consommation, absente du portefeuille, sans lien avec les dépenses IA. Demi-taille car PER 42 et risque de marché de gravité 4 (Bear, PCE du 23/12). Catalyseur : saison des fêtes puis T4 le 09/02/2027. Invalidation : clôture sous 228 $, croissance du CA sous 12 % ou choc douanier sur la production en Asie."},
+  {"symbol": "AMZN", "side": "buy", "quantity": 0.3330, "limit_price": 270.30,
+   "intended_amount": 90.01,
+   "thesis": "Demi-position (3 %) proposée par Bull, fiche SEC vérifiée : résultat opérationnel T3 2026 28,08 Md$ contre 17,42 Md$, flux de trésorerie opérationnel 168,3 Md$, PER 21 pour un BPA 12 m +75 %. Le titre est client des dépenses IA, pas fournisseur : exposition distincte d'AVGO. Risque principal chiffré : dette LT passée de 50,7 à 173,1 Md$ en un an pour le capex, trésorerie tombée à 55,8 Md$. Demi-taille (tech avant une pause de la Fed, bêta 1,49, PCE du 23/12). Catalyseur : T4 le 03/02/2027 (croissance d'AWS). Invalidation : clôture sous 243 $ (sous le plus bas de clôture 20 j de 249,9 $) ou ralentissement d'AWS."}
+],
+"protections": [
+  {"symbol": "AVGO", "stop_loss": 370.00, "raison": "Bear : les garanties de financement pour OpenAI pourraient passer de 1,5 à environ 50 Md$, le risque n'est plus celui chiffré à l'entrée ; stop relevé de 358 à 370 $ (-6,3 %) pour protéger +13,8 % de gain latent."},
+  {"symbol": "VLO", "stop_loss": 324.00, "raison": "Resserré de 313 à 324 $ (-10,2 %), sous le creux de clôture de 327 $ du 14-15/12, pour revenir dans la fourchette de -8 à -12 % de la stratégie."},
+  {"symbol": "SN", "stop_loss": 228.00, "raison": "-10,5 % sous le cours, sous le support de clôture de 239 $ ; au-dessus du plus bas 20 j de 219,7 $."},
+  {"symbol": "AMZN", "stop_loss": 243.00, "raison": "-9,8 % sous le cours, sous le plus bas de clôture 20 j de 249,9 $."}
+]}

@@ -1,0 +1,49 @@
+[
+  {
+    "symbol": "SGOV",
+    "side": "sell",
+    "quantity": 2,
+    "statut": "submitted",
+    "motif": "OK",
+    "controles_passes": [
+      "forme",
+      "montant",
+      "prix",
+      "détention"
+    ]
+  },
+  {
+    "symbol": "SN",
+    "side": "buy",
+    "quantity": 0.3521,
+    "statut": "rejected",
+    "motif": "Cash disponible insuffisant (36.41 après réserve et ordres en attente)",
+    "controles_passes": [
+      "forme",
+      "montant",
+      "prix",
+      "coupe-circuit"
+    ]
+  },
+  {
+    "symbol": "AMZN",
+    "side": "buy",
+    "quantity": 0.333,
+    "statut": "rejected",
+    "motif": "Cash disponible insuffisant (36.41 après réserve et ordres en attente)",
+    "controles_passes": [
+      "forme",
+      "montant",
+      "prix",
+      "coupe-circuit"
+    ]
+  },
+  {
+    "symbol": "protections",
+    "side": "-",
+    "quantity": null,
+    "statut": "info",
+    "motif": "AVGO : niveaux enregistrés (stop 370.00, take profit aucun) | VLO : niveaux enregistrés (stop 324.00, take profit aucun) | SN : niveaux enregistrés (stop 228.00, take profit aucun) | AMZN : niveaux enregistrés (stop 243.00, take profit aucun)",
+    "controles_passes": []
+  }
+]
