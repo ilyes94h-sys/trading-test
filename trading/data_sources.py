@@ -146,8 +146,12 @@ def macro() -> dict:
                 pass
             continue
         latest = float(obs[0]["value"])
-        prev = float(obs[min(len(obs) - 1, 20)]["value"])  # ~1 mois plus tôt pour les séries quotidiennes
-        out[label] = {"valeur": latest, "date": obs[0]["date"], "variation_1_mois": round(latest - prev, 2)}
+        out[label] = {"valeur": latest, "date": obs[0]["date"]}
+        # un mois plus tôt d'après la date : le chômage est mensuel, les autres séries quotidiennes
+        month_ago = (date.fromisoformat(obs[0]["date"]) - timedelta(days=28)).isoformat()
+        prev = next((o for o in obs if o["date"] <= month_ago), None)
+        if prev:
+            out[label]["variation_1_mois"] = round(latest - float(prev["value"]), 2)
     out["_source"] = "FRED (Réserve fédérale de St. Louis)"
     return out
 

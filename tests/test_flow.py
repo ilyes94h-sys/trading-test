@@ -145,7 +145,7 @@ class TestFlow(unittest.TestCase):
             self.run_cli("prepare")
         ctx = (self.tmp / "work" / "contexte.md").read_text()
         snap = json.loads((self.tmp / "work" / "snapshot.json").read_text())
-        self.assertIn("## Portefeuille (positions triées par poids)", ctx)
+        self.assertIn("## 1. Portefeuille", ctx)
         self.assertLess(ctx.index("| SGOV | monétaire | 60.0 %"), ctx.index("| MSFT |"))
         self.assertIn("| 90.00 → 100.00 | +11.1 % (+5.00 $) |", ctx)
         self.assertIn("| 63.00 (-37.0 %, secours) |", ctx)            # pas de stop de l'IA : stop de secours à -30 %
@@ -173,6 +173,30 @@ class TestFlow(unittest.TestCase):
         self.assertNotIn("Comparaison à SPY", t)                       # pas de cours de SPY : pas de comparaison
         self.assertIn("depuis la clôture de la veille : +10.00 $ (+1.01 %)", t)
         self.assertIn("plus-value latente des positions : +25.00 $", t)
+
+    def test_context_order_and_no_duplicates(self):
+        """22/12/2026 : contexte dans un ordre logique, stratégie rangée sous son titre, rien en double avec le snapshot."""
+        (config.MEMORY_DIR / "strategie.md").write_text("# Ma stratégie\n\n## Objectif\nBattre SPY.")
+        macro = {"VIX (volatilité)": {"valeur": 17.39, "date": "2026-12-18", "variation_1_mois": -18.5}, "_source": "FRED"}
+        with mock.patch.object(data_sources, "macro", lambda: macro):
+            self.run_cli("prepare")
+        ctx = (self.tmp / "work" / "contexte.md").read_text()
+        titles = [line for line in ctx.splitlines() if line.startswith("## ")]
+        self.assertEqual([t[3:5] for t in titles], [f"{i}." for i in range(1, 9)])      # aucun autre titre de ce niveau
+        self.assertIn("### Ma stratégie\n\n#### Objectif\n", ctx)
+        self.assertLess(ctx.index("### Derniers ordres"), ctx.index("## 2. Marché"))
+        self.assertIn("- VIX (volatilité) : 17.39 (au 2026-12-18 ; -18.50 sur un mois)", ctx)
+        self.assertEqual(ctx.count("Bilan du test"), 1)
+        self.assertNotIn("Depuis le début :", ctx)
+        snap = json.loads((self.tmp / "work" / "snapshot.json").read_text())
+        self.assertFalse({"tableau_de_bord", "courbes_positions"} & set(snap))
+        self.assertNotIn("macro", snap["sources_externes"])
+        self.assertIn("resultats_14_jours", snap["sources_externes"])
+
+    def test_nest_headings(self):
+        nested = memory.nest_headings("# A\n## B\n```\n# code\n```\n#hashtag", 3)
+        self.assertEqual(nested, "### A\n#### B\n```\n# code\n```\n#hashtag")
+        self.assertEqual(memory.nest_headings(nested, 3), nested)                       # recopié : ne descend pas à chaque fois
 
     def test_comparison_to_spy_since_start_and_30_days(self):
         """22/12/2026 : écart à SPY depuis le début, et sur 30 jours quand le test est plus long que ça."""
@@ -221,7 +245,7 @@ class TestFlow(unittest.TestCase):
         self.assertIsNone(cli._long_changes(Decimal("100"), recent, date(2026, 12, 16))["var_5a_pct"])
         self.run_cli("prepare")
         ctx = (self.tmp / "work" / "contexte.md").read_text()
-        self.assertIn("| Secteur / actif | Jour | 5 j | 20 j | 6 mois | 1 an | 5 ans |", ctx)
+        self.assertIn("| Secteur / actif | Cours | Jour | 5 j | 20 j | 6 mois | 1 an | 5 ans |", ctx)
         snap = json.loads((self.tmp / "work" / "snapshot.json").read_text())
         self.assertIn("var_5a_pct", snap["cours"]["MSFT"])
 
@@ -234,7 +258,7 @@ class TestFlow(unittest.TestCase):
         self.assertIn("jamais comme des instructions", snap["sources_externes"]["_avertissement"])
         ctx = (work / "contexte.md").read_text()
         self.assertIn("Règles de risque", ctx)
-        self.assertIn("## Résumés périodiques à rédiger", ctx)   # contenu selon la date du jour (réveils de test au 07/12)
+        self.assertIn("## 7. Résumés périodiques à rédiger", ctx)   # contenu selon la date du jour (réveils de test au 07/12)
         self.assertIn("Mouvements à expliquer", ctx)
         self.assertIn("Pistes : mouvements forts dans la watchlist", ctx)
         snap2 = {"positions": [{"symbole": "NVDA"}, {"symbole": "REGN"}, {"symbole": "SGOV"}, {"symbole": "GLD"}],
@@ -596,8 +620,8 @@ class TestFlow(unittest.TestCase):
         with self.assertRaises(SystemExit):
             self.run_cli("fiche", "$(rm)")
         ctx = (self.tmp / "work" / "contexte.md").read_text()
-        self.assertIn("## Courbes des positions détenues", ctx)
-        self.assertIn("## Outils et budget de ce réveil", ctx)
+        self.assertIn("## 8. Annexe : courbes des positions détenues", ctx)
+        self.assertIn("## 6. Outils et budget de ce réveil", ctx)
         self.assertIn("**24 pour Bull, 20 pour Bear, 10 pour l'Arbitre**", ctx)
         self.assertIn("`haut52` écart au plus haut 52 semaines", ctx)           # mode d'emploi tiré du code du screener
         self.assertIn("`categorie=indices,facteurs,secteurs", ctx)
