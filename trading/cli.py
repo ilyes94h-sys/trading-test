@@ -106,6 +106,8 @@ def market_info(symbols: list[str], long: bool = False) -> dict:
             "cloture_veille": float(prev) if prev else None,
             "var_jour_pct": round(float((price - prev) / prev * 100), 2) if price and prev else None,
             "var_5j_pct": chg(5), "var_20j_pct": chg(20),
+            # depuis la clôture de chacune des 5 dernières séances (mouvements forts) ; absent de snapshot.json
+            "var_par_seance": {str(b[-n - 1].get("t", ""))[:10]: chg(n) for n in range(1, 6) if chg(n) is not None},
             "plus_haut_20j": float(max(D(x["h"]) for x in b[-20:])) if b else None,
             "plus_bas_20j": float(min(D(x["l"]) for x in b[-20:])) if b else None,
             "volume_moyen_iex_20j": int(sum(vols) / len(vols)) if vols else None,
@@ -510,12 +512,14 @@ def cmd_prepare(_args):
                             "prix_limite": o.get("limit_price"), "prix_stop": o.get("stop_price"), "statut": o["status"],
                             "origine": _order_origin(o)} for o in state["open_orders"]],
         "cours": info,
+        "mouvements_signales": memory.signalled_moves(conn, today),
         "accords_traites": approvals_log,
         "protections": {"niveaux_par_titre": levels, "evenements": protections_log,
                         "stop_de_secours": f"-{config.SAFETY_STOP_PCT:.0%} sous le prix d'achat moyen (actions et ETF ; ETF larges et monétaires exemptés)"},
     }
     # Sources externes (facultatives : « indisponible » si clé absente ou erreur)
     movers = memory.mover_symbols(snapshot)
+    _write_json(W / "mouvements.json", movers)  # retenus à finish : un même mouvement n'est signalé qu'une fois
     snapshot["sources_externes"] = {
         "_avertissement": data_sources.UNTRUSTED_NOTE,
         "actualites_3_jours": data_sources.news(sorted(set(held) | set(movers))[:20]),
@@ -528,7 +532,8 @@ def cmd_prepare(_args):
     except Exception:
         snapshot["courbes_positions"] = {}
     # Le tableau de bord, les courbes et la macro sont écrits dans contexte.md : pas de copie dans snapshot.json (tokens)
-    frozen = {k: v for k, v in snapshot.items() if k not in ("tableau_de_bord", "courbes_positions")}
+    frozen = {k: v for k, v in snapshot.items() if k not in ("tableau_de_bord", "courbes_positions", "mouvements_signales")}
+    frozen["cours"] = {s: {k: v for k, v in c.items() if k != "var_par_seance"} for s, c in info.items()}
     frozen["sources_externes"] = {k: v for k, v in snapshot["sources_externes"].items() if k != "macro"}
     _write_json(W / "snapshot.json", frozen)
     strategy_path = config.MEMORY_DIR / "strategie.md"
@@ -848,6 +853,8 @@ def cmd_finish(_args):
                   (W / "bear.md").read_text() if (W / "bear.md").exists() else None,
                   db.now_iso(), wake_id))
     conn.commit()
+    if any((W / f"{n}.md").exists() and (W / f"{n}.md").read_text().strip() for n in ("bull", "bear")):
+        memory.record_signalled(conn, wake_id[:10], _read_json(W / "mouvements.json", []))
 
     # Écarts et changements de stratégie : recopiés dans le carnet ; un changement muet est signalé
     notes = [ln.strip().lstrip("-• ").strip() for ln in decision.splitlines()

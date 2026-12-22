@@ -8,7 +8,7 @@ from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from zoneinfo import ZoneInfo
 
-from . import config
+from . import config, db
 
 PARIS = ZoneInfo(config.TIMEZONE)
 PERIOD_LABELS = {"weekly": "Semaine", "monthly": "Mois", "quarterly": "Trimestre", "annual": "Année"}
@@ -272,41 +272,72 @@ def _absolute_assets() -> set[str]:
     return out - config.MONEY_MARKET_ETFS
 
 
-def _move(sym: str, c: dict, bench: dict, held: bool) -> str | None:
+def _window(c: dict, signalled: list[str]) -> tuple[str, float | None, str | None]:
+    """Période du mouvement de plusieurs jours : 5 séances, ou depuis le dernier signalement s'il est plus récent.
+    Ainsi un même bond n'est signalé qu'une fois ; il faut un nouveau mouvement pour revenir dans la liste.
+    Renvoie (libellé, variation du titre, séance de départ ou None pour 5 séances)."""
+    moves = c.get("var_par_seance") or {}
+    start = max((d for d in moves if signalled and d <= max(signalled)), default=None)
+    if start is None:
+        return "5 j", c.get("var_5j_pct"), None
+    return f"depuis le signalement du {start[8:10]}/{start[5:7]}", moves[start], start
+
+
+def _move(sym: str, c: dict, bench: dict, held: bool, signalled: list[str]) -> str | None:
     """Ligne « mouvement fort » pour un titre, ou None. Les ETF larges et monétaires ne sont jamais signalés :
     leur mouvement, c'est le marché lui-même (tableau de bord)."""
     if sym in config.BROAD_ETFS or sym in config.MONEY_MARKET_ETFS:
         return None
-    day, m5, m20 = c.get("var_jour_pct"), c.get("var_5j_pct"), c.get("var_20j_pct")
+    day, m20 = c.get("var_jour_pct"), c.get("var_20j_pct")
+    label, multi, start = _window(c, signalled)
     m20_txt = "n/d" if m20 is None else f"{m20} %"
     if sym in _absolute_assets():
-        lim_day, lim_5 = config.MOVE_ABSOLUTE_PCT
-        if (day is not None and abs(day) >= lim_day) or (m5 is not None and abs(m5) >= lim_5):
-            return (f"- **{sym}** : jour {'n/d' if day is None else f'{day} %'}, 5 j {'n/d' if m5 is None else f'{m5} %'}, "
+        lim_day, lim_multi = config.MOVE_ABSOLUTE_PCT
+        if (day is not None and abs(day) >= lim_day) or (multi is not None and abs(multi) >= lim_multi):
+            return (f"- **{sym}** : jour {'n/d' if day is None else f'{day} %'}, {label} {'n/d' if multi is None else f'{multi} %'}, "
                     f"20 j {m20_txt} (actif hors actions : variation absolue)")
         return None
-    lim_day, lim_5 = config.MOVE_HELD_PTS if held else config.MOVE_WATCH_PTS
-    b_day, b_5 = bench.get("var_jour_pct"), bench.get("var_5j_pct")
+    lim_day, lim_multi = config.MOVE_HELD_PTS if held else config.MOVE_WATCH_PTS
+    b_day = bench.get("var_jour_pct")
+    b_multi = (bench.get("var_par_seance") or {}).get(start) if start else bench.get("var_5j_pct")
     gap_day = None if day is None else round(day - (b_day or 0), 2)
-    gap_5 = None if m5 is None else round(m5 - (b_5 or 0), 2)
-    if (gap_day is not None and abs(gap_day) >= lim_day) or (gap_5 is not None and abs(gap_5) >= lim_5):
+    gap_multi = None if multi is None else round(multi - (b_multi or 0), 2)
+    if (gap_day is not None and abs(gap_day) >= lim_day) or (gap_multi is not None and abs(gap_multi) >= lim_multi):
         ref = config.MOVE_BENCHMARK
         return (f"- **{sym}** : jour {day} % ({ref} {b_day} %, écart {gap_day:+} pts), "
                 if gap_day is not None else f"- **{sym}** : jour n/d, ") + \
-               (f"5 j {m5} % ({ref} {b_5} %, écart {gap_5:+} pts), " if gap_5 is not None else "5 j n/d, ") + f"20 j {m20_txt}"
+               (f"{label} {multi} % ({ref} {b_multi} %, écart {gap_multi:+} pts), " if gap_multi is not None else f"{label} n/d, ") + \
+               f"20 j {m20_txt}"
     return None
 
 
 def _moves(snapshot: dict) -> dict[str, tuple[bool, str]]:
     held = {p["symbole"] for p in snapshot.get("positions", [])}
     cours = snapshot.get("cours") or {}
+    signalled = snapshot.get("mouvements_signales") or {}
     bench = cours.get(config.MOVE_BENCHMARK) or {}
     out = {}
     for sym, c in cours.items():
-        line = _move(sym, c or {}, bench, sym in held)
+        line = _move(sym, c or {}, bench, sym in held, signalled.get(sym) or [])
         if line:
             out[sym] = (sym in held, line)
     return out
+
+
+def signalled_moves(conn, today: date) -> dict[str, list[str]]:
+    """Dates où chaque titre a déjà été signalé aux analystes, avant aujourd'hui (un 2e réveil du jour voit la même liste)."""
+    saved = json.loads(db.kv_get(conn, "mouvements_signales") or "{}")
+    return {s: past for s, days in saved.items() if (past := [d for d in days if d < today.isoformat()])}
+
+
+def record_signalled(conn, day: str, symbols: list[str]) -> None:
+    """À finish, si les analystes ont tourné. Les dates trop vieilles pour servir sont effacées."""
+    saved = json.loads(db.kv_get(conn, "mouvements_signales") or "{}")
+    for s in symbols:
+        saved[s] = sorted({*saved.get(s, []), day})
+    oldest = (date.fromisoformat(day) - timedelta(days=14)).isoformat()
+    kept = {s: recent for s, days in saved.items() if (recent := [d for d in days if d >= oldest])}
+    db.kv_set(conn, "mouvements_signales", json.dumps(kept, sort_keys=True))
 
 
 def mover_symbols(snapshot: dict) -> list[str]:
@@ -324,7 +355,8 @@ def moves_rule_text() -> str:
             f"{c.MOVE_HELD_PTS[1]} sur 5 séances (positions détenues), {c.MOVE_WATCH_PTS[0]} ou {c.MOVE_WATCH_PTS[1]} "
             f"(watchlist). Obligations, or, matières premières et crypto : variation absolue de {c.MOVE_ABSOLUTE_PCT[0]} % "
             f"sur la journée ou {c.MOVE_ABSOLUTE_PCT[1]} % sur 5 séances. ETF larges et monétaires : jamais signalés "
-            f"(c'est le marché, voir le tableau de bord)._")
+            f"(c'est le marché, voir le tableau de bord). Un mouvement n'est signalé qu'une fois : après un signalement, "
+            f"la variation sur 5 séances repart de ce jour-là._")
 
 
 def market_hours_text(m: dict) -> str:
