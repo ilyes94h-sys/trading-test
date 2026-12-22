@@ -2,7 +2,7 @@
 name: arbitre
 description: Arbitre du réveil de trading. À lancer une fois par réveil, après Bull et Bear, pour trancher, écrire les intentions d'ordre, le résumé du réveil et les résumés périodiques.
 tools: Read, Write, Bash
-model: claude-opus-5-5
+model: claude-opus-5-6
 effort: high
 maxTurns: 45
 omitClaudeMd: true

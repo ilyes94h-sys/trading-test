@@ -72,11 +72,12 @@ MONTHLY_AI_BUDGET_EUR = Decimal("20")   # plafond dur : une fois atteint, plus a
 USD_PER_EUR = Decimal("1.16")        # taux approximatif, à ajuster de temps en temps
 WAKES_PER_DAY = 1                    # 1 réveil à 15h13 (New York), bourse US ouverte
 MODELS = {"orchestrateur": "claude-haiku-5-5", "bull-analyst": "claude-opus-5-5",
-          "bear-analyst": "claude-opus-5-5", "arbitre": "claude-opus-5-5"}
+          "bear-analyst": "claude-opus-5-5", "arbitre": "claude-opus-5-6"}
 # Prix publics API en $ par million de tokens : entrée, sortie, lecture cache,
 # écriture cache 5 min (1,25x l'entrée), écriture cache 1 h (2x l'entrée). Vérifiés le 05/12/2026.
 PRICES_USD_PER_MTOK = {
     "claude-fable-5-2": (Decimal("8"), Decimal("40"), Decimal("0.20"), Decimal("10"), Decimal("16")),
+    "claude-opus-5-6": (Decimal("4"), Decimal("20"), Decimal("0.20"), Decimal("5"), Decimal("8")),
     "claude-opus-5-5": (Decimal("4"), Decimal("20"), Decimal("0.20"), Decimal("5"), Decimal("8")),
     "claude-sonnet-5-5": (Decimal("2"), Decimal("10"), Decimal("0.10"), Decimal("2.5"), Decimal("4")),
     "claude-haiku-5-5": (Decimal("0.10"), Decimal("0.50"), Decimal("0.01"), Decimal("0.125"), Decimal("0.20")),
@@ -101,7 +102,7 @@ WEB_SEARCH_USD = Decimal("0.01")             # 10 $ les 1 000 recherches
 # À chaque réveil : (objectif du mois - déjà dépensé) / réveils restants = enveloppe du réveil.
 # Coût fixe = Arbitre + orchestrateur (médiane des 10 derniers réveils) + la base de chaque
 # analyste (lire le contexte, écrire le rapport). Ce qui reste devient des recherches.
-DEFAULT_FIXED_COST_USD = Decimal("0.22")        # Arbitre (Opus 5.5) + orchestrateur, avant historique
+DEFAULT_FIXED_COST_USD = Decimal("0.22")        # Arbitre (Opus 5.6) + orchestrateur, avant historique
 ANALYST_BASE_COST_USD = Decimal("0.06")         # un analyste Claude sans aucune recherche (historique Sonnet 5.5)
 DEFAULT_COST_PER_SEARCH_USD = Decimal("0.025")  # 0,01 $ de frais + les tokens des résultats, avant historique
 SEARCHES_MIN, SEARCHES_MAX = 2, 10           # par analyste et par réveil
