@@ -20,7 +20,7 @@ Les tokens sont comptés **comme si tu les payais au prix de l'API** : objectif 
    Bear ─┘   de recherches web fixé par le budget (2 à 10 chacun), 300 mots max
         │
         ▼
-3. Arbitre   sous-agent sur Opus 5.5 : tranche (peut ouvrir quelques fiches de titres pour vérifier)
+3. Arbitre   sous-agent sur Opus 5.6 : tranche (peut ouvrir quelques fiches de titres pour vérifier)
              et écrit des INTENTIONS d'ordre + le résumé du réveil
         │
         ▼
@@ -62,7 +62,7 @@ En plus, une vérification GitHub (`.github/workflows/alarme-regles.yml`) tourne
 |---|---|---|---|
 | Orchestrateur | Haiku 5.5 | 0,10 / 0,50 | ~0,02 € |
 | Bull, Bear (relais si Gemini échoue) | Opus 5.5, effort moyen | 4 / 20 + 0,01 $ par recherche | ~0,10 € + ~0,04 € par recherche |
-| Arbitre | Opus 5.5 | 4 / 20 | ~0,18 € |
+| Arbitre | Opus 5.6, effort élevé | 4 / 20 | ~0,18 € |
 | Bull ou Bear sur Gemini (option) | Gemini 4 Neon | 3 / 15, recherches Google gratuites (5 000 par mois) | ~0,45 à 0,55 € |
 
 **Bull ou Bear sur Gemini** (facture Google réelle, pas simulée) : dans `trading/config.py`, `ANALYST_ENGINES = {"bear-analyst": "gemini", ...}`, et `GEMINI_API_KEY` dans l'environnement « trading » (clé Google AI Studio d'un projet avec facturation ; l'abonnement Google AI Pro donne 10 $ de crédit API par mois). La commande `python -m trading.cli analyste bear` fait alors tourner Bear sur Gemini 4 Neon avec le même prompt, les mêmes outils et les mêmes quotas (chaque appel passe par le garde-fou), sauf la recherche web : `GEMINI_SEARCHES` (10) par analyste en mode normal ou large, le quota habituel en mode économie, écrit `work/bear.md`, son coût dans `work/gemini_couts.json` (compté dans le budget du mois) et ses outils dans `terminal.md`. Sans clé, ou si Gemini échoue, le réveil retombe sur le sous-agent Claude.
@@ -151,7 +151,7 @@ Sur [claude.ai/code/routines](https://claude.ai/code/routines), crée une nouvel
 - **Dépôt** : `trading-test`
 - **Environnement** : celui de l'étape 3
 - **Planification** : Custom, avec `CRON_TZ=America/New_York 13 15 * * 1-5` (15h13 à New York, du lundi au vendredi ; depuis le 19/12/2026, pour suivre la bourse pendant les semaines où l'heure d'été américaine et l'européenne sont décalées)
-- **Modèle** : Haiku 5.5 si le formulaire le propose (sinon `.claude/settings.json` le fixe déjà). L'Arbitre passe sur Opus 5.5 tout seul.
+- **Modèle** : Haiku 5.5 si le formulaire le propose (sinon `.claude/settings.json` le fixe déjà). L'Arbitre passe sur Opus 5.6 tout seul.
 - **Prompt** : copie le texte de `PROMPT_TACHE_PLANIFIEE.md`
 
 Clique ensuite sur **Run now** pour un premier réveil de test, puis regarde `carnet_de_bord.md` sur GitHub.
