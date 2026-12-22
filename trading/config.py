@@ -56,6 +56,7 @@ MAX_ORDERS_PER_WAKE = 5
 KILL_SWITCH_DRAWDOWN_PCT = Decimal("0.20")  # -20 % depuis le plus haut : achats bloqués (Ilyes, 11/12/2026 ; -15 % avant)
 # Stop de secours posé chez Alpaca (décision d'Ilyes du 06/12/2026) : tout titre (action ou ETF autre que large ou monétaire) est vendu s'il tombe
 # 30 % sous son prix d'achat moyen, même la nuit. L'IA peut poser un stop plus serré, jamais plus large.
+RECENT_PERF_DAYS = 30  # 2e fenêtre de comparaison à SPY dans le contexte (la 1re : depuis le début)
 SAFETY_STOP_PCT = Decimal("0.30")
 SAFETY_STOP_EXEMPT = BROAD_ETFS | MONEY_MARKET_ETFS  # ETF larges et monétaires : pas de stop de secours
 

@@ -169,9 +169,25 @@ class TestFlow(unittest.TestCase):
         snap["compte"]["valeur_cloture_veille"] = 990
         t = memory.portfolio_text(snap, {"valeur_debut": 950.0, "valeur_fin": 1000.0, "rendement_pct": 5.26, "rendement_SPY_pct": 3.0})
         self.assertIn("**Total : 1000.00 $** · investi 100.00 $ (10.0 %) · cash 100.00 $ (10.0 %)", t)
-        self.assertIn("depuis le premier réveil (950.00 $) : +50.00 $ (+5.26 %, SPY +3.00 %)", t)
+        self.assertIn("depuis le premier réveil (950.00 $) : +50.00 $ (+5.26 %)", t)
+        self.assertNotIn("Comparaison à SPY", t)                       # pas de cours de SPY : pas de comparaison
         self.assertIn("depuis la clôture de la veille : +10.00 $ (+1.01 %)", t)
         self.assertIn("plus-value latente des positions : +25.00 $", t)
+
+    def test_comparison_to_spy_since_start_and_30_days(self):
+        """22/12/2026 : écart à SPY depuis le début, et sur 30 jours quand le test est plus long que ça."""
+        conn = db.connect()
+        for wid, eq, spy in (("2026-12-10T20:13Z", "3000", "700"), ("2027-01-04T20:13Z", "3030", "735"),
+                             ("2027-01-20T20:13Z", "3090", "728")):
+            conn.execute("INSERT INTO wakes(id, started_at, equity, benchmark_price) VALUES (?,?,?,?)", (wid, wid, eq, spy))
+        first = "2026-12-10T20:13Z"
+        self.assertIsNone(memory.recent_metrics(conn, first, date(2027, 1, 8)))      # 29 jours : même chiffre que le début
+        self.assertIsNotNone(memory.recent_metrics(conn, first, date(2027, 1, 9)))   # 30 jours
+        today = date(2027, 2, 3)                                                    # départ : réveil du 04/01
+        t = memory.benchmark_text(memory.compute_metrics(conn, date(2026, 12, 10), today),
+                                  memory.recent_metrics(conn, first, today))
+        self.assertEqual(t, "Comparaison à SPY : depuis le début : +3.00 % vs SPY +4.00 % (écart -1.00 pts) · "
+                            "30 derniers jours : +1.98 % vs SPY -0.95 % (écart +2.93 pts)")
 
     def test_pending_approval_counts_in_wake_cumulative(self):
         """19/12/2026 : un achat en attente d'accord compte dans le cumul de 25 % du réveil."""

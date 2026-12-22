@@ -400,9 +400,8 @@ def portfolio_total_text(acc: dict, positions: list[dict], since: dict | None = 
         parts.append(f"investi {invested:.2f} $ ({invested / equity * 100:.1f} %) · cash {cash:.2f} $ ({cash / equity * 100:.1f} %)")
     since = since or {}
     if since.get("valeur_debut") is not None and since.get("valeur_fin") is not None:
-        spy = since.get(f"rendement_{config.BENCHMARK}_pct")
         parts.append(f"depuis le premier réveil ({since['valeur_debut']:.2f} $) : {since['valeur_fin'] - since['valeur_debut']:+.2f} $ "
-                     f"({since.get('rendement_pct') or 0:+.2f} %" + (f", {config.BENCHMARK} {spy:+.2f} %" if spy is not None else "") + ")")
+                     f"({since.get('rendement_pct') or 0:+.2f} %)")
     prev = acc.get("valeur_cloture_veille")
     if prev:
         parts.append(f"depuis la clôture de la veille : {equity - prev:+.2f} $ ({(equity / prev - 1) * 100:+.2f} %)")
@@ -411,7 +410,27 @@ def portfolio_total_text(acc: dict, positions: list[dict], since: dict | None = 
     return " · ".join(parts)
 
 
-def portfolio_text(snapshot: dict, since: dict | None = None) -> str:
+def recent_metrics(conn, first_wake: str | None, today: date) -> dict | None:
+    """Mesures des RECENT_PERF_DAYS derniers jours, à partir du dernier réveil d'avant cette période.
+    None tant que le test est plus court : ce serait le même chiffre que « depuis le début »."""
+    start = today - timedelta(days=config.RECENT_PERF_DAYS - 1)
+    if not first_wake or _wake_date(first_wake) >= start:
+        return None
+    return compute_metrics(conn, start, today)
+
+
+def benchmark_text(since: dict | None, recent: dict | None) -> str:
+    """Portefeuille contre SPY, mesurés aux mêmes réveils : depuis le début, puis sur les derniers jours."""
+    b = config.BENCHMARK
+    parts = []
+    for label, m in (("depuis le début", since), (f"{config.RECENT_PERF_DAYS} derniers jours", recent)):
+        if m and m.get("surperformance_pts") is not None:
+            parts.append(f"{label} : {m['rendement_pct']:+.2f} % vs {b} {m[f'rendement_{b}_pct']:+.2f} % "
+                         f"(écart {m['surperformance_pts']:+.2f} pts)")
+    return f"Comparaison à {b} : " + " · ".join(parts) if parts else ""
+
+
+def portfolio_text(snapshot: dict, since: dict | None = None, recent: dict | None = None) -> str:
     """Tableau du portefeuille : une ligne de synthèse, une ligne par position (triée par poids), puis la répartition
     et les ordres ouverts. Recopie les chiffres de work/snapshot.json, rangés pour être lus d'un coup d'œil."""
     acc = snapshot.get("compte", {})
@@ -421,7 +440,8 @@ def portfolio_text(snapshot: dict, since: dict | None = None) -> str:
     earnings = {}
     for e in ((snapshot.get("sources_externes") or {}).get("resultats_14_jours") or {}).get("prochains_resultats", []):
         earnings.setdefault(e.get("symbole"), e)
-    lines = [portfolio_total_text(acc, positions, since), ""]
+    versus = benchmark_text(since, recent)
+    lines = [portfolio_total_text(acc, positions, since), *(["", versus] if versus else []), ""]
     if positions:
         lines += ["| Titre | Type | Poids | Valeur | Achat → cours | Plus-value latente | Jour · 5 j · 20 j | Stop (écart au cours) | Détenu depuis | Résultats (14 j) |",
                   "|---|---|---|---|---|---|---|---|---|---|"]
@@ -496,6 +516,7 @@ def build_context(conn, snapshot: dict, strategy: str, budget: dict | None = Non
         for o in recent) or "_Aucun ordre pour l'instant._"
     first = conn.execute("SELECT MIN(id) AS m FROM wakes").fetchone()["m"]
     since = compute_metrics(conn, _wake_date(first), paris_today()) if first else {}
+    recent = recent_metrics(conn, first, paris_today())
     acc = snapshot.get("compte", {})
     return f"""# Contexte du réveil {snapshot.get('wake_id')}
 
@@ -504,7 +525,7 @@ Portefeuille : {acc.get('valeur_totale')} $ dont {acc.get('cash')} $ de cash · 
 Depuis le début : {metrics_text(since) if since else 'n/d'}
 
 ## Portefeuille (positions triées par poids)
-{portfolio_text(snapshot, since)}
+{portfolio_text(snapshot, since, recent)}
 
 ## Outils et budget de ce réveil (tokens comptés comme de l'argent réel)
 {budget_text(budget or {})}
