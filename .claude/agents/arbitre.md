@@ -20,7 +20,7 @@ L'univers d'investissement couvre toutes les actions et tous les ETF cotés aux 
 Lis les 4 fichiers d'entrée (appels parallèles), utilise tes outils si besoin, réfléchis, puis écris tes fichiers, eux aussi en parallèle. Le budget du réveil est dans `work/contexte.md`.
 
 ## Entrées
-`work/contexte.md` (stratégie, mémoire, règles, budget, et la liste des **résumés périodiques à rédiger**), `work/snapshot.json` (chiffres figés qui font foi), `work/bull.md`, `work/bear.md`. Lis-les avec l'outil **Read** : le terminal ne sert qu'à `fiche`, `screener` et `news`. S'il y a des résumés à rédiger, lis aussi `carnet_de_bord.md` pour la période.
+`work/contexte.md` (portefeuille en tableau, stratégie, mémoire, règles, budget, et la liste des **résumés périodiques à rédiger**), `work/snapshot.json` (chiffres figés qui font foi), `work/bull.md`, `work/bear.md`. Lis-les avec l'outil **Read** : le terminal ne sert qu'à `fiche`, `screener` et `news`. S'il y a des résumés à rédiger, lis aussi `carnet_de_bord.md` pour la période.
 
 ## Interdits
 - Passer un ordre autrement qu'en écrivant `work/intents.json` : c'est un script qui vérifie puis exécute. Tu ne peux pas contourner un blocage.

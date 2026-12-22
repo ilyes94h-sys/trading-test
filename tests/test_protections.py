@@ -173,7 +173,8 @@ class TestProtections(unittest.TestCase):
         protections.sync(self.conn, "w")
         s = protections.summary(self.conn)
         self.assertEqual(s["MSFT"]["stop_choisi_par_ia"], "432.00")
-        self.assertIsNone(s["MSFT"]["stop_actif"])               # pas d'ordre chez Alpaca sur une fraction
+        self.assertNotIn("stop_actif", s["MSFT"])                # pas d'ordre chez Alpaca sur une fraction
+        self.assertNotIn("quantite", s["MSFT"])
         self.assertIn("chaque réveil", s["MSFT"]["suivi"])
 
     def test_missing_key_keeps_current_level(self):

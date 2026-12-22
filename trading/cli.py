@@ -393,6 +393,28 @@ def _days_held(since_iso, today) -> int | None:
     return -n if n is not None else None
 
 
+def _stop_of(pos: dict, level: dict) -> dict:
+    """Stop qui s'applique vraiment à une position (le plus haut du stop de l'IA et du stop de secours),
+    calculé ici pour que les agents n'aient pas à croiser positions et protections."""
+    sym = pos["symbol"]
+    ai = D(level["stop_choisi_par_ia"]) if level.get("stop_choisi_par_ia") else None
+    safe = protections.safety_stop(sym, D(pos.get("avg_entry_price")))
+    stops = [x for x in (ai, safe) if x]
+    out: dict = {}
+    if stops:
+        stop = max(stops)
+        out["stop"] = float(stop)
+        out["stop_origine"] = "IA" if stop == ai else f"secours (-{config.SAFETY_STOP_PCT:.0%} sous le prix d'achat)"
+        out["stop_vs_cours"] = _vs_price(stop, pos.get("current_price"))
+    else:
+        out["stop"] = None
+        out["stop_origine"] = "aucun (ETF large ou monétaire : pas de stop de secours)"
+    if level.get("take_profit_choisi_par_ia"):
+        out["take_profit"] = float(D(level["take_profit_choisi_par_ia"]))
+        out["take_profit_vs_cours"] = _vs_price(level["take_profit_choisi_par_ia"], pos.get("current_price"))
+    return out
+
+
 def _vs_price(level, price) -> str | None:
     """Écart d'un niveau (stop, take profit) au cours actuel, calculé ici pour que les agents n'aient pas à le faire."""
     try:
@@ -477,8 +499,11 @@ def cmd_prepare(_args):
             "prix_actuel": float(D(p["current_price"])), "valeur": float(D(p["market_value"])),
             "poids_pct": round(float(D(p["market_value"]) / equity * 100), 2) if equity else None,
             "pv_latente_pct": round(float(D(p["unrealized_plpc"]) * 100), 2),
+            "pv_latente_dollars": round(float(D(p["market_value"]) - D(p["qty"]) * D(p["avg_entry_price"])), 2),
+            "categorie": screener.category(p["symbol"]),
             "detenue_depuis": since.get(p["symbol"]),
             "detenue_depuis_jours": _days_held(since.get(p["symbol"]), today),
+            **_stop_of(p, levels.get(p["symbol"]) or {}),
         } for p in state["positions"]],
         "ordres_ouverts": [{"symbole": o["symbol"], "sens": o["side"], "quantite": o["qty"], "type": o.get("type"),
                             "prix_limite": o.get("limit_price"), "prix_stop": o.get("stop_price"), "statut": o["status"],

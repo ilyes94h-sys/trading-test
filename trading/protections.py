@@ -300,18 +300,23 @@ def sync(conn, wake_id: str) -> list[str]:
 
 def summary(conn) -> dict:
     """Protections par titre, pour le snapshot des agents : ordres posés chez Alpaca (actions entières)
-    et niveaux de l'IA suivis par le script à chaque réveil (fractions)."""
+    et niveaux de l'IA suivis par le script à chaque réveil (fractions). Les champs vides sont omis."""
     ensure_tables(conn)
     out = {}
+    ai_levels = {r["symbol"]: r for r in conn.execute("SELECT symbol, stop_loss, take_profit FROM protections")}
+
+    def ai(sym: str) -> dict:
+        r = ai_levels.get(sym)
+        return {k: v for k, v in (("stop_choisi_par_ia", r["stop_loss"] if r else None),
+                                  ("take_profit_choisi_par_ia", r["take_profit"] if r else None)) if v}
+
     for r in conn.execute("SELECT * FROM protection_orders"):
-        ai = conn.execute("SELECT stop_loss, take_profit FROM protections WHERE symbol=?", (r["symbol"],)).fetchone()
-        out[r["symbol"]] = {"stop_actif": r["stop_price"], "take_profit_actif": r["take_profit"], "quantite": r["qty"],
-                            "stop_choisi_par_ia": ai["stop_loss"] if ai else None,
-                            "take_profit_choisi_par_ia": ai["take_profit"] if ai else None}
-    for r in conn.execute("SELECT symbol, stop_loss, take_profit FROM protections"):
-        if r["symbol"] in out or (r["stop_loss"] is None and r["take_profit"] is None):
+        out[r["symbol"]] = {**ai(r["symbol"]),
+                            **{k: v for k, v in (("stop_actif", r["stop_price"]), ("take_profit_actif", r["take_profit"])) if v},
+                            "quantite_couverte_chez_alpaca": r["qty"],
+                            "suivi": "ordre chez Alpaca pour les actions entières ; une fraction restante est vérifiée par le script à chaque réveil"}
+    for sym, r in ai_levels.items():
+        if sym in out or (r["stop_loss"] is None and r["take_profit"] is None):
             continue
-        out[r["symbol"]] = {"stop_actif": None, "take_profit_actif": None, "quantite": 0,
-                            "stop_choisi_par_ia": r["stop_loss"], "take_profit_choisi_par_ia": r["take_profit"],
-                            "suivi": "par le script à chaque réveil (fraction : pas d'ordre chez Alpaca)"}
+        out[sym] = {**ai(sym), "suivi": "par le script à chaque réveil (fraction : pas d'ordre chez Alpaca)"}
     return out
