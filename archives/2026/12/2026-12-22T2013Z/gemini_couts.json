@@ -1,0 +1,1 @@
+{"bull-analyst": {"model": "gemini-4-neon", "input": 91118, "cache_read": 242587, "output": 22489, "cost_usd": "0.64707705"}, "bear-analyst": {"model": "gemini-4-neon", "input": 76032, "cache_read": 212440, "output": 23142, "cost_usd": "0.607092"}}

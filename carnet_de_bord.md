@@ -1,6 +1,6 @@
 # Carnet de bord
 
-_Mis à jour le 2026-12-21 21:13 (heure de Paris). Argent fictif : compte Alpaca papier._
+_Mis à jour le 2026-12-22 21:13 (heure de Paris). Argent fictif : compte Alpaca papier._
 
 ## 🚨 Alarme intégrité
 
@@ -8,20 +8,20 @@ _Mis à jour le 2026-12-21 21:13 (heure de Paris). Argent fictif : compte Alpaca
 
 ## Performance depuis le début
 
-Période 2026-12-10 → 2026-12-21 · 8 réveils · rendement +0.46 % vs SPY +3.75 % (écart -3.29 pts) · baisse max 0.14 % · ordres exécutés 10, bloqués 3, proposés 14 · glissement moyen -29.5 pb · coût IA simulé 13.27 $ (rendement net de l'IA +0.02 %)
+Période 2026-12-10 → 2026-12-22 · 9 réveils · rendement +0.42 % vs SPY +3.12 % (écart -2.70 pts) · baisse max 0.14 % · ordres exécutés 11, bloqués 3, proposés 15 · glissement moyen -27.2 pb · coût IA simulé 15.06 $ (rendement net de l'IA -0.08 %)
 
 ## 💶 Coût IA simulé (comme si les tokens étaient payés)
 
-Ce mois-ci : **4.23 €** dépensés · objectif 15 €, plafond 20 € · moyenne 0.53 € par réveil · projection fin de mois **8.46 €**
+Ce mois-ci : **4.69 €** dépensés · objectif 15 €, plafond 20 € · moyenne 0.52 € par réveil · projection fin de mois **8.35 €**
 
-Bull et Bear sur Gemini (facture Google réelle, **hors budget** ci-dessus, plafonnée par le solde prépayé) : **7.21 €** ce mois-ci.
+Bull et Bear sur Gemini (facture Google réelle, **hors budget** ci-dessus, plafonnée par le solde prépayé) : **8.29 €** ce mois-ci.
 
 | Agent | Modèle | Coût du mois | Tokens lus | Tokens écrits | Recherches |
 |---|---|---:|---:|---:|---:|
-| arbitre | claude-opus-5-5 | 4.17 € | 2 726 793 | 95 229 | 0 |
-| bull-analyst (Gemini hors budget) | gemini-4-neon | 3.65 € | 1 790 971 | 157 441 | 40 |
-| bear-analyst (Gemini hors budget) | gemini-4-neon | 3.56 € | 1 582 212 | 168 107 | 48 |
-| orchestrateur | claude-haiku-5-5 | 0.06 € | 2 468 138 | 10 603 | 0 |
+| arbitre | claude-opus-5-6 | 4.63 € | 3 001 351 | 101 521 | 0 |
+| bull-analyst (Gemini hors budget) | gemini-4-neon | 4.21 € | 2 124 676 | 179 930 | 46 |
+| bear-analyst (Gemini hors budget) | gemini-4-neon | 4.08 € | 1 870 684 | 191 249 | 55 |
+| orchestrateur | claude-haiku-5-5 | 0.07 € | 2 791 075 | 11 728 | 0 |
 
 Budget appliqué au dernier réveil : mode large, 10 recherches et 5 lectures par analyste, réserve 5.
 
@@ -29,16 +29,16 @@ Budget appliqué au dernier réveil : mode large, 10 recherches et 5 lectures pa
 
 | Titre | Quantité | Prix moyen | Cours | Poids | +/- latente |
 |---|---:|---:|---:|---:|---:|
-| AVGO | 0.2869 | 346.83 | 394.83 | 3.76 % | +13.84 % |
-| CBOE | 0.4766 | 376.30 | 368.17 | 5.82 % | -2.16 % |
-| HWM | 0.3794 | 236.09 | 246.69 | 3.11 % | +4.49 % |
-| REGN | 0.173 | 1039.06 | 1033.38 | 5.93 % | -0.55 % |
-| SGOV | 17.76 | 100.56 | 100.29 | 59.1 % | -0.27 % |
-| SPY | 0.4165 | 718.26 | 731.43 | 10.11 % | +1.83 % |
-| TKO | 0.4027 | 222.55 | 220.03 | 2.94 % | -1.13 % |
-| VLO | 0.2525 | 356.05 | 360.95 | 3.02 % | +1.38 % |
+| AVGO | 0.2869 | 346.83 | 387.64 | 3.69 % | +11.77 % |
+| CBOE | 0.4766 | 376.30 | 370.20 | 5.86 % | -1.62 % |
+| HWM | 0.3794 | 236.09 | 243.84 | 3.07 % | +3.28 % |
+| REGN | 0.173 | 1039.06 | 1036.43 | 5.95 % | -0.25 % |
+| SGOV | 15.76 | 100.57 | 100.31 | 52.47 % | -0.26 % |
+| SPY | 0.4165 | 718.26 | 727.02 | 10.05 % | +1.22 % |
+| TKO | 0.4027 | 222.55 | 222.84 | 2.98 % | +0.13 % |
+| VLO | 0.2525 | 356.05 | 364.67 | 3.06 % | +2.42 % |
 
-Valeur totale : **3013.83 $** · cash : 187.08 $
+Valeur totale : **3012.53 $** · cash : 387.64 $
 
 ## Stratégie active
 
@@ -85,6 +85,7 @@ Au plus 2 à 3 nouveaux ordres par réveil sauf urgence, chacun avec une thèse 
 
 ## 🧭 Écarts et changements de stratégie (justifiés par l'Arbitre)
 
+- 2026-12-22T20:13Z · **Écart à la stratégie** : j'achète AMZN la veille du PCE malgré ma consigne « aucun achat le 22/12 », parce que 3 % exposent peu et que la décision date d'hier ; une clôture sous 243 $ d'ici deux semaines montrerait que c'était une erreur.
 - 2026-12-18T20:13Z · **Écart à la stratégie** : la règle « attendre quelques séances après un saut de plus de 8 % » n'est pas appliquée à VLO (+8,7 % en 3 séances), parce que sa fonction de couverture compte avant le PCE ; une clôture sous 313 $ d'ici deux semaines montrerait que c'était une erreur.
 - 2026-12-17T20:13Z · **Changement de stratégie** : QQQ sort du cœur indiciel, désormais réservé aux ETF larges (SPY/VOO), et devient un satellite tech ; les tranches de SPY (10 %, une par semaine au plus, financées par SGOV après chaque risque binaire passé, cible de 30 % avant une pause de la Fed) se font sans accord, parce que les règles ont changé les 16 et 17/12 et que la condition d'entrée est remplie.
 - 2026-12-15T20:13Z · **Changement de stratégie** : SGOV se remplit désormais par tranches allant jusqu'à 25 % sans accord, pour atteindre environ 55-60 % en deux réveils, et j'assume l'accord exigé quand les achats cumulés d'un réveil dépassent 25 %, parce qu'Ilyes a assoupli la règle le 15/12 et que 75 % de cash ne rapporte rien.
@@ -93,6 +94,34 @@ Au plus 2 à 3 nouveaux ordres par réveil sauf urgence, chacun avec une thèse 
 - 2026-12-10T20:13Z · **Changement de stratégie** : première stratégie rédigée : cœur indiciel construit par tranches sous conditions (SPY qui tient 686,75 $, VIX qui se détend), satellites à faible bêta avec stops de -8 à -12 % et poche SGOV jusqu'à 15 %, parce que la Fed durcit, que le 10 ans est à 5 % et que les actifs baissent tous ensemble.
 
 ## Derniers réveils
+
+### 2026-12-22T20:13Z
+
+**Marché** : repli limité aux semi-conducteurs (SPY -0,6 % à 727,01 $, SMH -5,1 %) après le vote sur l'export de puces ; VIX à 17,0, 10 ans vers 5 %, PCE demain à 14h30 (Paris).
+
+**Bull a dit** : acheter AMZN, renforcer REGN et VLO (4/5) ; SPY après le PCE (3/5). **Bear a dit** : éviter SN (enquête FDA) et NVDA (note S&P abaissée), gravité 4 ; ne pas renforcer AVGO, pas de SPY ce soir (gravité 3).
+
+**Décision** : 1 achat, payé avec le cash.
+- AMZN 0,33 à 272,80 $ max (90,02 $, 3 %), **stop 243 $**. Je reprends l'ordre refusé hier. Fiche SEC : résultat opérationnel T3 de 28,08 Md$ contre 17,42 Md$. Demi-taille, car la dette LT a plus que triplé en un an (173,12 Md$) et le PER de 21 est flatté par un bénéfice net exceptionnel au T2 ; sur le BPA T4 attendu annualisé, il serait d'environ 28.
+- SN écarté : la catégorie visée par la FDA porte sa croissance.
+- REGN non renforcé : essai de phase 3 positif, mais la ligne pèse déjà 6 %.
+- VLO non renforcé : +11,5 % en 5 séances, bénéfices proches du sommet du cycle.
+- **Stops** maintenus : AVGO 370 $, REGN 940 $, CBOE 344 $, HWM 218 $, TKO 200 $, VLO 324 $. Aucun stop ni take profit déclenché.
+
+**Thèses ouvertes** :
+- REGN : pharma peu sensible aux taux ; invalidée par un PTAB défavorable (brevet '036) ou sous 940 $.
+- CBOE : monopole des options SPX/VIX ; invalidée par un VIX durablement sous 13-15, un frein sur les 0DTE ou sous 344 $.
+- AVGO : croissance IA prouvée (objectif FY27 de 125 Md$) ; invalidée sous 370 $, si l'objectif baisse ou si des garanties OpenAI sont appelées.
+- HWM : pièces de moteurs d'avion, BPA +49 % ; invalidé sous 218 $ ou par une baisse des cadences.
+- TKO : droits UFC/WWE en accélération ; invalidé sous 200 $ ou par une acquisition dilutive.
+- VLO : marges de raffinage, couverture d'Ormuz ; invalidé sous 324 $, par une désescalade ou un T4 nettement sous 18 $.
+- SPY : tranche 1 du cœur ; tranches suspendues sous 686,75 $ ou VIX au-dessus de 26.
+- SGOV : cash rémunéré, poudre sèche.
+- AMZN (si exécuté) : bénéfices opérationnels en forte hausse ; invalidé sous 243 $ ou par un ralentissement d'AWS.
+
+**Écart à la stratégie** : j'achète AMZN la veille du PCE malgré ma consigne « aucun achat le 22/12 », parce que 3 % exposent peu et que la décision date d'hier ; une clôture sous 243 $ d'ici deux semaines montrerait que c'était une erreur.
+
+**À surveiller au prochain réveil** : exécution d'AMZN ; PCE cœur, puis tranche 2 de SPY de 15 %, financée par une vente de SGOV, si SPY reste au-dessus de 700 $ et le VIX sous 24 ; AVGO face à 370 $ ; CBOE si le VIX passe sous 15.
 
 ### 2026-12-21T20:13Z
 
@@ -221,17 +250,14 @@ Au plus 2 à 3 nouveaux ordres par réveil sauf urgence, chacun avec une thèse 
 
 **Suggestions pour Ilyes** : exclure les ETF monétaires du cumul de 25 % par réveil, pour qu'un placement de trésorerie sans risque ne fasse pas attendre un achat d'action.
 
-### 2026-12-14T20:13Z
-
-**Décision** : alarme intégrité, aucun agent lancé et aucun ordre passé. les fichiers de règles ont changé sans mise à jour de RISK_FILES_SHA256 (attendu 43f227f858ee…, trouvé 267d0d929da9…). Ordres bloqués.
-
 ## Derniers ordres (contrôle des montants)
 
 | Réveil | Sens | Qté | Titre | Prix limite | Montant | Statut | Motif |
 |---|---|---:|---|---:|---:|---|---|
+| 2026-12-22T20:13Z | buy | 0.33 | AMZN | 272.80 | 90.02 | envoyé | OK |
 | 2026-12-21T20:13Z | buy | 0.333 | AMZN | 270.30 | 90.01 | bloqué par le script | Cash disponible insuffisant (36.41 après réserve et ordres en attente) |
 | 2026-12-21T20:13Z | buy | 0.3521 | SN | 255.60 | 90.00 | bloqué par le script | Cash disponible insuffisant (36.41 après réserve et ordres en attente) |
-| 2026-12-21T20:13Z | sell | 2 | SGOV | 100.25 | 200.50 | envoyé | OK |
+| 2026-12-21T20:13Z | sell | 2 | SGOV | 100.25 | 200.50 | exécuté | OK |
 | 2026-12-18T20:13Z | buy | 0.2525 | VLO | 356.50 | 90.02 | exécuté | OK |
 | 2026-12-17T20:13Z | buy | 0.4165 | SPY | 720.37 | 300.03 | exécuté | OK |
 | 2026-12-16T20:14Z | buy | 0.4027 | TKO | 223.50 | 90.00 | exécuté | Approuvé par Ilyes |
