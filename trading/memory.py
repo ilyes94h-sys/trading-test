@@ -402,7 +402,7 @@ def portfolio_total_text(acc: dict, positions: list[dict], since: dict | None = 
     if since.get("valeur_debut") is not None and since.get("valeur_fin") is not None:
         spy = since.get(f"rendement_{config.BENCHMARK}_pct")
         parts.append(f"depuis le premier réveil ({since['valeur_debut']:.2f} $) : {since['valeur_fin'] - since['valeur_debut']:+.2f} $ "
-                     f"({_signed(since.get('rendement_pct'))}" + (f", {config.BENCHMARK} {_signed(spy)}" if spy is not None else "") + ")")
+                     f"({since.get('rendement_pct') or 0:+.2f} %" + (f", {config.BENCHMARK} {spy:+.2f} %" if spy is not None else "") + ")")
     prev = acc.get("valeur_cloture_veille")
     if prev:
         parts.append(f"depuis la clôture de la veille : {equity - prev:+.2f} $ ({(equity / prev - 1) * 100:+.2f} %)")

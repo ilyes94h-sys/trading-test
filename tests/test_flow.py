@@ -169,7 +169,7 @@ class TestFlow(unittest.TestCase):
         snap["compte"]["valeur_cloture_veille"] = 990
         t = memory.portfolio_text(snap, {"valeur_debut": 950.0, "valeur_fin": 1000.0, "rendement_pct": 5.26, "rendement_SPY_pct": 3.0})
         self.assertIn("**Total : 1000.00 $** · investi 100.00 $ (10.0 %) · cash 100.00 $ (10.0 %)", t)
-        self.assertIn("depuis le premier réveil (950.00 $) : +50.00 $ (+5.3 %, SPY +3.0 %)", t)
+        self.assertIn("depuis le premier réveil (950.00 $) : +50.00 $ (+5.26 %, SPY +3.00 %)", t)
         self.assertIn("depuis la clôture de la veille : +10.00 $ (+1.01 %)", t)
         self.assertIn("plus-value latente des positions : +25.00 $", t)
 
