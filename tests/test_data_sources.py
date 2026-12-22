@@ -1,6 +1,7 @@
 """Sources externes : analyse des réponses (sans réseau)."""
 import os
 import unittest
+from datetime import date, timedelta
 from unittest import mock
 
 from trading import data_sources as ds
@@ -88,6 +89,20 @@ class TestDataSources(unittest.TestCase):
         self.assertIsNone(ds.days_until(None))
         with mock.patch.object(ds, "_finnhub", lambda path, **k: {}):
             self.assertIsNone(ds.finnhub_profile("SGOV")["prochains_resultats"])
+
+    def test_macro_change_over_one_month_uses_dates(self):
+        """Le chômage est mensuel : « sur un mois » compare au mois d'avant, pas à 20 mois plus tôt."""
+        def fred(url, *a, **k):
+            if "UNRATE" in url:
+                obs = [("2026-11-01", 4.0), ("2026-10-01", 4.1), *((f"2025-{m:02d}-01", 4.6) for m in range(12, 0, -1))]
+            else:
+                first = date(2026, 12, 18)
+                obs = [((first - timedelta(days=i)).isoformat(), 20 + i) for i in range(30)]
+            return {"observations": [{"date": d, "value": str(v)} for d, v in obs]}
+        with mock.patch.dict(os.environ, {"FRED_API_KEY": "k"}), mock.patch.object(ds, "_get_json", fred):
+            m = ds.macro()
+        self.assertEqual(m["Chômage US (%)"]["variation_1_mois"], -0.1)
+        self.assertEqual(m["VIX (volatilité)"]["variation_1_mois"], -28.0)
 
     def test_missing_keys_do_not_crash(self):
         with mock.patch.dict(os.environ, {"FRED_API_KEY": "", "FINNHUB_API_KEY": "", "SEC_USER_AGENT": ""}):

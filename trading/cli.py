@@ -527,7 +527,10 @@ def cmd_prepare(_args):
         snapshot["courbes_positions"] = fiche.price_history(held)
     except Exception:
         snapshot["courbes_positions"] = {}
-    _write_json(W / "snapshot.json", snapshot)
+    # Le tableau de bord, les courbes et la macro sont écrits dans contexte.md : pas de copie dans snapshot.json (tokens)
+    frozen = {k: v for k, v in snapshot.items() if k not in ("tableau_de_bord", "courbes_positions")}
+    frozen["sources_externes"] = {k: v for k, v in snapshot["sources_externes"].items() if k != "macro"}
+    _write_json(W / "snapshot.json", frozen)
     strategy_path = config.MEMORY_DIR / "strategie.md"
     strategy = strategy_path.read_text() if strategy_path.exists() else ""
     (W / "strategie_avant.md").write_text(strategy)  # pour repérer un changement de stratégie à finish
