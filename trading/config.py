@@ -39,6 +39,10 @@ FAST_ETF_MAX_TRADE_PCT = Decimal("0.25")
 # Accord donné le soir même (Ilyes, 15/12/2026) : après le réveil, `accords` lit Telegram toutes les 30 s
 # et envoie l'ordre accepté, jusqu'à 10 min avant la clôture de New York.
 EVENING_APPROVAL_POLL_S = 30
+# Une vente peut financer un achat du même réveil (Ilyes, 22/12/2026) : execute passe d'abord les ventes,
+# attend leur exécution jusqu'à 60 s, relit le cash chez Alpaca, puis vérifie les achats.
+SELL_FILL_WAIT_S = 60
+SELL_FILL_POLL_S = 3
 EVENING_APPROVAL_PASS_S = 540             # une passe : sous les 10 min d'une commande de l'orchestrateur
 EVENING_APPROVAL_STOP_BEFORE_CLOSE_MIN = 10
 WAKE_BUYS_APPROVAL_PCT = Decimal("0.25")  # au-delà de 25 % d'achats cumulés dans un réveil (hors ETF larges et monétaires) : ton accord
