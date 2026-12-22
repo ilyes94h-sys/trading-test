@@ -390,9 +390,30 @@ def _signed(x) -> str:
     return f"{x:+.1f} %" if isinstance(x, (int, float)) else "n/d"
 
 
-def portfolio_text(snapshot: dict) -> str:
-    """Tableau du portefeuille : une ligne par position (triée par poids), puis la répartition et les ordres
-    ouverts. Recopie les chiffres de work/snapshot.json, rangés pour être lus d'un coup d'œil."""
+def portfolio_total_text(acc: dict, positions: list[dict], since: dict | None = None) -> str:
+    """Ligne de synthèse : total, part investie, cash, gain depuis le premier réveil et depuis la clôture de la veille."""
+    equity = acc.get("valeur_totale") or 0
+    cash = acc.get("cash") or 0
+    invested = sum(p.get("valeur") or 0 for p in positions)
+    parts = [f"**Total : {equity:.2f} $**"]
+    if equity:
+        parts.append(f"investi {invested:.2f} $ ({invested / equity * 100:.1f} %) · cash {cash:.2f} $ ({cash / equity * 100:.1f} %)")
+    since = since or {}
+    if since.get("valeur_debut") is not None and since.get("valeur_fin") is not None:
+        spy = since.get(f"rendement_{config.BENCHMARK}_pct")
+        parts.append(f"depuis le premier réveil ({since['valeur_debut']:.2f} $) : {since['valeur_fin'] - since['valeur_debut']:+.2f} $ "
+                     f"({_signed(since.get('rendement_pct'))}" + (f", {config.BENCHMARK} {_signed(spy)}" if spy is not None else "") + ")")
+    prev = acc.get("valeur_cloture_veille")
+    if prev:
+        parts.append(f"depuis la clôture de la veille : {equity - prev:+.2f} $ ({(equity / prev - 1) * 100:+.2f} %)")
+    total = sum(p.get("pv_latente_dollars") or 0 for p in positions)
+    parts.append(f"plus-value latente des positions : {total:+.2f} $")
+    return " · ".join(parts)
+
+
+def portfolio_text(snapshot: dict, since: dict | None = None) -> str:
+    """Tableau du portefeuille : une ligne de synthèse, une ligne par position (triée par poids), puis la répartition
+    et les ordres ouverts. Recopie les chiffres de work/snapshot.json, rangés pour être lus d'un coup d'œil."""
     acc = snapshot.get("compte", {})
     equity = acc.get("valeur_totale") or 0
     positions = sorted(snapshot.get("positions", []), key=lambda p: -(p.get("valeur") or 0))
@@ -400,7 +421,7 @@ def portfolio_text(snapshot: dict) -> str:
     earnings = {}
     for e in ((snapshot.get("sources_externes") or {}).get("resultats_14_jours") or {}).get("prochains_resultats", []):
         earnings.setdefault(e.get("symbole"), e)
-    lines = []
+    lines = [portfolio_total_text(acc, positions, since), ""]
     if positions:
         lines += ["| Titre | Type | Poids | Valeur | Achat → cours | Plus-value latente | Jour · 5 j · 20 j | Stop (écart au cours) | Détenu depuis | Résultats (14 j) |",
                   "|---|---|---|---|---|---|---|---|---|---|"]
@@ -439,8 +460,7 @@ def portfolio_text(snapshot: dict) -> str:
         parts = [x + (f" (dont {detail})" if x.startswith("actions et autres ETF") and detail else "") for x in parts]
         parts.append(f"cash {(acc.get('cash') or 0) / equity * 100:.1f} %")
         lines += ["", "Répartition : " + " · ".join(parts)]
-        total = sum(p.get("pv_latente_dollars") or 0 for p in positions)
-        lines.append(f"Plus-value latente totale : {total:+.2f} $ · achats en attente : {acc.get('ordres_achat_en_attente') or 0} $")
+        lines.append(f"Achats en attente : {acc.get('ordres_achat_en_attente') or 0} $")
     orders = snapshot.get("ordres_ouverts") or []
     lines.append("Ordres ouverts chez Alpaca : " + ("; ".join(
         f"{o.get('sens')} {o.get('quantite')} {o.get('symbole')} ({o.get('type')}"
@@ -484,7 +504,7 @@ Portefeuille : {acc.get('valeur_totale')} $ dont {acc.get('cash')} $ de cash · 
 Depuis le début : {metrics_text(since) if since else 'n/d'}
 
 ## Portefeuille (positions triées par poids)
-{portfolio_text(snapshot)}
+{portfolio_text(snapshot, since)}
 
 ## Outils et budget de ce réveil (tokens comptés comme de l'argent réel)
 {budget_text(budget or {})}

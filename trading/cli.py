@@ -491,6 +491,7 @@ def cmd_prepare(_args):
                    "ouverture_en_heure_de_paris": _paris_time(clock.get("next_open")),
                    "fermeture_en_heure_de_paris": _paris_time(clock.get("next_close"))},
         "compte": {"valeur_totale": float(equity), "cash": float(D(acc["cash"])),
+                   "valeur_cloture_veille": float(D(acc["last_equity"])) if acc.get("last_equity") else None,
                    "ordres_achat_en_attente": float(state["open_buy"]), "plus_haut_historique": peak,
                    "ecart_au_plus_haut_pct": round((float(equity) / peak - 1) * 100, 2) if peak else None,
                    "coupe_circuit_pct": -float(config.KILL_SWITCH_DRAWDOWN_PCT * 100)},

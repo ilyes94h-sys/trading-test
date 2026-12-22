@@ -141,7 +141,7 @@ class TestFlow(unittest.TestCase):
                 "unrealized_plpc": "0"},
                {"symbol": "MSFT", "qty": "0.5", "avg_entry_price": "90", "current_price": "100", "market_value": "50",
                 "unrealized_plpc": "0.1111"}]
-        with mock.patch.object(alpaca, "get_positions", lambda: pos):
+        with mock.patch.object(alpaca, "get_positions", lambda: pos), mock.patch.object(alpaca, "get_fills", lambda: []):
             self.run_cli("prepare")
         ctx = (self.tmp / "work" / "contexte.md").read_text()
         snap = json.loads((self.tmp / "work" / "snapshot.json").read_text())
@@ -166,6 +166,12 @@ class TestFlow(unittest.TestCase):
         self.assertIn("360.00 (-10.0 %, IA) ; take profit 480.00 (+20.0 %)", t)
         self.assertIn("dans 11 j (2027-01-02, après la clôture)", t)
         self.assertIn("cash 10.0 %", t)
+        snap["compte"]["valeur_cloture_veille"] = 990
+        t = memory.portfolio_text(snap, {"valeur_debut": 950.0, "valeur_fin": 1000.0, "rendement_pct": 5.26, "rendement_SPY_pct": 3.0})
+        self.assertIn("**Total : 1000.00 $** · investi 100.00 $ (10.0 %) · cash 100.00 $ (10.0 %)", t)
+        self.assertIn("depuis le premier réveil (950.00 $) : +50.00 $ (+5.3 %, SPY +3.0 %)", t)
+        self.assertIn("depuis la clôture de la veille : +10.00 $ (+1.01 %)", t)
+        self.assertIn("plus-value latente des positions : +25.00 $", t)
 
     def test_pending_approval_counts_in_wake_cumulative(self):
         """19/12/2026 : un achat en attente d'accord compte dans le cumul de 25 % du réveil."""
