@@ -135,6 +135,60 @@ class TestFlow(unittest.TestCase):
         self.assertLess(out.index("SGOV → submitted"), out.index("MSFT → submitted"))   # vente d'abord, achat ensuite
         self.assertIn("cash relu chez Alpaca (8094.00 $)", out)
 
+    def test_portfolio_table_in_context(self):
+        """22/12/2026 : le contexte range les positions dans un tableau (poids, plus-value, stop qui s'applique)."""
+        pos = [{"symbol": "SGOV", "qty": "600", "avg_entry_price": "100", "current_price": "100", "market_value": "60000",
+                "unrealized_plpc": "0"},
+               {"symbol": "MSFT", "qty": "0.5", "avg_entry_price": "90", "current_price": "100", "market_value": "50",
+                "unrealized_plpc": "0.1111"}]
+        with mock.patch.object(alpaca, "get_positions", lambda: pos), mock.patch.object(alpaca, "get_fills", lambda: []):
+            self.run_cli("prepare")
+        ctx = (self.tmp / "work" / "contexte.md").read_text()
+        snap = json.loads((self.tmp / "work" / "snapshot.json").read_text())
+        self.assertIn("## Portefeuille (positions triées par poids)", ctx)
+        self.assertLess(ctx.index("| SGOV | monétaire | 60.0 %"), ctx.index("| MSFT |"))
+        self.assertIn("| 90.00 → 100.00 | +11.1 % (+5.00 $) |", ctx)
+        self.assertIn("| 63.00 (-37.0 %, secours) |", ctx)            # pas de stop de l'IA : stop de secours à -30 %
+        self.assertIn("aucun (exempté)", ctx)
+        self.assertIn("Répartition : monétaire 60.0 % · actions et autres ETF 0.1 % (dont", ctx)
+        self.assertEqual(snap["positions"][1]["stop_origine"][:7], "secours")
+
+    def test_portfolio_text_ai_stop_and_earnings(self):
+        snap = {"compte": {"valeur_totale": 1000, "cash": 100},
+                "positions": [{"symbole": "AVGO", "valeur": 100.0, "poids_pct": 10.0, "prix_moyen": 300.0, "prix_actuel": 400.0,
+                               "pv_latente_pct": 33.3, "pv_latente_dollars": 25.0, "categorie": "tech", "detenue_depuis_jours": 5,
+                               **cli._stop_of({"symbol": "AVGO", "avg_entry_price": "300", "current_price": "400"},
+                                              {"stop_choisi_par_ia": "360.00", "take_profit_choisi_par_ia": "480.00"})}],
+                "cours": {"AVGO": {"var_jour_pct": 1.0, "var_5j_pct": 2.0, "var_20j_pct": 3.0}},
+                "sources_externes": {"resultats_14_jours": {"prochains_resultats": [
+                    {"symbole": "AVGO", "date": "2027-01-02", "dans_jours": 11, "moment": "après la clôture"}]}}}
+        t = memory.portfolio_text(snap)
+        self.assertIn("360.00 (-10.0 %, IA) ; take profit 480.00 (+20.0 %)", t)
+        self.assertIn("dans 11 j (2027-01-02, après la clôture)", t)
+        self.assertIn("cash 10.0 %", t)
+        snap["compte"]["valeur_cloture_veille"] = 990
+        t = memory.portfolio_text(snap, {"valeur_debut": 950.0, "valeur_fin": 1000.0, "rendement_pct": 5.26, "rendement_SPY_pct": 3.0})
+        self.assertIn("**Total : 1000.00 $** · investi 100.00 $ (10.0 %) · cash 100.00 $ (10.0 %)", t)
+        self.assertIn("depuis le premier réveil (950.00 $) : +50.00 $ (+5.26 %)", t)
+        self.assertNotIn("Comparaison à SPY", t)                       # pas de cours de SPY : pas de comparaison
+        self.assertIn("depuis la clôture de la veille : +10.00 $ (+1.01 %)", t)
+        self.assertIn("plus-value latente des positions : +25.00 $", t)
+
+    def test_comparison_to_spy_since_start_and_30_days(self):
+        """22/12/2026 : écart à SPY depuis le début, et sur 30 jours quand le test est plus long que ça."""
+        conn = db.connect()
+        for wid, eq, spy in (("2026-12-10T20:13Z", "3000", "700"), ("2027-01-04T20:13Z", "3030", "735"),
+                             ("2027-01-20T20:13Z", "3090", "728")):
+            conn.execute("INSERT INTO wakes(id, started_at, equity, benchmark_price) VALUES (?,?,?,?)", (wid, wid, eq, spy))
+        first = "2026-12-10T20:13Z"
+        self.assertIsNone(memory.recent_metrics(conn, first, date(2027, 1, 8)))      # 29 jours : même chiffre que le début
+        self.assertIsNotNone(memory.recent_metrics(conn, first, date(2027, 1, 9)))   # 30 jours
+        today = date(2027, 2, 3)                                                    # départ : réveil du 04/01
+        t = memory.benchmark_text(memory.compute_metrics(conn, date(2026, 12, 10), today),
+                                  memory.recent_metrics(conn, first, today))
+        self.assertEqual(t, "Comparaison à SPY : depuis le début : +3.00 % vs SPY +4.00 % (écart -1.00 pts) · "
+                            "30 derniers jours : +1.98 % vs SPY -0.95 % (écart +2.93 pts)")
+
     def test_pending_approval_counts_in_wake_cumulative(self):
         """19/12/2026 : un achat en attente d'accord compte dans le cumul de 25 % du réveil."""
         self.run_cli("prepare")

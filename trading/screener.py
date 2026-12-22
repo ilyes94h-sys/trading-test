@@ -226,6 +226,31 @@ def load_universe(today: date | None = None) -> tuple[dict, str]:
     return {}, "composition des indices indisponible : seuls les ETF sont analysés"
 
 
+SECTOR_LABELS = {"sante": "santé", "energie": "énergie", "materiaux": "matériaux", "conso_discretionnaire": "conso. discrétionnaire",
+                 "conso_base": "conso. de base"}
+
+
+def category(symbol: str) -> str:
+    """Type d'un titre détenu, pour le tableau du portefeuille : secteur d'une action (liste gardée dans
+    data/univers.json, sans appel réseau) ou catégorie d'un ETF connu. « autre » si le titre est inconnu."""
+    if symbol in config.MONEY_MARKET_ETFS:
+        return "monétaire"
+    if symbol in config.BROAD_ETFS:
+        return "ETF indice large"
+    for cat, items in ETFS.items():
+        if symbol in items:
+            return f"ETF {cat.replace('_', ' ')} ({items[symbol]})"
+    if symbol in FOREIGN:
+        sector = FOREIGN[symbol][1]
+        return SECTOR_LABELS.get(sector, sector.replace("_", " "))
+    try:
+        saved = json.loads(universe_path().read_text()).get("titres", {})
+    except (OSError, ValueError):
+        saved = {}
+    sector = (saved.get(symbol) or {}).get("secteur")
+    return SECTOR_LABELS.get(sector, sector.replace("_", " ")) if sector else "autre"
+
+
 # --- Calcul des mesures -------------------------------------------------------------------------
 def metrics(price: float | None, bars: list[dict], year: int) -> dict:
     """Mesures d'un titre à partir de ses barres journalières (anciennes d'abord) et du dernier cours."""
