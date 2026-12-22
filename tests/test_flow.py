@@ -249,6 +249,41 @@ class TestFlow(unittest.TestCase):
         snap = json.loads((self.tmp / "work" / "snapshot.json").read_text())
         self.assertIn("var_5a_pct", snap["cours"]["MSFT"])
 
+    def test_a_move_is_signalled_only_once(self):
+        def snap(avgo_day, since, spy_since, m5=14.6, spy5=-4.3, signalled=("2026-12-11",)):
+            return {"positions": [{"symbole": "AVGO"}], "mouvements_signales": {"AVGO": list(signalled)},
+                    "cours": {"SPY": {"var_jour_pct": 0.0, "var_5j_pct": spy5, "var_par_seance": spy_since},
+                              "AVGO": {"var_jour_pct": avgo_day, "var_5j_pct": m5, "var_par_seance": since}}}
+        moves = lambda s: memory.moves_to_explain(s)
+        base = {"2026-12-10": 12.0, "2026-12-11": 3.0, "2026-12-14": 2.0}
+        spy = {"2026-12-10": 0.0, "2026-12-11": -1.0, "2026-12-14": 0.0}
+        self.assertEqual(len(moves(snap(1.0, base, spy, signalled=()))), 1)          # jamais signalé : 5 séances
+        self.assertEqual(moves(snap(1.0, base, spy)), [])                            # même bond, déjà signalé le 11
+        self.assertEqual(len(moves(snap(6.0, base, spy))), 1)                        # nouveau bond du jour
+        again = moves(snap(1.0, {**base, "2026-12-11": 9.0}, spy))                   # nouvelle hausse depuis le 11
+        self.assertIn("depuis le signalement du 11/12 9.0 % (SPY -1.0 %, écart +10.0 pts)", again[0])
+        self.assertEqual(moves(snap(1.0, base, spy, signalled=("2026-12-13",))), [])  # réveil un dimanche : séance du 11
+        self.assertEqual(len(moves(snap(1.0, base, spy, signalled=("2026-12-04",)))), 1)  # trop ancien : 5 séances
+
+        conn = db.connect()
+        memory.record_signalled(conn, "2026-12-01", ["OLD"])
+        memory.record_signalled(conn, "2026-12-21", ["AVGO"])
+        memory.record_signalled(conn, "2026-12-21", ["AVGO"])
+        self.assertEqual(memory.signalled_moves(conn, date(2026, 12, 22)), {"AVGO": ["2026-12-21"]})
+        self.assertEqual(memory.signalled_moves(conn, date(2026, 12, 21)), {})       # 2e réveil du même jour : même liste
+
+    def test_moves_are_recorded_only_if_analysts_ran(self):
+        with mock.patch.object(memory, "mover_symbols", lambda s: ["MSFT"]):
+            self.run_cli("prepare")
+        work = self.tmp / "work"
+        self.assertNotIn("var_par_seance", (work / "snapshot.json").read_text())
+        self.run_cli("finish")
+        tomorrow = date.today() + timedelta(days=1)
+        self.assertEqual(memory.signalled_moves(db.connect(), tomorrow), {})
+        (work / "bull.md").write_text("rapport")
+        self.run_cli("finish")
+        self.assertEqual(list(memory.signalled_moves(db.connect(), tomorrow)), ["MSFT"])
+
     def test_full_wake_and_approval(self):
         self.run_cli("prepare")
         work = self.tmp / "work"
