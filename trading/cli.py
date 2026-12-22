@@ -248,6 +248,37 @@ def _submit(conn, wake_id: str, row_id: int, intent: dict, state: dict) -> str:
     return "submitted"
 
 
+def _after_sells(conn, row_ids: list[int], state: dict) -> dict:
+    """Avant les achats : attend (au plus SELL_FILL_WAIT_S) que les ventes du réveil soient exécutées,
+    puis relit le compte chez Alpaca pour que leur argent compte comme du cash."""
+    try:
+        if not alpaca.get_clock().get("is_open"):
+            print("Marché fermé : les ventes partiront à l'ouverture, les achats sont vérifiés avec le cash actuel.")
+            return state
+    except Exception:
+        return state
+    ids = [r["alpaca_order_id"] for r in conn.execute(
+        f"SELECT alpaca_order_id FROM orders WHERE id IN ({','.join('?' * len(row_ids))})", row_ids) if r["alpaca_order_id"]]
+    start, pending = time.monotonic(), set(ids)
+    while pending and time.monotonic() - start < config.SELL_FILL_WAIT_S:
+        for oid in list(pending):
+            try:
+                if alpaca.get_order(oid).get("status") in ("filled", "canceled", "expired", "rejected", "done_for_day"):
+                    pending.discard(oid)
+            except Exception:
+                pending.discard(oid)
+        if pending:
+            time.sleep(config.SELL_FILL_POLL_S)
+    try:
+        fresh = _account_state()
+    except Exception as e:
+        print(f"Compte illisible après les ventes ({type(e).__name__}) : achats vérifiés avec le cash d'avant.")
+        return state
+    print(f"Ventes {'exécutées' if not pending else 'pas toutes exécutées'} après {time.monotonic() - start:.0f} s : "
+          f"cash relu chez Alpaca ({D(fresh['account']['cash']):.2f} $) avant de vérifier les achats.")
+    return fresh
+
+
 def _sync_orders(conn):
     rows = conn.execute("SELECT id, alpaca_order_id, client_order_id FROM orders WHERE status IN ('submitted','partially_filled') "
                         "AND (alpaca_order_id IS NOT NULL OR client_order_id IS NOT NULL)").fetchall()
@@ -630,7 +661,14 @@ def cmd_execute(_args):
     symbols = [str(i.get("symbol", "")).upper() for i in intents + prot_items if isinstance(i, dict) and i.get("symbol")]
     info = market_info(symbols) if symbols else {}
     results, n, wake_buys = [], 0, Decimal(0)
+    # Les ventes d'abord : leur argent peut financer les achats du même réveil une fois exécutées.
+    is_sell = lambda i: isinstance(i, dict) and str(i.get("side", "")).lower().strip() == "sell"
+    intents = [i for i in intents if is_sell(i)] + [i for i in intents if not is_sell(i)]
+    sells_sent: list[int] = []
     for intent in intents:
+        if sells_sent and not is_sell(intent):
+            state = _after_sells(conn, sells_sent, state)
+            sells_sent = []
         if not isinstance(intent, dict):
             results.append({"symbol": "?", "side": "?", "quantity": None, "statut": "rejected",
                             "motif": "Intention mal formée", "controles_passes": []})
@@ -654,6 +692,8 @@ def cmd_execute(_args):
         if v.status == OK:
             status = _submit(conn, wake_id, row_id, intent, state)
             n += 1
+            if side == "sell" and status == "submitted":
+                sells_sent.append(row_id)
             if side == "buy" and status == "submitted" and sym not in config.FAST_ETFS:  # hors cumul (16/12)
                 wake_buys += v.order_value
         elif v.status == NEEDS_APPROVAL:

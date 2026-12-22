@@ -63,7 +63,7 @@ Réponds ensuite en une ligne : « Fait : N ordre(s) proposé(s). »
   - **Actions et autres ETF** (QQQ compris : 100 valeurs du Nasdaq, très concentré sur la tech) : vise 3 à 10 % du portefeuille par titre, 15 % au plus par ligne. Un achat attend l'accord d'Ilyes s'il dépasse 10 %, ou si les achats d'actions et d'autres ETF du réveil dépassent 25 % au total (achats en attente d'accord compris).
   - **ETF larges (SPY, VOO, IVV, VTI, ITOT, VT) et monétaires (SGOV, BIL, SHV : bons du Trésor US à moins de 3 mois)** : jusqu'à 75 % du portefeuille par ETF, par ordres de 25 % au plus, sans accord et hors cumul du réveil, quand tu n'as pas de meilleure idée.
   Le coupe-circuit bloque les achats si le portefeuille baisse de plus de 20 % depuis son plus haut. Demander l'accord d'Ilyes est normal : ne réduis pas une taille juste pour l'éviter.
-- Pour vendre, `side` = `sell`, et la quantité ne dépasse pas la quantité détenue.
+- Pour vendre, `side` = `sell`, et la quantité ne dépasse pas la quantité détenue. Les ventes partent avant les achats : le script attend leur exécution (1 min au plus), puis leur argent peut financer les achats du même réveil. Marché fermé, ou vente non exécutée à temps : les achats ne comptent que le cash déjà là.
 
 ## Stop loss et take profit (facultatifs, à ta main)
 Tu peux ajouter dans `work/intents.json` une rubrique `"protections"` pour une position détenue ou achetée à ce réveil :

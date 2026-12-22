@@ -111,6 +111,30 @@ class TestFlow(unittest.TestCase):
         self.assertIn("SGOV → submitted", out)
         self.assertIn("MSFT → submitted", out)
 
+    def test_sale_funds_buy_of_same_wake(self):
+        """21/12/2026 : vendre du SGOV pour acheter le même soir. Les ventes partent d'abord ; une fois exécutées,
+        le cash est relu chez Alpaca avant de vérifier les achats."""
+        self.run_cli("prepare")
+        cash = {"v": "5100"}                                    # réserve 5 % = 5 000 $ : 100 $ disponibles
+        sgov = [{"symbol": "SGOV", "qty": "100", "qty_available": "100", "market_value": "10000",
+                 "avg_entry_price": "100", "current_price": "100"}]
+        def submit(symbol, side, qty, limit_price, coid):
+            o = self.broker.submit(symbol, side, qty, limit_price, coid)
+            if side == "sell":
+                cash["v"] = str(Decimal(cash["v"]) + Decimal(str(qty)) * Decimal(str(limit_price)))
+            return o
+        (self.tmp / "work" / "intents.json").write_text(json.dumps({"orders": [
+            {"symbol": "MSFT", "side": "buy", "quantity": 20, "limit_price": 100.2, "intended_amount": 2004, "thesis": "a"},
+            {"symbol": "SGOV", "side": "sell", "quantity": 30, "limit_price": 99.8, "intended_amount": 2994, "thesis": "b"},
+        ]}))
+        with mock.patch.object(alpaca, "get_account", lambda: {"equity": "100000", "cash": cash["v"]}), \
+                mock.patch.object(alpaca, "get_positions", lambda: sgov), \
+                mock.patch.object(alpaca, "get_clock", lambda: {"is_open": True, "next_open": "x", "next_close": "y"}), \
+                mock.patch.object(alpaca, "submit_limit_order", submit):
+            out = self.run_cli("execute")
+        self.assertLess(out.index("SGOV → submitted"), out.index("MSFT → submitted"))   # vente d'abord, achat ensuite
+        self.assertIn("cash relu chez Alpaca (8094.00 $)", out)
+
     def test_pending_approval_counts_in_wake_cumulative(self):
         """19/12/2026 : un achat en attente d'accord compte dans le cumul de 25 % du réveil."""
         self.run_cli("prepare")
