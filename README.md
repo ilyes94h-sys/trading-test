@@ -111,7 +111,7 @@ Bull et Bear reçoivent aussi chacun leur rappel (`work/rappel_bull.md`, `work/r
 |---|---|---|
 | Stratégie active | chaque réveil si elle change | `memoire/strategie.md` |
 | Court terme | chaque réveil | 5 derniers réveils des agents |
-| Hebdomadaire | 1er réveil de la semaine suivante | 4 dernières semaines |
+| Hebdomadaire | 1er réveil de la semaine suivante, jusqu'à la semaine du 28/12/2026 (ensuite, la décision du jeudi suffit) | 4 dernières semaines, effacées après 5 semaines |
 | Mensuel | 1er réveil du mois suivant | 3 derniers mois |
 | Trimestriel | 1er réveil du trimestre suivant | 4 derniers trimestres |
 | Annuel | 1er réveil de l'année | 3 dernières années |

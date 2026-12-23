@@ -273,6 +273,23 @@ class TestFlow(unittest.TestCase):
             self.assertIn("Réveil exceptionnel : vente automatique de MSFT", out)
             self.assertIn("Analystes :", out)
 
+    def test_no_weekly_summary_once_agents_run_weekly(self):
+        conn = db.connect(":memory:")
+        for day in ("2026-12-28", "2027-01-07", "2027-01-14", "2027-01-21", "2027-01-28"):
+            conn.execute("INSERT INTO wakes(id, started_at, equity) VALUES (?, '', '3000')", (f"{day}T20:13Z",))
+        keys = lambda d: [x["period_key"] for x in memory.due_summaries(conn, today=d)]
+        self.assertIn("2026-W53", keys(date(2027, 1, 7)))                     # dernière semaine de réveils quotidiens
+        for item in memory.due_summaries(conn, today=date(2027, 1, 7)):
+            memory.save_summary(conn, item, f"bilan {item['period_key']}", "leçon")
+        self.assertIn("bilan 2026-W53", memory.build_hierarchical_memory(conn))
+        self.assertFalse([k for k in keys(date(2027, 1, 14)) if "-W" in k])   # la décision du jeudi suffit
+        self.assertIn("2027-01", keys(date(2027, 2, 4)))                      # le résumé du mois reste demandé
+        self.assertFalse([k for k in keys(date(2027, 2, 4)) if "-W" in k])
+        conn.execute("INSERT INTO wakes(id, started_at) VALUES ('2027-02-11T20:13Z', '')")
+        text = memory.build_hierarchical_memory(conn)
+        self.assertNotIn("bilan 2026-W53", text)                              # vieux résumé hebdomadaire effacé
+        self.assertIn("bilan 2026-12", text)                                  # celui du mois reste
+
     def test_weekly_schedule_rules(self):
         conn = db.connect(":memory:")
 

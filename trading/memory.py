@@ -147,7 +147,9 @@ def due_summaries(conn, today: date | None = None) -> list[dict]:
             key, start, end = period_of(cur_start - timedelta(days=1), ptype)
             if end < first_day:
                 break
-            periods.append((key, start, end))
+            # Un réveil des agents par semaine : le résumé hebdomadaire répéterait la décision du jeudi (Ilyes, 23/12/2026)
+            if ptype != "weekly" or start < config.WEEKLY_AGENTS_FROM:
+                periods.append((key, start, end))
             cur_start = start
         for key, start, end in reversed(periods):
             if conn.execute("SELECT 1 FROM periodic_summaries WHERE period_type=? AND period_key=?", (ptype, key)).fetchone():
@@ -184,10 +186,14 @@ def save_summary(conn, item: dict, qualitative: str, lessons: str) -> None:
 # --- Contexte injecté à chaque réveil ---------------------------------------------------
 def build_hierarchical_memory(conn) -> str:
     sections = []
+    last = conn.execute("SELECT MAX(id) AS m FROM wakes").fetchone()["m"]
+    # Les derniers résumés hebdomadaires s'effacent après 5 semaines : le résumé du mois a pris le relais
+    oldest_week = (_wake_date(last) - timedelta(days=35)).isoformat() if last else ""
     for period_type, limit, title in config.MEMORY_WINDOWS:
         rows = conn.execute(
             "SELECT period_key, hard_metrics_json, qualitative_summary, lessons_learned FROM periodic_summaries "
-            "WHERE period_type = ? ORDER BY period_key DESC LIMIT ?", (period_type, limit)).fetchall()
+            "WHERE period_type = ? AND end_date >= ? ORDER BY period_key DESC LIMIT ?",
+            (period_type, oldest_week if period_type == "weekly" else "", limit)).fetchall()
         if not rows:
             continue
         parts = [f"### {title}"]
