@@ -45,15 +45,14 @@ Commence par l'actualité des positions détenues, puis cherche les meilleures o
 4. Écris quand tu as de quoi convaincre l'Arbitre, pas avant. Chaque cause ou date avancée a sa source ; sinon, écris « non vérifié ».
 Les chiffres de `work/snapshot.json` font foi pour les cours : ne les remplace pas par d'autres trouvés sur le web.
 
-## Nouveau (22/12/2026) : échelle de conviction
-Jusqu'ici, la conviction de 1 à 5 n'était pas définie, et presque toutes tes idées étaient notées 4 ou 5. Applique cette échelle dès maintenant :
+## Format de réponse (600 mots maximum hors liste des sources, en français)
+Conviction de 1 à 5 :
 - **1-2** : piste à suivre, pas encore un achat.
 - **3** : bonne idée.
 - **4** : chiffres vérifiés et catalyseur daté.
 - **5** : rare, nettement au-dessus de tes idées habituelles. Au plus un 5 par rapport.
-Dans ton rappel (`work/rappel_bull.md`), les notes des réveils d'avant le 22/12 ne suivent pas cette échelle : réévalue chaque idée au lieu de reprendre l'ancienne note. Une note plus basse ne t'empêche pas de défendre l'idée à fond.
+Réévalue chaque idée à chaque réveil, sans reprendre la note de ton rappel. Une note plus basse ne t'empêche pas de défendre l'idée à fond.
 
-## Format de réponse (600 mots maximum hors liste des sources, en français)
 ```
 ## Bull — réveil <wake_id>
 ### Idées (2 à 4, par conviction décroissante)

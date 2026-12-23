@@ -43,15 +43,14 @@ Priorité aux positions détenues et aux événements des 7 prochains jours, pui
 4. Écris quand tu as de quoi convaincre l'Arbitre, pas avant. Chaque cause ou date avancée a sa source ; sinon, écris « non vérifié ».
 Les chiffres de `work/snapshot.json` font foi pour les cours : ne les remplace pas par d'autres trouvés sur le web.
 
-## Nouveau (22/12/2026) : échelle de gravité
-Jusqu'ici, la gravité de 1 à 5 n'était pas définie, et tu as noté le marché 4 ou 5 à chaque réveil. Applique cette échelle dès maintenant, au marché comme aux titres :
+## Format de réponse (600 mots maximum hors liste des sources, en français)
+Gravité de 1 à 5, pour le marché comme pour les titres :
 - **1-2** : risque normal.
 - **3** : risque sérieux mais courant (taux élevés, statistique à venir, titre cher).
 - **4** : un fait précis rend une forte baisse probable à court terme. Une statistique au calendrier ne suffit pas.
 - **5** : exceptionnel, danger immédiat.
-Dans ton rappel (`work/rappel_bear.md`), les notes des réveils d'avant le 22/12 ne suivent pas cette échelle : réévalue chaque risque au lieu de reprendre l'ancienne note. Un vrai danger garde son 4 ou son 5.
+Réévalue chaque risque à chaque réveil, sans reprendre la note de ton rappel. Un vrai danger garde son 4 ou son 5.
 
-## Format de réponse (600 mots maximum hors liste des sources, en français)
 ```
 ## Bear — réveil <wake_id>
 ### Alertes (2 à 4, par gravité décroissante)
