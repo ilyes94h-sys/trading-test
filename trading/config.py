@@ -58,6 +58,8 @@ KILL_SWITCH_DRAWDOWN_PCT = Decimal("0.20")  # -20 % depuis le plus haut : achats
 # 30 % sous son prix d'achat moyen, même la nuit. L'IA peut poser un stop plus serré, jamais plus large.
 RECENT_PERF_DAYS = 30  # 2e fenêtre de comparaison à SPY dans le contexte (la 1re : depuis le début)
 SAFETY_STOP_PCT = Decimal("0.30")
+NEAR_LEVEL_SESSIONS = 2.0      # stop ou take profit « proche » : à 2 mouvements quotidiens moyens du titre ou moins
+NEAR_LEVEL_DEFAULT_PCT = 3.0   # même chose en %, si l'historique du titre manque
 SAFETY_STOP_EXEMPT = BROAD_ETFS | MONEY_MARKET_ETFS  # ETF larges et monétaires : pas de stop de secours
 
 # --- Liquidité (données gratuites Alpaca = flux IEX, ~2-3 % du volume total) ---

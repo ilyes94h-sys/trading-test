@@ -101,6 +101,7 @@ def market_info(symbols: list[str], long: bool = False) -> dict:
             return round(float((price - closes[-n - 1]) / closes[-n - 1] * 100), 2) \
                 if price and len(closes) > n and closes[-n - 1] else None
         vols = [D(x["v"]) for x in b[-20:]]
+        daily = [abs(float(y / x - 1)) * 100 for x, y in zip(closes, closes[1:]) if x]
         out[s] = {
             "dernier": float(price) if price else None,
             "cloture_veille": float(prev) if prev else None,
@@ -108,6 +109,8 @@ def market_info(symbols: list[str], long: bool = False) -> dict:
             "var_5j_pct": chg(5), "var_20j_pct": chg(20),
             # depuis la clôture de chacune des 5 dernières séances (mouvements forts) ; absent de snapshot.json
             "var_par_seance": {str(b[-n - 1].get("t", ""))[:10]: chg(n) for n in range(1, 6) if chg(n) is not None},
+            # variation quotidienne moyenne, sans le signe (stops proches) ; absent de snapshot.json
+            "mouvement_quotidien_pct": round(sum(daily) / len(daily), 2) if len(daily) >= 5 else None,
             "plus_haut_20j": float(max(D(x["h"]) for x in b[-20:])) if b else None,
             "plus_bas_20j": float(min(D(x["l"]) for x in b[-20:])) if b else None,
             "volume_moyen_iex_20j": int(sum(vols) / len(vols)) if vols else None,
@@ -536,7 +539,7 @@ def cmd_prepare(_args):
         snapshot["courbes_positions"] = {}
     # Le tableau de bord, les courbes et la macro sont écrits dans contexte.md : pas de copie dans snapshot.json (tokens)
     frozen = {k: v for k, v in snapshot.items() if k not in ("tableau_de_bord", "courbes_positions", "mouvements_signales", "ventes_automatiques")}
-    frozen["cours"] = {s: {k: v for k, v in c.items() if k != "var_par_seance"} for s, c in info.items()}
+    frozen["cours"] = {s: {k: v for k, v in c.items() if k not in ("var_par_seance", "mouvement_quotidien_pct")} for s, c in info.items()}
     frozen["sources_externes"] = {k: v for k, v in snapshot["sources_externes"].items() if k != "macro"}
     _write_json(W / "snapshot.json", frozen)
     strategy_path = config.MEMORY_DIR / "strategie.md"
