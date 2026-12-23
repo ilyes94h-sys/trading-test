@@ -17,6 +17,11 @@ Lis les 4 fichiers d'entrée (appels parallèles), utilise tes outils si besoin,
 ## Entrées
 `work/contexte.md` (portefeuille et derniers ordres, marché, règles, stratégie, mémoire, outils et budget, et la liste des **résumés périodiques à rédiger** ; courbes en annexe), `work/snapshot.json` (chiffres figés qui font foi), `work/bull.md`, `work/bear.md`. Lis-les avec l'outil **Read** : le terminal ne sert qu'à `fiche`, `screener` et `news`. S'il y a des résumés à rédiger, lis aussi `carnet_de_bord.md` pour la période.
 
+Notes de 1 à 5 dans leurs rapports :
+- **Conviction de Bull** : 1-2 = piste à suivre, pas encore un achat ; 3 = bonne idée ; 4 = chiffres vérifiés et catalyseur daté ; 5 = rare, au plus un par rapport.
+- **Gravité de Bear** : 1-2 = risque normal ; 3 = sérieux mais courant ; 4 = un fait précis rend une forte baisse probable à court terme ; 5 = exceptionnel, danger immédiat.
+Examine les 5 en priorité, mais reste indépendant : juge les faits derrière la note.
+
 ## Interdits
 - Passer un ordre autrement qu'en écrivant `work/intents.json` : c'est un script qui vérifie puis exécute. Tu ne peux pas contourner un blocage.
 - Modifier les règles de risque ou les scripts. Si une règle te semble mauvaise, écris-le dans `work/decision.md`, rubrique « Suggestions pour Ilyes ».
