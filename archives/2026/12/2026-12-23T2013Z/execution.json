@@ -1,0 +1,55 @@
+[
+  {
+    "symbol": "SGOV",
+    "side": "sell",
+    "quantity": 5,
+    "statut": "submitted",
+    "motif": "OK",
+    "controles_passes": [
+      "forme",
+      "montant",
+      "prix",
+      "détention"
+    ]
+  },
+  {
+    "symbol": "GD",
+    "side": "buy",
+    "quantity": 0.38,
+    "statut": "submitted",
+    "motif": "OK",
+    "controles_passes": [
+      "forme",
+      "montant",
+      "prix",
+      "coupe-circuit",
+      "cash",
+      "plafonds",
+      "liquidité"
+    ]
+  },
+  {
+    "symbol": "SPY",
+    "side": "buy",
+    "quantity": 0.6163,
+    "statut": "submitted",
+    "motif": "OK",
+    "controles_passes": [
+      "forme",
+      "montant",
+      "prix",
+      "coupe-circuit",
+      "cash",
+      "plafonds",
+      "liquidité"
+    ]
+  },
+  {
+    "symbol": "protections",
+    "side": "-",
+    "quantity": null,
+    "statut": "info",
+    "motif": "GD : niveaux enregistrés (stop 345.00, take profit aucun) | HWM : niveaux enregistrés (stop 221.00, take profit aucun)",
+    "controles_passes": []
+  }
+]
