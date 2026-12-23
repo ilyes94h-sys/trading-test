@@ -81,7 +81,7 @@ Tu peux ajouter dans `work/intents.json` une rubrique `"protections"` pour une p
 - Facultatif : n'en mets que si c'est utile. Pour changer un niveau, renvoie le titre avec la nouvelle valeur ; une clé absente garde son niveau actuel, `null` le retire. Sans nouvelle consigne, les niveaux restent en place.
 - Bornes vérifiées : stop entre -50 % et -1 % du dernier cours, take profit entre +1 % et x3.
 - **Stop de secours** : le script pose de toute façon un stop à -30 % sous le prix d'achat moyen de chaque titre, action ou ETF (pas pour les ETF larges et monétaires). Ton stop ne peut que le resserrer.
-- Les protections actives et celles déclenchées depuis le dernier réveil sont dans `work/snapshot.json`, rubrique `protections`. Si tu vends un titre protégé, le script retire la protection avant la vente et la repose pour le reste.
+- Les stops et take profit déclenchés depuis le dernier réveil sont dans `work/contexte.md`, sous le tableau du portefeuille ; les protections actives sont dans `work/snapshot.json`, rubrique `protections`. Si tu vends un titre protégé, le script retire la protection avant la vente et la repose pour le reste.
 
 ## Format de `work/decision.md` (450 mots maximum)
 ```

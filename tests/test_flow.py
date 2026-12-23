@@ -249,6 +249,25 @@ class TestFlow(unittest.TestCase):
         snap = json.loads((self.tmp / "work" / "snapshot.json").read_text())
         self.assertIn("var_5a_pct", snap["cours"]["MSFT"])
 
+    def test_triggered_stop_is_shown_clearly_and_once(self):
+        section = lambda: (self.tmp / "work" / "contexte.md").read_text().split("### Stops et take profit déclenchés")[1].split("###")[0]
+        self.run_cli("prepare")
+        self.assertIn("Aucun.", section())
+        pos = [{"symbol": "MSFT", "qty": "0.3", "qty_available": "0.3", "avg_entry_price": "200", "current_price": "100",
+                "market_value": "30", "unrealized_plpc": "-0.5"}]
+        with mock.patch.object(alpaca, "get_positions", lambda: pos), mock.patch.object(alpaca, "get_fills", lambda: []):
+            self.run_cli("prepare")                                                  # marché fermé : signalé, pas vendu
+            self.assertIn("marché fermé", section())
+            with mock.patch.object(alpaca, "get_clock", lambda: {"is_open": True, "next_open": "x", "next_close": "y"}):
+                self.run_cli("prepare")
+            self.assertIn("**MSFT** : stop loss déclenché (stop 140.00 $, cours 100 $)", section())
+        self.run_cli("prepare")                                                      # pas encore vu par les agents : reste
+        self.assertIn("**MSFT**", section())
+        (self.tmp / "work" / "bull.md").write_text("rapport")
+        self.run_cli("finish")
+        self.run_cli("prepare", wake="2026-12-08T14:15Z")
+        self.assertIn("Aucun.", section())
+
     def test_a_move_is_signalled_only_once(self):
         def snap(avgo_day, since, spy_since, m5=14.6, spy5=-4.3, signalled=("2026-12-11",)):
             return {"positions": [{"symbole": "AVGO"}], "mouvements_signales": {"AVGO": list(signalled)},
