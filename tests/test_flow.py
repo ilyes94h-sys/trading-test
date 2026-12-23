@@ -284,12 +284,12 @@ class TestFlow(unittest.TestCase):
         self.assertEqual(memory.near_levels_text({"positions": []}), "Aucun.")
 
     def test_near_stop_reaches_the_context(self):
-        pos = [{"symbol": "MSFT", "qty": "0.3", "qty_available": "0.3", "avg_entry_price": "100", "current_price": "70.10",
+        pos = [{"symbol": "MSFT", "qty": "0.3", "qty_available": "0.3", "avg_entry_price": "100", "current_price": "70.05",  # les fausses barres bougent de 0,05 % par jour
                 "market_value": "21.03", "unrealized_plpc": "-0.299"}]
         with mock.patch.object(alpaca, "get_positions", lambda: pos), mock.patch.object(alpaca, "get_fills", lambda: []):
             self.run_cli("prepare")
         near = (self.tmp / "work" / "contexte.md").read_text().split("### Stops et take profit proches")[1].split("###")[0]
-        self.assertIn("**MSFT** : stop loss 70.00 $ à -0.1 % du cours (70.10 $)", near)
+        self.assertIn("**MSFT** : stop loss 70.00 $ à -0.1 % du cours (70.05 $)", near)
         self.assertNotIn("mouvement_quotidien_pct", (self.tmp / "work" / "snapshot.json").read_text())
 
     def test_a_move_is_signalled_only_once(self):
