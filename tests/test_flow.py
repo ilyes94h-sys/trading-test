@@ -12,7 +12,7 @@ from decimal import Decimal
 from pathlib import Path
 from unittest import mock
 
-from trading import alpaca, cli, config, data_sources, db, integrity, memory, screener
+from trading import alpaca, cli, config, data_sources, db, integrity, memory, schedule, screener
 
 
 class FakeBroker:
@@ -235,6 +235,67 @@ class TestFlow(unittest.TestCase):
         self.assertEqual(json.loads((self.tmp / "work" / "intents.json").read_text()), {"orders": []})
         with mock.patch.object(alpaca, "is_trading_day", mock.Mock(side_effect=OSError("hors ligne"))):
             self.assertNotIn("AUCUN AGENT", self.run_cli("prepare"))   # calendrier injoignable : réveil normal
+
+    def test_weekly_agents_with_daily_watch(self):
+        held = lambda price: [{"symbol": "MSFT", "qty": "0.3", "qty_available": "0.3", "avg_entry_price": "100",
+                               "current_price": price, "market_value": "30", "unrealized_plpc": "0"}]
+        read = lambda n: (self.tmp / "work" / n).read_text()
+
+        def full_wake(wake):
+            out = self.run_cli("prepare", wake=wake)
+            (self.tmp / "work" / "bull.md").write_text("rapport")
+            (self.tmp / "work" / "decision.md").write_text(f"**Décision** : thèse du {wake[:10]}")
+            self.run_cli("finish", wake=wake)
+            return out
+
+        with mock.patch.object(alpaca, "get_positions", lambda: held("100")), mock.patch.object(alpaca, "get_fills", lambda: []):
+            full_wake("2026-12-31T20:13Z")                                    # encore quotidien
+            self.assertIn("Réveil quotidien. À partir du 04/01/2027", read("contexte.md"))
+            out = self.run_cli("prepare", wake="2027-01-04T20:13Z")           # lundi : le script seul
+            self.assertIn("AUCUN AGENT : jour de surveillance", out)
+            self.assertNotIn("Analystes :", out)
+            self.assertIn("jeudi 07/01", read("decision.md"))
+            self.assertEqual(json.loads(read("intents.json")), {"orders": []})
+            self.run_cli("execute", wake="2027-01-04T20:13Z")
+            self.run_cli("finish", wake="2027-01-04T20:13Z")
+            out = full_wake("2027-01-07T20:13Z")                              # jeudi : réveil complet
+            self.assertIn("Analystes :", out)
+            ctx = read("contexte.md")
+            self.assertIn("Rythme : Réveil hebdomadaire. Prochain réveil des agents : jeudi 14/01", ctx)
+            self.assertIn("thèse du 2026-12-31", ctx)                          # la mémoire garde les vrais réveils
+            self.assertNotIn("**Surveillance**", ctx)                         # et écarte les jours sans agents
+            self.assertNotIn("**Surveillance**", (self.tmp / "carnet_de_bord.md").read_text())
+            self.assertIn("AUCUN AGENT", self.run_cli("prepare", wake="2027-01-08T20:13Z"))
+            # stop franchi, marché ouvert : le script vend et réveille les agents le soir même
+            with mock.patch.object(alpaca, "get_positions", lambda: held("60")), \
+                    mock.patch.object(alpaca, "get_clock", lambda: {"is_open": True, "next_open": "x", "next_close": "y"}):
+                out = self.run_cli("prepare", wake="2027-01-11T20:13Z")
+            self.assertIn("Réveil exceptionnel : vente automatique de MSFT", out)
+            self.assertIn("Analystes :", out)
+
+    def test_weekly_schedule_rules(self):
+        conn = db.connect(":memory:")
+
+        def wake(day, bull="rapport", text="**Décision** : rien"):
+            conn.execute("INSERT INTO wakes(id, started_at, bull_report, decision_summary) VALUES (?, '', ?, ?)",
+                         (f"{day}T20:13Z", bull, text))
+        due = lambda d, snap=None: schedule.agents_due(conn, date.fromisoformat(d), snap or {})
+        wake("2027-01-07")
+        self.assertFalse(due("2027-01-13")[0])
+        wake("2027-01-14", bull=None, text="**Décision** : alarme intégrité")  # jeudi raté : rattrapé vendredi, ou lundi
+        self.assertEqual(due("2027-01-15"), (True, "Réveil hebdomadaire (rattrapage du jeudi 14/01)"))
+        self.assertTrue(due("2027-01-18")[0])
+        wake("2027-01-15", text=f"**Décision** : aucune ({schedule.INCOMPLETE})")  # l'Arbitre n'a rien rendu : encore à faire
+        self.assertTrue(due("2027-01-18")[0])
+        wake("2027-01-18")
+        self.assertFalse(due("2027-01-19")[0])
+        self.assertTrue(due("2027-01-21")[0])                                 # le jeudi suivant reste prévu
+        snap = lambda day: {"positions": [{"symbole": "AVGO"}, {"symbole": "SPY"}, {"symbole": "TLT"}],
+                            "cours": {"SPY": {"var_jour_pct": -1.0}, "AVGO": {"var_jour_pct": day}, "TLT": {"var_jour_pct": 0.5}}}
+        self.assertFalse(due("2027-01-19", snap(-4.5))[0])                     # le marché explique une partie de la baisse
+        ok, why = due("2027-01-19", snap(-5.2))
+        self.assertTrue(ok)
+        self.assertEqual(why, "Réveil exceptionnel : AVGO -5.2 % aujourd'hui, contre -1.0 % pour SPY")
 
     def test_long_changes_6_months_1_year_5_years(self):
         bars = [{"t": "2021-12-15T05:00:00Z", "c": 50}, {"t": "2025-12-12T05:00:00Z", "c": 80},

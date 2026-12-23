@@ -1,9 +1,16 @@
 # Trading test : des agents IA qui gèrent un portefeuille fictif
 
 Test sur le long terme d'agents IA qui investissent en bourse avec de l'argent **fictif** (compte papier Alpaca).
-Tout tourne dans le cloud, PC éteint, sans serveur payant : une tâche planifiée Claude se réveille chaque jour ouvré à 15h13 heure de New York (21h13 à Paris la plupart de l'année, 45 minutes avant la clôture), lance les agents, et sauvegarde la mémoire dans ce dépôt.
+Tout tourne dans le cloud, PC éteint, sans serveur payant : une tâche planifiée Claude se réveille chaque jour ouvré à 15h13 heure de New York (21h13 à Paris la plupart de l'année, 45 minutes avant la clôture), vérifie les stops, lance les agents les jours prévus, et sauvegarde la mémoire dans ce dépôt.
 
 Les tokens sont comptés **comme si tu les payais au prix de l'API** : objectif 15 € par mois, plafond dur 20 €.
+
+## Rythme des agents (depuis le 04/01/2027)
+La tâche planifiée tourne toujours chaque jour ouvré, mais Bull, Bear et l'Arbitre ne sont lancés (`trading/schedule.py`) que :
+- **le jeudi** (rattrapé au premier jour possible si le jeudi est férié ou si le réveil a échoué) ;
+- **en réveil exceptionnel**, si une vente automatique (stop ou take profit) s'est déclenchée, ou si une position s'écarte d'au moins 4 points de SPY dans la journée (3 % pour les obligations, l'or et les matières premières).
+
+Les autres jours, Python seul vérifie les stops, suit les ordres et les accords, et envoie un court message Telegram.
 
 ## Comment ça marche
 
@@ -39,7 +46,7 @@ Les tokens sont comptés **comme si tu les payais au prix de l'API** : objectif 
 - Achat : cash disponible (hors réserve de 5 % et ordres en attente), 15 % max par action ou autre ETF, 75 % max par ETF large (SPY, VOO, IVV, VTI, ITOT, VT ; QQQ retiré le 17/12/2026) et par ETF monétaire (SGOV, BIL, SHV), 25 % max par ordre pour ces derniers, 15 lignes max, liquidité suffisante, prix > 5 $
 - Vente : jamais plus que ce qui est détenu (pas de vente à découvert)
 - Coupe-circuit : achats bloqués si le portefeuille perd plus de 20 % depuis son plus haut
-- Stop loss et take profit : l'Arbitre peut en fixer (facultatif) ; le script les pose chez Alpaca en ordres GTC, actifs même la nuit, sur les actions entières (Alpaca refuse les GTC sur une fraction). Une fraction est vérifiée à chaque réveil et vendue par le script si son cours est passé sous le stop. Stop de secours à -30 % sous le prix d'achat pour tout titre, action ou ETF (ETF larges et monétaires exemptés), que l'IA peut resserrer mais pas élargir
+- Stop loss et take profit : l'Arbitre peut en fixer (facultatif) ; le script les pose chez Alpaca en ordres GTC, actifs même la nuit, sur les actions entières (Alpaca refuse les GTC sur une fraction). Une fraction est vérifiée chaque jour ouvré et vendue par le script si son cours est passé sous le stop. Stop de secours à -30 % sous le prix d'achat pour tout titre, action ou ETF (ETF larges et monétaires exemptés), que l'IA peut resserrer mais pas élargir
 - Ton accord est demandé pour tout achat d'action ou d'autre ETF de plus de 10 %, et dès que leurs achats cumulés d'un réveil dépassent 25 %. Jamais pour un ETF large ou monétaire (depuis le 15-16/12/2026)
 - Accord donné le soir même : après le réveil, `python -m trading.cli accords` lit tes réponses Telegram toutes les 30 s et envoie l'ordre accepté, jusqu'à 10 min avant la clôture de New York (vers 21h50). Plus tard, il part au réveil suivant. La relève GitHub se met en pause de 15h05 à 16h05 heure de New York (21h05-22h05 à Paris la plupart de l'année) pour ne pas lui prendre ta réponse.
 - 5 ordres max par réveil, ordres à cours limité uniquement, pas de levier
@@ -67,7 +74,7 @@ En plus, une vérification GitHub (`.github/workflows/alarme-regles.yml`) tourne
 
 **Bull ou Bear sur Gemini** (facture Google réelle, pas simulée) : dans `trading/config.py`, `ANALYST_ENGINES = {"bear-analyst": "gemini", ...}`, et `GEMINI_API_KEY` dans l'environnement « trading » (clé Google AI Studio d'un projet avec facturation ; l'abonnement Google AI Pro donne 10 $ de crédit API par mois). La commande `python -m trading.cli analyste bear` fait alors tourner Bear sur Gemini 4 Neon avec le même prompt, les mêmes outils et les mêmes quotas (chaque appel passe par le garde-fou), sauf la recherche web : `GEMINI_SEARCHES` (10) par analyste en mode normal ou large, le quota habituel en mode économie, écrit `work/bear.md`, son coût dans `work/gemini_couts.json` (compté dans le budget du mois) et ses outils dans `terminal.md`. Sans clé, ou si Gemini échoue, le réveil retombe sur le sous-agent Claude.
 
-Sur un mois complet (environ 22 réveils), l'objectif de 15 € laisse environ 8 recherches et 4 lectures de page par analyste et par réveil, soit environ 0,65 € par réveil. Avec 4 recherches chacun, le mois coûte plutôt 10 €.
+Avec un réveil des agents chaque jour ouvré (environ 22 par mois, jusqu'au 03/01/2027), l'objectif de 15 € laisse environ 8 recherches et 4 lectures de page par analyste et par réveil, soit environ 0,65 € par réveil. Avec 4 recherches chacun, le mois coûte plutôt 10 €.
 
 Au début de chaque réveil, `prepare` calcule l'enveloppe : (15 € − déjà dépensé) ÷ réveils restants du mois. Il en retire le coût habituel de l'Arbitre et de l'orchestrateur (mesuré sur les 10 derniers réveils) et la base de chaque analyste et transforme le reste en recherches pour Bull et Bear :
 - **large / normal** : 2 à 10 recherches et jusqu'à 5 lectures de page par analyste ;
@@ -80,7 +87,7 @@ Les estimations de départ sont prudentes et se recalent toutes seules sur les c
 | Source | Ce qu'elle apporte | Clé | Où c'est utilisé |
 |---|---|---|---|
 | Alpaca (cours) | Portefeuille, cours, variations | tes clés Alpaca | photo du marché |
-| Alpaca News + Finnhub | Actualités des 3 derniers jours sur tes positions et les titres qui bougent fort ; à la demande, 7 derniers jours sur n'importe quel titre ou tout le marché (Benzinga, Reuters, CNBC, MarketWatch, Yahoo…) | tes clés Alpaca, `FINNHUB_API_KEY` | photo du marché + `news` et `fiche` |
+| Alpaca News + Finnhub | Actualités récentes (3 jours, 7 avec un réveil par semaine) sur tes positions et les titres qui bougent fort ; à la demande, 7 derniers jours sur n'importe quel titre ou tout le marché (Benzinga, Reuters, CNBC, MarketWatch, Yahoo…) | tes clés Alpaca, `FINNHUB_API_KEY` | photo du marché + `news` et `fiche` |
 | FRED | Taux Fed, taux 2 et 10 ans, inflation, chômage, VIX | `FRED_API_KEY` (gratuite) | photo du marché |
 | Finnhub | Résultats des 14 prochains jours, ratios (PER, marges, dette), avis d'analystes | `FINNHUB_API_KEY` (gratuite) | photo du marché + `fiche` |
 | Screener (Alpaca + Wikipedia) | Tri et filtres sur ~1 700 titres : actions des S&P 500, 400 et 600 avec leur secteur, ~75 grandes valeurs étrangères cotées aux États-Unis (filtres `pays=` et `region=`), ETF de toutes classes d'actifs (indices, secteurs, obligations, or et matières premières, international, crypto). Mesures : variations jour à 1 an, écart au plus haut 52 semaines, volatilité, volume. Composition des indices relue chaque mois dans `data/univers.json` | tes clés Alpaca | `screener clé=valeur ...`, calculé une fois par réveil |
@@ -103,7 +110,7 @@ Bull et Bear reçoivent aussi chacun leur rappel (`work/rappel_bull.md`, `work/r
 | Niveau | Quand | Ce qui est injecté à chaque réveil |
 |---|---|---|
 | Stratégie active | chaque réveil si elle change | `memoire/strategie.md` |
-| Court terme | chaque réveil | 5 derniers résumés (une semaine) |
+| Court terme | chaque réveil | 5 derniers réveils des agents |
 | Hebdomadaire | 1er réveil de la semaine suivante | 4 dernières semaines |
 | Mensuel | 1er réveil du mois suivant | 3 derniers mois |
 | Trimestriel | 1er réveil du trimestre suivant | 4 derniers trimestres |

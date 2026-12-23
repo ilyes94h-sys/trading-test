@@ -21,7 +21,7 @@ import urllib.request
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
-from . import config, db
+from . import config, db, schedule
 
 API = "https://api.telegram.org/bot{token}/{method}"
 ANSWER_RE = re.compile(r"\b(OUI|NON)\s+([A-Z0-9]{6})\b", re.IGNORECASE)
@@ -96,7 +96,8 @@ def wake_summary(snap: dict, wake_id: str, executions: list, prot_log: list, dec
             break
         kept.append(para)
     if kept:
-        sections.append("<b>Décision de l'Arbitre</b>\n\n" + "\n\n".join(kept))
+        title = "Jour sans agents" if decision.startswith(schedule.WATCH_PREFIX) else "Décision de l'Arbitre"
+        sections.append(f"<b>{title}</b>\n\n" + "\n\n".join(kept))
     sections.append(tail)
     return "\n\n".join(sections)
 

@@ -25,7 +25,7 @@ import time
 from datetime import date, datetime, timedelta, timezone
 from decimal import ROUND_HALF_UP, Decimal
 
-from . import (alpaca, config, costs, data_sources, db, fiche, integrity, journal, memory, protections, screener,
+from . import (alpaca, config, costs, data_sources, db, fiche, integrity, journal, memory, protections, schedule, screener,
                telegram, terminal_log)
 from .verify import NEEDS_APPROVAL, OK, SYMBOL_RE, MarketContext, verify_order
 
@@ -523,12 +523,15 @@ def cmd_prepare(_args):
         "protections": {"niveaux_par_titre": levels, "evenements": protections_log,
                         "stop_de_secours": f"-{config.SAFETY_STOP_PCT:.0%} sous le prix d'achat moyen (actions et ETF ; ETF larges et monétaires exemptés)"},
     }
+    wake_day = date.fromisoformat(wake_id[:10])
+    agents_due, agents_why = schedule.agents_due(conn, wake_day, snapshot)
+    snapshot["rythme"] = schedule.rhythm_text(wake_day, agents_why)
     # Sources externes (facultatives : « indisponible » si clé absente ou erreur)
     movers = memory.mover_symbols(snapshot)
     _write_json(W / "mouvements.json", movers)  # retenus à finish : un même mouvement n'est signalé qu'une fois
     snapshot["sources_externes"] = {
         "_avertissement": data_sources.UNTRUSTED_NOTE,
-        "actualites_3_jours": data_sources.news(sorted(set(held) | set(movers))[:20]),
+        "actualites_recentes": data_sources.news(sorted(set(held) | set(movers))[:20], days=schedule.news_days(wake_day)),
         "macro": data_sources.macro(),
         "resultats_14_jours": data_sources.earnings_calendar(sorted(set(held) | set(watch))),
     }
@@ -538,7 +541,7 @@ def cmd_prepare(_args):
     except Exception:
         snapshot["courbes_positions"] = {}
     # Le tableau de bord, les courbes et la macro sont écrits dans contexte.md : pas de copie dans snapshot.json (tokens)
-    frozen = {k: v for k, v in snapshot.items() if k not in ("tableau_de_bord", "courbes_positions", "mouvements_signales", "ventes_automatiques")}
+    frozen = {k: v for k, v in snapshot.items() if k not in ("tableau_de_bord", "courbes_positions", "mouvements_signales", "ventes_automatiques", "rythme")}
     frozen["cours"] = {s: {k: v for k, v in c.items() if k not in ("var_par_seance", "mouvement_quotidien_pct")} for s, c in info.items()}
     frozen["sources_externes"] = {k: v for k, v in snapshot["sources_externes"].items() if k != "macro"}
     _write_json(W / "snapshot.json", frozen)
@@ -582,8 +585,13 @@ def cmd_prepare(_args):
         (W / "decision.md").write_text("**Décision** : la bourse de New York est fermée toute la journée (jour férié), "
                                        "aucun agent lancé. Positions conservées sans changement.")
         print("AUCUN AGENT : bourse de New York fermée aujourd'hui (jour férié). Passe directement à execute puis finish.")
+    elif not agents_due:
+        _write_json(W / "intents.json", {"orders": []})
+        (W / "decision.md").write_text(f"{schedule.WATCH_PREFIX} : stops vérifiés par le script, {agents_why}.")
+        print(f"AUCUN AGENT : jour de surveillance ({agents_why}). Passe directement à execute puis finish.")
     agents_tonight = not (W / "decision.md").exists()
     if agents_tonight:
+        print(agents_why + ".")
         try:  # calcul une fois par réveil ; une panne ici n'empêche pas le réveil
             print(screener.build_cache(W, memory.paris_today()))
         except Exception as e:
@@ -850,7 +858,7 @@ def cmd_finish(_args):
     conn = db.connect()
     decision = (W / "decision.md").read_text() if (W / "decision.md").exists() else ""
     if not decision.strip():
-        decision = "**Décision** : aucune (l'Arbitre n'a pas rendu de résumé, réveil incomplet). Aucun nouvel ordre."
+        decision = f"**Décision** : aucune (l'Arbitre n'a pas rendu de résumé, {schedule.INCOMPLETE}). Aucun nouvel ordre."
         (W / "decision.md").write_text(decision)
         print("ATTENTION : work/decision.md manquant, réveil enregistré comme incomplet.")
     conn.execute("UPDATE wakes SET decision_summary=?, bull_report=?, bear_report=?, finished_at=? WHERE id=?",
@@ -917,7 +925,7 @@ def cmd_finish(_args):
     total_usd = sum((v["cost_usd"] for k, v in wake_costs.items() if not k.endswith(costs.GEMINI_SUFFIX)), Decimal(0))
     _write_json(W / "couts.json", {k: {**v, "cost_usd": str(v["cost_usd"])} for k, v in wake_costs.items()})
     shutil.copy2(W / "couts.json", dest / "couts.json")
-    usage = _tool_usage(W)
+    usage = {} if decision.startswith(schedule.WATCH_PREFIX) else _tool_usage(W)  # jour sans agents : aucun outil
     _write_json(dest / "outils.json", usage)
     try:  # détail des commandes et de leurs résultats, pour qu'Ilyes puisse les relire (aucun token)
         log = terminal_log.build(W, wake_id)

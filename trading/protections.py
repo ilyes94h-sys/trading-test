@@ -352,7 +352,7 @@ def triggered(conn) -> list[dict]:
             state = f"{r['qty']} à vendre à {r['limit_price']} $ minimum, {_SALE_STATE.get(r['status'], r['status'])}"
             if r["status"] in ("submitted", "partially_filled"):
                 state += _result_text(entry_price(conn, r["symbol"], r["id"]), D(r["qty"]), D(r["limit_price"]), True)
-        out.append({"id": r["id"], "texte": f"**{r['symbol']}** : {kind}, {state}"
+        out.append({"id": r["id"], "symbole": r["symbol"], "texte": f"**{r['symbol']}** : {kind}, {state}"
                                             f" (réveil du {r['wake_id'][8:10]}/{r['wake_id'][5:7]})"})
     return out
 
@@ -373,9 +373,9 @@ def summary(conn) -> dict:
         out[r["symbol"]] = {**ai(r["symbol"]),
                             **{k: v for k, v in (("stop_actif", r["stop_price"]), ("take_profit_actif", r["take_profit"])) if v},
                             "quantite_couverte_chez_alpaca": r["qty"],
-                            "suivi": "ordre chez Alpaca pour les actions entières ; une fraction restante est vérifiée par le script à chaque réveil"}
+                            "suivi": "ordre chez Alpaca pour les actions entières ; une fraction restante est vérifiée par le script chaque jour ouvré"}
     for sym, r in ai_levels.items():
         if sym in out or (r["stop_loss"] is None and r["take_profit"] is None):
             continue
-        out[sym] = {**ai(sym), "suivi": "par le script à chaque réveil (fraction : pas d'ordre chez Alpaca)"}
+        out[sym] = {**ai(sym), "suivi": "par le script chaque jour ouvré (fraction : pas d'ordre chez Alpaca)"}
     return out
