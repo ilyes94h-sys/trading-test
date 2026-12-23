@@ -268,6 +268,30 @@ class TestFlow(unittest.TestCase):
         self.run_cli("prepare", wake="2026-12-08T14:15Z")
         self.assertIn("Aucun.", section())
 
+    def test_near_levels_follow_the_usual_move_of_each_stock(self):
+        pos = lambda sym, **k: {"symbole": sym, "prix_actuel": 100.0, "quantite": 0.3, **k}
+        text = memory.near_levels_text({
+            "positions": [pos("CALME", stop=96.0), pos("AGITE", stop=96.0), pos("FRANCHI", stop=101.0), pos("SANS", stop=None),
+                          pos("NEUF", stop=97.5), pos("GAIN", stop=50.0, take_profit=102.0),
+                          pos("PASSE", stop=50.0, take_profit=99.0, quantite=2)],
+            "cours": {"CALME": {"mouvement_quotidien_pct": 0.8}, "AGITE": {"mouvement_quotidien_pct": 2.5},
+                      "FRANCHI": {"mouvement_quotidien_pct": 2.0}, "GAIN": {"mouvement_quotidien_pct": 1.5}}})
+        self.assertEqual([line.split("**")[1] for line in text.splitlines()], ["PASSE", "GAIN", "AGITE", "NEUF"])
+        self.assertIn("**AGITE** : stop loss 96.00 $ à -4.0 % du cours (100.00 $) ; le titre bouge en moyenne de 2.5 % par jour", text)
+        self.assertIn("take profit 102.00 $ à +2.0 % du cours (100.00 $)", text)
+        self.assertIn("fraction d'action : pas de vente automatique", text)
+        self.assertIn("take profit 99.00 $ déjà atteint", text)
+        self.assertEqual(memory.near_levels_text({"positions": []}), "Aucun.")
+
+    def test_near_stop_reaches_the_context(self):
+        pos = [{"symbol": "MSFT", "qty": "0.3", "qty_available": "0.3", "avg_entry_price": "100", "current_price": "70.10",
+                "market_value": "21.03", "unrealized_plpc": "-0.299"}]
+        with mock.patch.object(alpaca, "get_positions", lambda: pos), mock.patch.object(alpaca, "get_fills", lambda: []):
+            self.run_cli("prepare")
+        near = (self.tmp / "work" / "contexte.md").read_text().split("### Stops et take profit proches")[1].split("###")[0]
+        self.assertIn("**MSFT** : stop loss 70.00 $ à -0.1 % du cours (70.10 $)", near)
+        self.assertNotIn("mouvement_quotidien_pct", (self.tmp / "work" / "snapshot.json").read_text())
+
     def test_a_move_is_signalled_only_once(self):
         def snap(avgo_day, since, spy_since, m5=14.6, spy5=-4.3, signalled=("2026-12-11",)):
             return {"positions": [{"symbole": "AVGO"}], "mouvements_signales": {"AVGO": list(signalled)},

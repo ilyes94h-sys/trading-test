@@ -444,6 +444,30 @@ def triggered_text(snapshot: dict) -> str:
     return "\n".join(f"- {x}" for x in lines) or "Aucun."
 
 
+def near_levels_text(snapshot: dict) -> str:
+    """Stops et take profit que le cours pourrait atteindre bientôt, au rythme habituel de chaque titre."""
+    found = []
+    for p in snapshot.get("positions", []):
+        price = p.get("prix_actuel")
+        usual = (snapshot.get("cours", {}).get(p["symbole"]) or {}).get("mouvement_quotidien_pct")
+        limit = usual * config.NEAR_LEVEL_SESSIONS if usual else config.NEAR_LEVEL_DEFAULT_PCT
+        for key, name, sign in (("stop", "stop loss", -1), ("take_profit", "take profit", 1)):
+            level = p.get(key)
+            if not price or level is None:
+                continue
+            gap = (level / price - 1) * 100 * sign  # > 0 : niveau pas encore atteint
+            if gap > limit or (key == "stop" and gap <= 0):  # stop déjà franchi : rubrique des déclenchements
+                continue
+            line = f"**{p['symbole']}** : {name} {level:.2f} $ " + (
+                f"à {gap * sign:+.1f} % du cours ({price:.2f} $)" if gap > 0 else f"déjà atteint (cours {price:.2f} $)")
+            if usual:
+                line += f" ; le titre bouge en moyenne de {usual:.1f} % par jour"
+            if key == "take_profit" and (p.get("quantite") or 0) < 1:
+                line += " ; fraction d'action : pas de vente automatique au take profit"
+            found.append((gap / limit, line))
+    return "\n".join(f"- {line}" for _, line in sorted(found)) or "Aucun."
+
+
 def activity_text(m: dict) -> str:
     """Bilan du test hors rendements (déjà donnés au-dessus) : réveils, baisse max, ordres, coût de l'IA."""
     if not m:
@@ -615,6 +639,9 @@ Marché ouvert : {snapshot.get('marche', {}).get('ouvert')} · {market_hours_tex
 
 ### Stops et take profit déclenchés depuis le dernier réveil (ventes automatiques, non décidées par l'Arbitre)
 {triggered_text(snapshot)}
+
+### Stops et take profit proches du cours (à {config.NEAR_LEVEL_SESSIONS:.0f} jours de mouvement moyen du titre, ou moins ; pour information, pas un signal de vente)
+{near_levels_text(snapshot)}
 
 {activity_text(since)}
 
