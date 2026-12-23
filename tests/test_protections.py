@@ -138,6 +138,8 @@ class TestProtections(unittest.TestCase):
         self.assertIn("Stop loss déclenché : MSFT 10 vendus à 279.50", log[0])
         row = self.conn.execute("SELECT side, status, filled_qty FROM orders").fetchone()
         self.assertEqual(tuple(row), ("sell", "filled", "10"))
+        self.assertEqual([f["texte"] for f in protections.triggered(self.conn)],
+                         ["**MSFT** : stop loss déclenché, 10 vendus à 279.50 $ (réveil du 08/12)"])
 
     def test_price_already_below_stop(self):
         self.b.pos("NVDA", 10, 200, 130)                       # déjà -35 % : un stop partirait au marché
@@ -161,6 +163,9 @@ class TestProtections(unittest.TestCase):
         protections.save_levels(self.conn, lv, "w", "r")
         log = protections.sync(self.conn, "w")
         self.assertEqual([(o["symbol"], o["qty"]) for o in self.sold()], [("MSFT", "0.3")])
+        fired = protections.triggered(self.conn)
+        self.assertIn("**MSFT** : stop loss déclenché (stop 440.00 $, cours 430 $), 0.3 à vendre à 425.70 $ minimum, vente envoyée",
+                      fired[0]["texte"])
         self.assertEqual(self.active(), {})                      # aucune protection GTC sur une fraction
         self.assertIn("Stop franchi", log[0])
 

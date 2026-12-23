@@ -478,6 +478,8 @@ def cmd_prepare(_args):
             since = _holding_since(alpaca.get_fills(), held)
         except Exception as e:  # information de confort : son absence ne bloque pas le réveil
             print(f"Ancienneté des positions indisponible ({type(e).__name__}).")
+    fired = protections.triggered(conn)
+    _write_json(W / "declenchements.json", [f["id"] for f in fired])  # retenus à finish : montrés une seule fois
     levels = protections.summary(conn)
     for sym, lv in levels.items():
         price = (info.get(sym) or {}).get("dernier")
@@ -514,6 +516,7 @@ def cmd_prepare(_args):
         "cours": info,
         "mouvements_signales": memory.signalled_moves(conn, today),
         "accords_traites": approvals_log,
+        "ventes_automatiques": fired,
         "protections": {"niveaux_par_titre": levels, "evenements": protections_log,
                         "stop_de_secours": f"-{config.SAFETY_STOP_PCT:.0%} sous le prix d'achat moyen (actions et ETF ; ETF larges et monétaires exemptés)"},
     }
@@ -532,7 +535,7 @@ def cmd_prepare(_args):
     except Exception:
         snapshot["courbes_positions"] = {}
     # Le tableau de bord, les courbes et la macro sont écrits dans contexte.md : pas de copie dans snapshot.json (tokens)
-    frozen = {k: v for k, v in snapshot.items() if k not in ("tableau_de_bord", "courbes_positions", "mouvements_signales")}
+    frozen = {k: v for k, v in snapshot.items() if k not in ("tableau_de_bord", "courbes_positions", "mouvements_signales", "ventes_automatiques")}
     frozen["cours"] = {s: {k: v for k, v in c.items() if k != "var_par_seance"} for s, c in info.items()}
     frozen["sources_externes"] = {k: v for k, v in snapshot["sources_externes"].items() if k != "macro"}
     _write_json(W / "snapshot.json", frozen)
@@ -855,6 +858,9 @@ def cmd_finish(_args):
     conn.commit()
     if any((W / f"{n}.md").exists() and (W / f"{n}.md").read_text().strip() for n in ("bull", "bear")):
         memory.record_signalled(conn, wake_id[:10], _read_json(W / "mouvements.json", []))
+        fired = _read_json(W / "declenchements.json", [])
+        if fired:
+            db.kv_set(conn, "declenchements_vus", max(fired))
 
     # Écarts et changements de stratégie : recopiés dans le carnet ; un changement muet est signalé
     notes = [ln.strip().lstrip("-• ").strip() for ln in decision.splitlines()

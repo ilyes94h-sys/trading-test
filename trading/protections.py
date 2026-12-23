@@ -15,6 +15,7 @@
 """
 from __future__ import annotations
 
+import re
 import time
 from decimal import ROUND_DOWN, ROUND_UP, Decimal
 
@@ -296,6 +297,36 @@ def sync(conn, wake_id: str) -> list[str]:
         log.append(f"{sym} : protection posée sur {qty} titres, " + " / ".join(parts))
     conn.commit()
     return log
+
+
+_SALE_STATE = {
+    "submitted": "vente envoyée, pas encore exécutée : le titre peut encore figurer dans le tableau",
+    "partially_filled": "vente exécutée en partie",
+    "canceled": "vente non exécutée et annulée",
+    "expired_market": "vente expirée sans être exécutée",
+    "error": "vente impossible",
+}
+
+
+def triggered(conn) -> list[dict]:
+    """Ventes automatiques (stop ou take profit) que les agents n'ont pas encore vues, de la plus ancienne à la plus récente."""
+    seen = int(db.kv_get(conn, "declenchements_vus") or 0)
+    rows = conn.execute("SELECT * FROM orders WHERE id > ? AND side='sell' AND (client_order_id LIKE 'tt-stop-%' "
+                        "OR client_order_id LIKE 'tt-prot-%') ORDER BY id", (seen,)).fetchall()
+    out = []
+    for r in rows:
+        reason = str(r["reason"] or "")
+        kind = "take profit atteint" if reason.startswith("Take profit") else "stop loss déclenché"
+        crossed = re.match(r"Stop (\S+) franchi \(cours ([^)]+)\)", reason)
+        if crossed:
+            kind += f" (stop {crossed[1]} $, cours {crossed[2]} $)"
+        if r["status"] == "filled":
+            state = f"{r['filled_qty']} vendus à {r['filled_avg_price']} $"
+        else:
+            state = f"{r['qty']} à vendre à {r['limit_price']} $ minimum, {_SALE_STATE.get(r['status'], r['status'])}"
+        out.append({"id": r["id"], "texte": f"**{r['symbol']}** : {kind}, {state}"
+                                            f" (réveil du {r['wake_id'][8:10]}/{r['wake_id'][5:7]})"})
+    return out
 
 
 def summary(conn) -> dict:

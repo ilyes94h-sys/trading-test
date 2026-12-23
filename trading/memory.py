@@ -436,6 +436,14 @@ def nest_headings(text: str, top: int) -> str:
     return "\n".join(lines)
 
 
+def triggered_text(snapshot: dict) -> str:
+    """Stops et take profit déclenchés que les agents n'ont pas encore vus, et stops franchis marché fermé."""
+    events = (snapshot.get("protections") or {}).get("evenements") or []
+    lines = [f["texte"] for f in snapshot.get("ventes_automatiques") or []]
+    lines += [e for e in events if "sous le stop" in e and "marché fermé" in e]
+    return "\n".join(f"- {x}" for x in lines) or "Aucun."
+
+
 def activity_text(m: dict) -> str:
     """Bilan du test hors rendements (déjà donnés au-dessus) : réveils, baisse max, ordres, coût de l'IA."""
     if not m:
@@ -604,6 +612,9 @@ Marché ouvert : {snapshot.get('marche', {}).get('ouvert')} · {market_hours_tex
 
 ## 1. Portefeuille
 {portfolio_text(snapshot, since, recent)}
+
+### Stops et take profit déclenchés depuis le dernier réveil (ventes automatiques, non décidées par l'Arbitre)
+{triggered_text(snapshot)}
 
 {activity_text(since)}
 
