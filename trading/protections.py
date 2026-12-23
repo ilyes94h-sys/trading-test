@@ -308,6 +308,31 @@ _SALE_STATE = {
 }
 
 
+def entry_price(conn, symbol: str, before_id: int) -> Decimal | None:
+    """Prix d'achat moyen du titre juste avant l'ordre `before_id`, d'après les exécutions en base."""
+    qty = cost = Decimal(0)
+    for r in conn.execute("SELECT side, filled_qty, filled_avg_price FROM orders WHERE symbol=? AND id < ? ORDER BY id",
+                          (symbol, before_id)):
+        q, px = D(r["filled_qty"]), D(r["filled_avg_price"])
+        if q <= 0 or px <= 0:
+            continue
+        if r["side"] == "buy":
+            qty, cost = qty + q, cost + q * px
+        elif q >= qty:
+            qty = cost = Decimal(0)
+        else:
+            qty, cost = qty - q, cost * (qty - q) / qty
+    return cost / qty if qty > 0 else None
+
+
+def _result_text(entry: Decimal | None, qty: Decimal, price: Decimal, estimated: bool) -> str:
+    if not entry:
+        return ", gain ou perte inconnu (prix d'achat absent de l'historique)"
+    gain = (price - entry) * qty
+    word = ("gain" if gain >= 0 else "perte") + (" estimé" + ("" if gain >= 0 else "e") + " à ce prix" if estimated else "")
+    return f", **{word} : {gain:+.2f} $ ({(price / entry - 1) * 100:+.1f} %)** par rapport au prix d'achat moyen de {entry:.2f} $"
+
+
 def triggered(conn) -> list[dict]:
     """Ventes automatiques (stop ou take profit) que les agents n'ont pas encore vues, de la plus ancienne à la plus récente."""
     seen = int(db.kv_get(conn, "declenchements_vus") or 0)
@@ -322,8 +347,11 @@ def triggered(conn) -> list[dict]:
             kind += f" (stop {crossed[1]} $, cours {crossed[2]} $)"
         if r["status"] == "filled":
             state = f"{r['filled_qty']} vendus à {r['filled_avg_price']} $"
+            state += _result_text(entry_price(conn, r["symbol"], r["id"]), D(r["filled_qty"]), D(r["filled_avg_price"]), False)
         else:
             state = f"{r['qty']} à vendre à {r['limit_price']} $ minimum, {_SALE_STATE.get(r['status'], r['status'])}"
+            if r["status"] in ("submitted", "partially_filled"):
+                state += _result_text(entry_price(conn, r["symbol"], r["id"]), D(r["qty"]), D(r["limit_price"]), True)
         out.append({"id": r["id"], "texte": f"**{r['symbol']}** : {kind}, {state}"
                                             f" (réveil du {r['wake_id'][8:10]}/{r['wake_id'][5:7]})"})
     return out

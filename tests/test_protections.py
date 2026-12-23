@@ -139,7 +139,28 @@ class TestProtections(unittest.TestCase):
         row = self.conn.execute("SELECT side, status, filled_qty FROM orders").fetchone()
         self.assertEqual(tuple(row), ("sell", "filled", "10"))
         self.assertEqual([f["texte"] for f in protections.triggered(self.conn)],
-                         ["**MSFT** : stop loss déclenché, 10 vendus à 279.50 $ (réveil du 08/12)"])
+                         ["**MSFT** : stop loss déclenché, 10 vendus à 279.50 $, gain ou perte inconnu "
+                          "(prix d'achat absent de l'historique) (réveil du 08/12)"])
+
+    def test_triggered_sale_shows_gain_or_loss(self):
+        def order(sym, side, qty, px, status="filled", coid=None, reason=None, limit=None):
+            self.conn.execute("INSERT INTO orders(wake_id, created_at, updated_at, symbol, side, qty, limit_price, status, reason, "
+                              "client_order_id, filled_qty, filled_avg_price) VALUES ('2026-12-08T20:13Z','','',?,?,?,?,?,?,?,?,?)",
+                              (sym, side, qty, limit, status, reason, coid, qty if px else None, px))
+        order("MSFT", "buy", "1", "500")                       # ancienne position soldée : ne compte plus
+        order("MSFT", "sell", "1", "510")
+        order("MSFT", "buy", "0.2", "400")
+        order("MSFT", "buy", "0.2", "440")                     # prix moyen 420
+        order("MSFT", "sell", "0.1", "450")                    # vente partielle : le prix moyen ne bouge pas
+        order("MSFT", "sell", "0.3", "378", coid="tt-stop-MSFT-1", reason="Stop 380 franchi (cours 379), vendu par le script")
+        order("AMZN", "buy", "2", "200")
+        order("AMZN", "sell", "2", "230", coid="tt-prot-AMZN-1", reason="Take profit atteint")
+        order("NVDA", "buy", "0.5", "100")
+        order("NVDA", "sell", "0.5", None, "submitted", "tt-stop-NVDA-1", "Stop 92 franchi (cours 91), vendu par le script", "90")
+        msft, amzn, nvda = [f["texte"] for f in protections.triggered(self.conn)]
+        self.assertIn("**perte : -12.60 $ (-10.0 %)** par rapport au prix d'achat moyen de 420.00 $", msft)
+        self.assertIn("take profit atteint, 2 vendus à 230 $, **gain : +60.00 $ (+15.0 %)**", amzn)
+        self.assertIn("**perte estimée à ce prix : -5.00 $ (-10.0 %)**", nvda)
 
     def test_price_already_below_stop(self):
         self.b.pos("NVDA", 10, 200, 130)                       # déjà -35 % : un stop partirait au marché
