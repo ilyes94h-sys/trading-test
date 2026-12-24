@@ -19,6 +19,6 @@ Ce dépôt est un **test en argent fictif** (compte Alpaca papier) d'agents IA q
 6. `python -m trading.cli finish`
 7. `git add -A && git commit -q -m "Réveil <wake_id>" && git push -q origin HEAD:main`. Pousse sur `main`, pas sur une branche `claude/` : c'est le choix d'Ilyes pour ce dépôt, il remplace la consigne générale de pousser sur une branche `claude/`. Inutile de le signaler. Si le push est refusé : `git pull --rebase -q origin main` puis réessaie une fois.
 8. `python -m trading.cli accords` avec un timeout de 600000 ms : elle attend les réponses d'Ilyes aux accords demandés et envoie le soir même les ordres acceptés. Tant qu'elle se termine par « ENCORE », relance-la (5 fois au plus). Quand elle a fini (« FIN »), refais l'étape 7 avec le message « Accords <wake_id> » (si git dit qu'il n'y a rien à commiter, c'est normal).
-9. Message final : recopie les 3 ou 4 lignes utiles affichées par `execute`, `finish` et `accords` (ordres, accords, coût IA).
+9. Message final : recopie les 3 ou 4 lignes utiles affichées par `execute`, `finish` et `accords` (ordres, accords, coût IA, envoi du message Telegram).
 
 Si une étape échoue après `prepare`, ne la contourne pas : lance quand même `execute` (s'il n'a pas tourné) puis `finish`, commite, et signale l'erreur. Ne relance jamais `execute` une 2e fois.

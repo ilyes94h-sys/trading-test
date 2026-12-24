@@ -34,8 +34,13 @@ def releve_path():
     return config.DATA_DIR / "reponses_telegram.txt"
 
 
+def missing() -> list[str]:
+    """Variables Telegram absentes ou vides."""
+    return [n for n in ("TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID") if not (os.environ.get(n) or "").strip()]
+
+
 def configured() -> bool:
-    return bool(os.environ.get("TELEGRAM_BOT_TOKEN") and os.environ.get("TELEGRAM_CHAT_ID"))
+    return not missing()
 
 
 def _call(method: str, payload: dict) -> dict:

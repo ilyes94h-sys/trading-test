@@ -954,8 +954,10 @@ def cmd_finish(_args):
         tg_cost += " (coût non mesuré)"
     if gem_line:
         tg_cost += f"\n🔷 Gemini (hors budget) : {costs.eur(gem_usd)} € ce réveil · {proj['gemini_mois']} € ce mois"
-    for message in telegram.wake_summary(snap, wake_id, _read_json(W / "execution.json", []), prot_log, decision, tg_cost, usage):
-        telegram.send(message, html=True)
+    messages = telegram.wake_summary(snap, wake_id, _read_json(W / "execution.json", []), prot_log, decision, tg_cost, usage)
+    sent = [telegram.send(message, html=True) for message in messages]
+    print("Telegram : message envoyé." if all(sent) else "ATTENTION : message Telegram non envoyé"
+          + (f" ({' et '.join(telegram.missing())} vide dans l'environnement « trading »)." if telegram.missing() else " (erreur ci-dessus)."))
     print(cost_line)
     print(usage_line)
     if grants:

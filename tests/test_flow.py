@@ -669,6 +669,19 @@ class TestFlow(unittest.TestCase):
         self.assertIsNotNone(conn.execute("SELECT finished_at FROM wakes").fetchone()[0])
         self.assertEqual(json.loads((self.tmp / "data" / "watchlist.json").read_text())["symboles"], ["MSFT", "BRK.B"])
 
+    def test_finish_says_whether_telegram_was_sent(self):
+        def finish():
+            self.run_cli("prepare")
+            return self.run_cli("finish")
+        self.assertIn("message Telegram non envoyé (TELEGRAM_BOT_TOKEN et TELEGRAM_CHAT_ID vide", finish())
+        with mock.patch.dict(os.environ, {"TELEGRAM_BOT_TOKEN": "t", "TELEGRAM_CHAT_ID": "1"}):
+            with mock.patch.object(telegram, "_call", lambda *a: {"ok": True, "result": []}):
+                self.assertIn("Telegram : message envoyé.", finish())
+            with mock.patch.object(telegram, "_call", mock.Mock(side_effect=OSError("refusé"))):
+                out = finish()
+        self.assertIn("[telegram] envoi impossible : refusé", out)
+        self.assertIn("message Telegram non envoyé (erreur ci-dessus)", out)
+
     def test_agent_files_broken_do_not_break_the_wake(self):
         (self.tmp / "data" / "watchlist.json").write_text("{pas du json")
         out = self.run_cli("prepare")
