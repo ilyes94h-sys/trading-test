@@ -14,6 +14,9 @@ Si la bourse est fermée à l'heure du réveil (week-end, jour férié, séance 
 
 Les autres jours, Python seul vérifie les stops, suit les ordres et les accords, et envoie un court message Telegram.
 
+## Horizon et retard sur SPY
+Les agents raisonnent sur 6 à 12 mois ou plus. `trading/lag.py` calcule l'écart de chaque position à SPY depuis l'achat, et signale une action détenue depuis au moins 3 mois qui a 10 points de retard ou plus (depuis l'achat ou sur 3 mois), même en gain. C'est une question posée à l'Arbitre, au plus une fois toutes les 4 semaines par titre : rien n'est vendu automatiquement.
+
 ## Comment ça marche
 
 ```
@@ -48,7 +51,7 @@ Les autres jours, Python seul vérifie les stops, suit les ordres et les accords
 - Achat : cash disponible (hors réserve de 5 % et ordres en attente), 15 % max par action ou autre ETF, 75 % max par ETF large (SPY, VOO, IVV, VTI, ITOT, VT ; QQQ retiré le 17/12/2026) et par ETF monétaire (SGOV, BIL, SHV), 25 % max par ordre pour ces derniers, 15 lignes max, liquidité suffisante, prix > 5 $
 - Vente : jamais plus que ce qui est détenu (pas de vente à découvert)
 - Coupe-circuit : achats bloqués si le portefeuille perd plus de 20 % depuis son plus haut
-- Stop loss et take profit : l'Arbitre peut en fixer (facultatif) ; le script les pose chez Alpaca en ordres GTC, actifs même la nuit, sur les actions entières (Alpaca refuse les GTC sur une fraction). Une fraction est vérifiée chaque jour ouvré et vendue par le script si son cours est passé sous le stop. Stop de secours à -30 % sous le prix d'achat pour tout titre, action ou ETF (ETF larges et monétaires exemptés), que l'IA peut resserrer mais pas élargir
+- Stop loss et take profit : l'Arbitre peut en fixer (facultatif) ; le script les pose chez Alpaca en ordres GTC, actifs même la nuit, sur les actions entières (Alpaca refuse les GTC sur une fraction). Une fraction est vérifiée chaque jour ouvré et vendue par le script si son cours est passé sous le stop. Les consignes laissent l'Arbitre libre de la distance du stop et lui donnent des repères. Stop de secours à -30 % sous le prix d'achat pour tout titre, action ou ETF (ETF larges et monétaires exemptés), que l'IA peut resserrer mais pas élargir
 - Ton accord est demandé pour tout achat d'action ou d'autre ETF de plus de 10 %, et dès que leurs achats cumulés d'un réveil dépassent 25 %. Jamais pour un ETF large ou monétaire (depuis le 15-16/12/2026)
 - Accord donné le soir même : après le réveil, `python -m trading.cli accords` lit tes réponses Telegram toutes les 30 s et envoie l'ordre accepté, jusqu'à 10 min avant la clôture de New York (vers 21h50). Plus tard, il part au réveil suivant. La relève GitHub se met en pause de 15h05 à 16h05 heure de New York (21h05-22h05 à Paris la plupart de l'année) pour ne pas lui prendre ta réponse.
 - 5 ordres max par réveil, ordres à cours limité uniquement, pas de levier

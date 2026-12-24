@@ -563,12 +563,15 @@ def portfolio_text(snapshot: dict, since: dict | None = None, recent: dict | Non
     versus = benchmark_text(since, recent)
     lines = [portfolio_total_text(acc, positions, since), *(["", versus] if versus else []), ""]
     if positions:
-        lines += ["| Titre | Type | Poids | Valeur | Achat → cours | Plus-value latente | Jour · 5 j · 20 j | Stop (écart au cours) | Détenu depuis | Résultats (14 j) |",
-                  "|---|---|---|---|---|---|---|---|---|---|"]
+        lines += ["| Titre | Type | Poids | Valeur | Achat → cours | Plus-value latente | Jour · 5 j · 20 j | Stop (écart au cours, en % et en jours de mouvement moyen) | Écart à SPY depuis l'achat | Détenu depuis | Résultats (14 j) |",
+                  "|---|---|---|---|---|---|---|---|---|---|---|"]
     for p in positions:
         sym, c = p["symbole"], cours.get(p["symbole"], {})
         if p.get("stop") is not None:
             ecart = (p.get("stop_vs_cours") or "").split(" par rapport")[0]
+            usual = c.get("mouvement_quotidien_pct")
+            if usual and p.get("prix_actuel"):
+                ecart += f" = {abs(p['stop'] / p['prix_actuel'] - 1) * 100 / usual:.1f} j"
             stop = f"{p['stop']:.2f} ({ecart}, {'IA' if p.get('stop_origine') == 'IA' else 'secours'})"
         else:
             stop = "aucun (exempté)"
@@ -577,12 +580,15 @@ def portfolio_text(snapshot: dict, since: dict | None = None, recent: dict | Non
         e = earnings.get(sym)
         res = f"dans {e.get('dans_jours')} j ({e.get('date')}, {e.get('moment')})" if e else "aucun"
         held = f"{p.get('detenue_depuis_jours')} j" if p.get("detenue_depuis_jours") is not None else "n/d"
+        gap, gap3 = p.get("ecart_spy_depuis_achat_pts"), p.get("ecart_spy_3_mois_pts")
+        versus_spy = "—" if sym in config.BROAD_ETFS or sym in config.MONEY_MARKET_ETFS else "n/d" if gap is None else \
+            f"{gap:+.1f} pts" + (f" (3 mois : {gap3:+.1f})" if gap3 is not None else "")
         pv_d = p.get("pv_latente_dollars")
         lines.append(f"| {sym} | {p.get('categorie', 'n/d')} | {_num(p.get('poids_pct'), 1)} % | {p.get('valeur', 0):.2f} $ "
                      f"| {_num(p.get('prix_moyen'))} → {_num(p.get('prix_actuel'))} "
                      f"| {_signed(p.get('pv_latente_pct'))}" + (f" ({pv_d:+.2f} $)" if isinstance(pv_d, (int, float)) else "") +
                      f" | {_signed(c.get('var_jour_pct'))} · {_signed(c.get('var_5j_pct'))} · {_signed(c.get('var_20j_pct'))} "
-                     f"| {stop} | {held} | {res} |")
+                     f"| {stop} | {versus_spy} | {held} | {res} |")
     if not positions:
         lines.append("Aucune position.")
     if equity:
@@ -623,7 +629,7 @@ def due_text(due: list[dict]) -> str:
 
 
 def build_context(conn, snapshot: dict, strategy: str, budget: dict | None = None, due: list | None = None) -> str:
-    from . import schedule
+    from . import lag, schedule
     wakes = conn.execute(
         "SELECT id, decision_summary FROM wakes WHERE decision_summary IS NOT NULL AND decision_summary NOT LIKE ? "
         "ORDER BY id DESC LIMIT ?", (schedule.NO_AGENTS_PREFIX + "%", config.SHORT_TERM_WAKES)).fetchall()
@@ -655,6 +661,9 @@ Rythme : {snapshot.get('rythme') or 'n/d'}
 
 ### Stops et take profit proches du cours (à {config.NEAR_LEVEL_SESSIONS:.0f} jours de mouvement moyen du titre, ou moins ; pour information, pas un signal de vente)
 {near_levels_text(snapshot)}
+
+### Actions en retard durable sur {config.MOVE_BENCHMARK} (détenues depuis 3 mois au moins, {config.LAG_PTS} points de retard ou plus depuis l'achat ou sur 3 mois)
+{lag.text(snapshot)}
 
 {activity_text(since)}
 

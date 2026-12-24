@@ -25,7 +25,7 @@ import time
 from datetime import date, datetime, timedelta, timezone
 from decimal import ROUND_HALF_UP, Decimal
 
-from . import (alpaca, config, costs, data_sources, db, fiche, integrity, journal, memory, protections, schedule, screener,
+from . import (alpaca, config, costs, data_sources, db, fiche, integrity, journal, lag, memory, protections, schedule, screener,
                telegram, terminal_log)
 from .verify import NEEDS_APPROVAL, OK, SYMBOL_RE, MarketContext, verify_order
 
@@ -116,6 +116,8 @@ def market_info(symbols: list[str], long: bool = False) -> dict:
             "volume_moyen_iex_20j": int(sum(vols) / len(vols)) if vols else None,
         }
         if long:
+            # clôtures ajustées par jour (écart à SPY depuis l'achat) ; absent de snapshot.json
+            out[s]["clotures"] = {str(x.get("t", ""))[:10]: float(x["c"]) for x in all_bars}
             out[s].update(_long_changes(price, all_bars, today))
     return out
 
@@ -368,18 +370,7 @@ _NAMES = {"bull-analyst": "Bull", "bear-analyst": "Bear", "arbitre": "Arbitre"}
 
 def _holding_since(fills: list, symbols: list[str]) -> dict:
     """Date du premier achat de la ligne actuelle (la quantité détenue n'est pas retombée à zéro depuis)."""
-    qty: dict = {}
-    since: dict = {}
-    for f in fills:
-        sym = f.get("symbol")
-        if sym not in symbols:
-            continue
-        q = D(f.get("qty") or 0) * (1 if f.get("side") == "buy" else -1)
-        before = qty.get(sym, D(0))
-        if before <= D("0.00001") and q > 0:
-            since[sym] = str(f.get("transaction_time") or "")[:10]
-        qty[sym] = before + q
-    return since
+    return {s: v[0][0] for s, v in lag.lots(fills, symbols).items()}
 
 
 def _order_origin(o: dict) -> str:
@@ -475,10 +466,12 @@ def cmd_prepare(_args):
                   str(info.get(config.BENCHMARK, {}).get("dernier") or ""), wake_id))
     conn.commit()
     peak = conn.execute("SELECT MAX(CAST(equity AS REAL)) AS m FROM wakes").fetchone()["m"]
-    since, today = {}, date.today()
+    since, gaps, today = {}, {}, date.fromisoformat(wake_id[:10])
     if held:
         try:
-            since = _holding_since(alpaca.get_fills(), held)
+            held_lots = lag.lots(alpaca.get_fills(), held)
+            since = {s: v[0][0] for s, v in held_lots.items()}
+            gaps = {s: lag.gaps(info, s, v, today) for s, v in held_lots.items()}
         except Exception as e:  # information de confort : son absence ne bloque pas le réveil
             print(f"Ancienneté des positions indisponible ({type(e).__name__}).")
     fired = protections.triggered(conn)
@@ -511,6 +504,7 @@ def cmd_prepare(_args):
             "categorie": screener.category(p["symbol"]),
             "detenue_depuis": since.get(p["symbol"]),
             "detenue_depuis_jours": _days_held(since.get(p["symbol"]), today),
+            **gaps.get(p["symbol"], {}),
             **_stop_of(p, levels.get(p["symbol"]) or {}),
         } for p in state["positions"]],
         "ordres_ouverts": [{"symbole": o["symbol"], "sens": o["side"], "quantite": o["qty"], "type": o.get("type"),
@@ -523,6 +517,8 @@ def cmd_prepare(_args):
         "protections": {"niveaux_par_titre": levels, "evenements": protections_log,
                         "stop_de_secours": f"-{config.SAFETY_STOP_PCT:.0%} sous le prix d'achat moyen (actions et ETF ; ETF larges et monétaires exemptés)"},
     }
+    snapshot["retards_durables"] = lag.flagged(conn, snapshot, today)
+    _write_json(W / "retards.json", snapshot["retards_durables"])  # retenus à finish, comme les mouvements
     wake_day = date.fromisoformat(wake_id[:10])
     agents_due, agents_why = schedule.agents_due(conn, wake_day, snapshot)
     closed = "" if clock.get("is_open") else schedule.closed_text(conn, wake_day, snapshot, not _market_closed_all_day())
@@ -542,8 +538,8 @@ def cmd_prepare(_args):
     except Exception:
         snapshot["courbes_positions"] = {}
     # Le tableau de bord, les courbes et la macro sont écrits dans contexte.md : pas de copie dans snapshot.json (tokens)
-    frozen = {k: v for k, v in snapshot.items() if k not in ("tableau_de_bord", "courbes_positions", "mouvements_signales", "ventes_automatiques", "rythme")}
-    frozen["cours"] = {s: {k: v for k, v in c.items() if k not in ("var_par_seance", "mouvement_quotidien_pct")} for s, c in info.items()}
+    frozen = {k: v for k, v in snapshot.items() if k not in ("tableau_de_bord", "courbes_positions", "mouvements_signales", "ventes_automatiques", "rythme", "retards_durables")}
+    frozen["cours"] = {s: {k: v for k, v in c.items() if k not in ("var_par_seance", "mouvement_quotidien_pct", "clotures")} for s, c in info.items()}
     frozen["sources_externes"] = {k: v for k, v in snapshot["sources_externes"].items() if k != "macro"}
     _write_json(W / "snapshot.json", frozen)
     strategy_path = config.MEMORY_DIR / "strategie.md"
@@ -866,6 +862,7 @@ def cmd_finish(_args):
     conn.commit()
     if any((W / f"{n}.md").exists() and (W / f"{n}.md").read_text().strip() for n in ("bull", "bear")):
         memory.record_signalled(conn, wake_id[:10], _read_json(W / "mouvements.json", []))
+        lag.record(conn, wake_id[:10], _read_json(W / "retards.json", []))
         fired = _read_json(W / "declenchements.json", [])
         if fired:
             db.kv_set(conn, "declenchements_vus", max(fired))

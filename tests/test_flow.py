@@ -12,7 +12,7 @@ from decimal import Decimal
 from pathlib import Path
 from unittest import mock
 
-from trading import alpaca, cli, config, data_sources, db, integrity, memory, schedule, screener, telegram
+from trading import alpaca, cli, config, data_sources, db, integrity, lag, memory, schedule, screener, telegram
 
 
 class FakeBroker:
@@ -148,7 +148,7 @@ class TestFlow(unittest.TestCase):
         self.assertIn("## 1. Portefeuille", ctx)
         self.assertLess(ctx.index("| SGOV | monétaire | 60.0 %"), ctx.index("| MSFT |"))
         self.assertIn("| 90.00 → 100.00 | +11.1 % (+5.00 $) |", ctx)
-        self.assertIn("| 63.00 (-37.0 %, secours) |", ctx)            # pas de stop de l'IA : stop de secours à -30 %
+        self.assertIn("| 63.00 (-37.0 % = 740.0 j, secours) |", ctx)  # pas de stop de l'IA : stop de secours à -30 %
         self.assertIn("aucun (exempté)", ctx)
         self.assertIn("Répartition : monétaire 60.0 % · actions et autres ETF 0.1 % (dont", ctx)
         self.assertEqual(snap["positions"][1]["stop_origine"][:7], "secours")
@@ -369,6 +369,57 @@ class TestFlow(unittest.TestCase):
         self.assertIn("| Secteur / actif | Cours | Jour | 5 j | 20 j | 6 mois | 1 an | 5 ans |", ctx)
         snap = json.loads((self.tmp / "work" / "snapshot.json").read_text())
         self.assertIn("var_5a_pct", snap["cours"]["MSFT"])
+
+    def test_lag_behind_spy(self):
+        """Écart à SPY : par achat, vente partielle comprise ; signalé après 3 mois, au plus une fois toutes les 4 semaines."""
+        fill = lambda day, side, q, price: {"symbol": "MSFT", "side": side, "qty": q, "price": price, "transaction_time": f"{day}T20:14:00Z"}
+        fills = [fill("2026-01-05", "buy", "1", "50"), fill("2026-01-06", "sell", "1", "50"),   # ligne soldée : oubliée
+                 fill("2026-09-01", "buy", "1", "100"), fill("2026-11-02", "buy", "1", "100"), fill("2026-12-01", "sell", "1", "110")]
+        lots = lag.lots(fills, ["MSFT"])
+        self.assertEqual([(d, float(q), float(m)) for d, q, m in lots["MSFT"]], [("2026-09-01", 0.5, 50.0), ("2026-11-02", 0.5, 50.0)])
+        info = {"MSFT": {"dernier": 105, "clotures": {"2026-08-31": 98, "2026-09-01": 100, "2026-09-18": 102, "2026-11-02": 100}},
+                "SPY": {"dernier": 120, "clotures": {"2026-08-31": 99, "2026-09-01": 100, "2026-09-18": 100, "2026-11-02": 110}}}
+        g = lag.gaps(info, "MSFT", lots["MSFT"], date(2026, 12, 20))
+        self.assertEqual(g["ecart_spy_depuis_achat_pts"], -9.5)              # moyenne de 5 - 20 et de 5 - 9,1
+        self.assertEqual(g["ecart_spy_3_mois_pts"], -17.1)                   # 21/09 : dernière clôture connue, celle du 18
+        self.assertNotIn("ecart_spy_3_mois_pts", lag.gaps(info, "MSFT", lots["MSFT"], date(2026, 11, 20)))
+        self.assertEqual(lag.gaps(info, "MSFT", [("2025-01-02", 1, 1)], date(2026, 12, 20)).get("ecart_spy_depuis_achat_pts"), None)
+
+        conn = db.connect(":memory:")
+        pos = lambda sym, days, since, m3=None: {"symbole": sym, "detenue_depuis_jours": days, "pv_latente_pct": 5.0,
+                                                 "ecart_spy_depuis_achat_pts": since, "ecart_spy_3_mois_pts": m3}
+        snap = {"positions": [pos("MSFT", 110, -9.5, -17.1), pos("AAPL", 40, -25), pos("AMZN", 200, 12, -4),
+                              pos("TLT", 200, -30, -20), pos("VOO", 200, -30, -20)]}
+        self.assertEqual(lag.flagged(conn, snap, date(2027, 1, 7)), ["MSFT"])  # en gain, mais en retard
+        lag.record(conn, "2027-01-07", ["MSFT"])
+        self.assertEqual(lag.flagged(conn, snap, date(2027, 1, 7)), ["MSFT"])  # 2e réveil du jour : même liste
+        self.assertEqual(lag.flagged(conn, snap, date(2027, 1, 28)), [])
+        self.assertEqual(lag.flagged(conn, snap, date(2027, 2, 4)), ["MSFT"])
+        text = lag.text({**snap, "retards_durables": ["MSFT"]})
+        self.assertIn("**MSFT** : -9.5 pts depuis l'achat et -17.1 pts sur 3 mois par rapport à SPY ; détenu depuis 110 jours, plus-value latente +5.0 %", text)
+
+    def test_lag_reaches_the_context_and_is_recorded(self):
+        pos = [{"symbol": "MSFT", "qty": "0.3", "qty_available": "0.3", "avg_entry_price": "95", "current_price": "100",
+                "market_value": "30", "unrealized_plpc": "0.05"}]
+        fills = [{"symbol": "MSFT", "side": "buy", "qty": "0.3", "price": "95", "transaction_time": "2026-10-01T20:14:00Z"}]
+        read = lambda n: (self.tmp / "work" / n).read_text()
+        section = lambda: read("contexte.md").split("### Actions en retard durable")[1].split("###")[0]
+
+        def bars(symbols, **k):
+            return {s: [{"t": "2026-10-01T04:00:00Z", "c": 80 if s == "SPY" else 98, "h": 100, "l": 80, "v": 1}] for s in symbols}
+        with mock.patch.object(alpaca, "get_positions", lambda: pos), mock.patch.object(alpaca, "get_fills", lambda: fills), \
+                mock.patch.object(alpaca, "get_daily_bars", bars):
+            self.assertIn("Analystes :", self.run_cli("prepare", wake="2027-01-07T20:13Z"))
+            self.assertIn("**MSFT**", section())
+            self.assertIn("(3 mois : ", read("contexte.md"))
+            snap = read("snapshot.json")
+            self.assertIn("ecart_spy_depuis_achat_pts", snap)
+            self.assertNotIn("clotures", snap)
+            (self.tmp / "work" / "bull.md").write_text("rapport")
+            (self.tmp / "work" / "decision.md").write_text("**Décision** : gardé")
+            self.run_cli("finish", wake="2027-01-07T20:13Z")
+            self.run_cli("prepare", wake="2027-01-14T20:13Z")
+            self.assertIn("Aucune.", section())
 
     def test_triggered_stop_is_shown_clearly_and_once(self):
         section = lambda: (self.tmp / "work" / "contexte.md").read_text().split("### Stops et take profit déclenchés")[1].split("###")[0]

@@ -156,6 +156,11 @@ MOVE_WATCH_PTS = (5, 10)                     # watchlist : simples pistes
 MOVE_ABSOLUTE_PCT = (3, 7)
 MOVE_BENCHMARK = "SPY"
 
+# --- Retard durable sur SPY (rubrique « Actions en retard durable » du contexte), idée d'Ilyes du 24/12/2026 ---
+LAG_DAYS = 90                                # détenue depuis au moins 3 mois
+LAG_PTS = 10                                 # points de retard, depuis l'achat ou sur 3 mois
+LAG_REPEAT_DAYS = 28                         # un même titre revient au plus une fois toutes les 4 semaines
+
 # --- Mémoire hiérarchique : nombre de résumés injectés à chaque réveil ---------
 MEMORY_WINDOWS = [
     ("annual", 3, "MÉMOIRE LONG TERME (ANNUELLE)"),
