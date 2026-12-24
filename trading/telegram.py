@@ -21,7 +21,7 @@ import urllib.request
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
-from . import config, db
+from . import config, db, schedule
 
 API = "https://api.telegram.org/bot{token}/{method}"
 ANSWER_RE = re.compile(r"\b(OUI|NON)\s+([A-Z0-9]{6})\b", re.IGNORECASE)
@@ -69,8 +69,9 @@ def money(x) -> str:
 
 
 def wake_summary(snap: dict, wake_id: str, executions: list, prot_log: list, decision: str,
-                 cost_line: str, usage: dict, limit: int = 3900) -> str:
-    """Message de fin de réveil, aéré : une section par bloc, une ligne vide entre chaque paragraphe."""
+                 cost_line: str, usage: dict, limit: int = 3900) -> list[str]:
+    """Message de fin de réveil, aéré : une section par bloc, une ligne vide entre chaque paragraphe.
+    Deux messages si la décision est trop longue pour un seul ; au-delà, la fin est dans le carnet de bord."""
     compte = snap.get("compte", {})
     when = str(snap.get("horodatage_paris", wake_id))
     m = re.match(r"\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})", when)
@@ -86,19 +87,29 @@ def wake_summary(snap: dict, wake_id: str, executions: list, prot_log: list, dec
     names = {"bull-analyst": "Bull", "bear-analyst": "Bear", "arbitre": "Arbitre"}
     tools = [f"🔎 {names.get(a, a)} : " + ", ".join(f"{v} {k}" for k, v in row.items()) for a, row in usage.items() if row]
     tail = "<b>Coût IA et outils</b>\n💶 " + esc(cost_line) + ("\n" + "\n".join(esc(t) for t in tools) if tools else "")
+    no_agents = decision.startswith(schedule.NO_AGENTS_PREFIX)
+    if no_agents:  # le titre du bloc le dit déjà
+        decision = decision[len(schedule.NO_AGENTS_PREFIX):].lstrip(" :")
+        decision = decision[:1].upper() + decision[1:]
     paras = [part for x in decision.strip().splitlines() if x.strip()
              for part in md_bold(x.strip()).replace(". <b>", ".\n\n<b>").split("\n\n")]
-    room = limit - len("\n\n".join(sections + [tail])) - 40
-    kept = []
-    for para in paras:
-        if len("\n\n".join(kept + [para])) > room:
-            kept.append("<i>… suite dans le carnet de bord.</i>")
-            break
-        kept.append(para)
-    if kept:
-        sections.append("<b>Décision de l'Arbitre</b>\n\n" + "\n\n".join(kept))
-    sections.append(tail)
-    return "\n\n".join(sections)
+    if paras:
+        title = "Jour sans agents" if no_agents else "Décision de l'Arbitre"
+        sections.append(f"<b>{title}</b>")
+    whole = "\n\n".join(sections + paras + [tail])
+    if len(whole) <= limit:
+        return [whole]
+
+    def fill(blocks: list[str], room: int) -> list[str]:
+        """Ajoute à blocks les paragraphes suivants qui tiennent dans room ; ce qui reste demeure dans paras."""
+        while paras and len("\n\n".join(blocks + [paras[0]])) <= room:
+            blocks.append(paras.pop(0))
+        return blocks
+    first = fill(sections, limit)
+    second = fill([f"📒 <b>Réveil du {esc(when)} (suite)</b>"], limit - len(tail) - 45)
+    if paras:
+        second.append("<i>… suite dans le carnet de bord.</i>")
+    return ["\n\n".join(first), "\n\n".join(second + [tail])]
 
 
 def send(text: str, approval_code: str | None = None, html: bool = False) -> bool:

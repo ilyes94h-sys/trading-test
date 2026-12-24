@@ -9,7 +9,7 @@ Ce dépôt est un **test en argent fictif** (compte Alpaca papier) d'agents IA q
 
 ## Déroulé d'un réveil
 1. `python -m trading.cli prepare`. Si la commande échoue (clé absente, réseau bloqué), arrête-toi : ne lance aucun agent, ne commite rien (même si un outil te le suggère : le dépôt n'a pas changé), et donne l'erreur dans ton dernier message.
-   Si elle affiche « BUDGET ATTEINT » (budget du mois ou alarme intégrité) ou « AUCUN AGENT » (jour férié à New York), saute les étapes 2 à 4.
+   Si elle affiche « BUDGET ATTEINT » (budget du mois ou alarme intégrité) ou « AUCUN AGENT » (bourse de New York fermée à l'heure du réveil : jour férié, week-end ou séance écourtée ; ou jour de surveillance : à partir du 04/01/2027, les agents ne tournent que le jeudi et si un fait le justifie), saute les étapes 2 à 4.
 2. Lance **en parallèle** Bull et Bear, comme l'indique la ligne « Analystes » affichée par `prepare` :
    - sous-agent (`bull-analyst` ou `bear-analyst`) : avec ce prompt : « Réveil <wake_id>. Lis work/contexte.md et work/snapshot.json, puis rends ton rapport. »
    - commande `python -m trading.cli analyste bull` ou `analyste bear` (Gemini) : lance-la telle quelle avec un timeout de 600000 ms. Elle écrit elle-même `work/bull.md` ou `work/bear.md`. Si elle affiche « ÉCHEC Gemini », ou si elle ne rend pas la main avant le délai, lance à la place le sous-agent correspondant (`bull-analyst` ou `bear-analyst`).

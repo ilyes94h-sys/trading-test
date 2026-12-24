@@ -25,7 +25,7 @@ import time
 from datetime import date, datetime, timedelta, timezone
 from decimal import ROUND_HALF_UP, Decimal
 
-from . import (alpaca, config, costs, data_sources, db, fiche, integrity, journal, memory, protections, screener,
+from . import (alpaca, config, costs, data_sources, db, fiche, integrity, journal, lag, memory, protections, schedule, screener,
                telegram, terminal_log)
 from .verify import NEEDS_APPROVAL, OK, SYMBOL_RE, MarketContext, verify_order
 
@@ -116,6 +116,8 @@ def market_info(symbols: list[str], long: bool = False) -> dict:
             "volume_moyen_iex_20j": int(sum(vols) / len(vols)) if vols else None,
         }
         if long:
+            # clôtures ajustées par jour (écart à SPY depuis l'achat) ; absent de snapshot.json
+            out[s]["clotures"] = {str(x.get("t", ""))[:10]: float(x["c"]) for x in all_bars}
             out[s].update(_long_changes(price, all_bars, today))
     return out
 
@@ -368,18 +370,7 @@ _NAMES = {"bull-analyst": "Bull", "bear-analyst": "Bear", "arbitre": "Arbitre"}
 
 def _holding_since(fills: list, symbols: list[str]) -> dict:
     """Date du premier achat de la ligne actuelle (la quantité détenue n'est pas retombée à zéro depuis)."""
-    qty: dict = {}
-    since: dict = {}
-    for f in fills:
-        sym = f.get("symbol")
-        if sym not in symbols:
-            continue
-        q = D(f.get("qty") or 0) * (1 if f.get("side") == "buy" else -1)
-        before = qty.get(sym, D(0))
-        if before <= D("0.00001") and q > 0:
-            since[sym] = str(f.get("transaction_time") or "")[:10]
-        qty[sym] = before + q
-    return since
+    return {s: v[0][0] for s, v in lag.lots(fills, symbols).items()}
 
 
 def _order_origin(o: dict) -> str:
@@ -475,10 +466,12 @@ def cmd_prepare(_args):
                   str(info.get(config.BENCHMARK, {}).get("dernier") or ""), wake_id))
     conn.commit()
     peak = conn.execute("SELECT MAX(CAST(equity AS REAL)) AS m FROM wakes").fetchone()["m"]
-    since, today = {}, date.today()
+    since, gaps, today = {}, {}, date.fromisoformat(wake_id[:10])
     if held:
         try:
-            since = _holding_since(alpaca.get_fills(), held)
+            held_lots = lag.lots(alpaca.get_fills(), held)
+            since = {s: v[0][0] for s, v in held_lots.items()}
+            gaps = {s: lag.gaps(info, s, v, today) for s, v in held_lots.items()}
         except Exception as e:  # information de confort : son absence ne bloque pas le réveil
             print(f"Ancienneté des positions indisponible ({type(e).__name__}).")
     fired = protections.triggered(conn)
@@ -511,6 +504,7 @@ def cmd_prepare(_args):
             "categorie": screener.category(p["symbol"]),
             "detenue_depuis": since.get(p["symbol"]),
             "detenue_depuis_jours": _days_held(since.get(p["symbol"]), today),
+            **gaps.get(p["symbol"], {}),
             **_stop_of(p, levels.get(p["symbol"]) or {}),
         } for p in state["positions"]],
         "ordres_ouverts": [{"symbole": o["symbol"], "sens": o["side"], "quantite": o["qty"], "type": o.get("type"),
@@ -523,12 +517,18 @@ def cmd_prepare(_args):
         "protections": {"niveaux_par_titre": levels, "evenements": protections_log,
                         "stop_de_secours": f"-{config.SAFETY_STOP_PCT:.0%} sous le prix d'achat moyen (actions et ETF ; ETF larges et monétaires exemptés)"},
     }
+    snapshot["retards_durables"] = lag.flagged(conn, snapshot, today)
+    _write_json(W / "retards.json", snapshot["retards_durables"])  # retenus à finish, comme les mouvements
+    wake_day = date.fromisoformat(wake_id[:10])
+    agents_due, agents_why = schedule.agents_due(conn, wake_day, snapshot)
+    closed = "" if clock.get("is_open") else schedule.closed_text(conn, wake_day, snapshot, not _market_closed_all_day())
+    snapshot["rythme"] = f"{closed}." if closed else schedule.rhythm_text(wake_day, agents_why)
     # Sources externes (facultatives : « indisponible » si clé absente ou erreur)
     movers = memory.mover_symbols(snapshot)
     _write_json(W / "mouvements.json", movers)  # retenus à finish : un même mouvement n'est signalé qu'une fois
     snapshot["sources_externes"] = {
         "_avertissement": data_sources.UNTRUSTED_NOTE,
-        "actualites_3_jours": data_sources.news(sorted(set(held) | set(movers))[:20]),
+        "actualites_recentes": data_sources.news(sorted(set(held) | set(movers))[:20], days=schedule.news_days(wake_day)),
         "macro": data_sources.macro(),
         "resultats_14_jours": data_sources.earnings_calendar(sorted(set(held) | set(watch))),
     }
@@ -538,8 +538,8 @@ def cmd_prepare(_args):
     except Exception:
         snapshot["courbes_positions"] = {}
     # Le tableau de bord, les courbes et la macro sont écrits dans contexte.md : pas de copie dans snapshot.json (tokens)
-    frozen = {k: v for k, v in snapshot.items() if k not in ("tableau_de_bord", "courbes_positions", "mouvements_signales", "ventes_automatiques")}
-    frozen["cours"] = {s: {k: v for k, v in c.items() if k not in ("var_par_seance", "mouvement_quotidien_pct")} for s, c in info.items()}
+    frozen = {k: v for k, v in snapshot.items() if k not in ("tableau_de_bord", "courbes_positions", "mouvements_signales", "ventes_automatiques", "rythme", "retards_durables")}
+    frozen["cours"] = {s: {k: v for k, v in c.items() if k not in ("var_par_seance", "mouvement_quotidien_pct", "clotures")} for s, c in info.items()}
     frozen["sources_externes"] = {k: v for k, v in snapshot["sources_externes"].items() if k != "macro"}
     _write_json(W / "snapshot.json", frozen)
     strategy_path = config.MEMORY_DIR / "strategie.md"
@@ -569,21 +569,22 @@ def cmd_prepare(_args):
         telegram.send(f"🚨 ALARME INTÉGRITÉ (réveil {wake_id})\n{why}\n\nAucun ordre ne partira tant que ce n'est pas réglé. "
                       "Si tu as toi-même changé les règles, mets à jour RISK_FILES_SHA256 dans l'environnement « trading ».")
         _write_json(W / "intents.json", {"orders": []})
-        (W / "decision.md").write_text(f"**Décision** : alarme intégrité, aucun agent lancé et aucun ordre passé. {why}")
+        (W / "decision.md").write_text(f"{schedule.NO_AGENTS_PREFIX} : alarme intégrité, aucun agent lancé et aucun ordre passé. {why}")
         print(f"ALARME INTÉGRITÉ : {why}")
         print("BUDGET ATTEINT : ne lance aucun agent, passe directement à execute puis finish.")
     elif budget["mode"] == "arrêt":
         _write_json(W / "intents.json", {"orders": []})
-        (W / "decision.md").write_text("**Décision** : plafond du budget IA du mois atteint, aucun agent lancé. "
+        (W / "decision.md").write_text(f"{schedule.NO_AGENTS_PREFIX} : plafond du budget IA du mois atteint, aucun agent lancé. "
                                        "Positions conservées sans changement.")
         print("BUDGET ATTEINT : ne lance aucun agent, passe directement à execute puis finish.")
-    elif _market_closed_all_day():
+    elif closed or not agents_due:
+        why = closed or f"{agents_why}. Prochain réveil des agents : {schedule.next_planned(wake_day)}"
         _write_json(W / "intents.json", {"orders": []})
-        (W / "decision.md").write_text("**Décision** : la bourse de New York est fermée toute la journée (jour férié), "
-                                       "aucun agent lancé. Positions conservées sans changement.")
-        print("AUCUN AGENT : bourse de New York fermée aujourd'hui (jour férié). Passe directement à execute puis finish.")
+        (W / "decision.md").write_text(f"{schedule.NO_AGENTS_PREFIX} : {why[0].lower() + why[1:]}.")
+        print(f"AUCUN AGENT : {why[0].lower() + why[1:]}. Passe directement à execute puis finish.")
     agents_tonight = not (W / "decision.md").exists()
     if agents_tonight:
+        print(agents_why + ".")
         try:  # calcul une fois par réveil ; une panne ici n'empêche pas le réveil
             print(screener.build_cache(W, memory.paris_today()))
         except Exception as e:
@@ -606,7 +607,7 @@ def cmd_prepare(_args):
 
 
 def _market_closed_all_day() -> bool:
-    """Jour férié à New York (pas de séance du tout, ni même écourtée) : les agents ne servent à rien ce soir.
+    """Aucune séance à New York aujourd'hui, ni même écourtée (jour férié ou week-end).
     Calendrier injoignable : on fait comme si la bourse était ouverte."""
     try:
         from zoneinfo import ZoneInfo
@@ -850,7 +851,7 @@ def cmd_finish(_args):
     conn = db.connect()
     decision = (W / "decision.md").read_text() if (W / "decision.md").exists() else ""
     if not decision.strip():
-        decision = "**Décision** : aucune (l'Arbitre n'a pas rendu de résumé, réveil incomplet). Aucun nouvel ordre."
+        decision = f"**Décision** : aucune (l'Arbitre n'a pas rendu de résumé, {schedule.INCOMPLETE}). Aucun nouvel ordre."
         (W / "decision.md").write_text(decision)
         print("ATTENTION : work/decision.md manquant, réveil enregistré comme incomplet.")
     conn.execute("UPDATE wakes SET decision_summary=?, bull_report=?, bear_report=?, finished_at=? WHERE id=?",
@@ -861,6 +862,7 @@ def cmd_finish(_args):
     conn.commit()
     if any((W / f"{n}.md").exists() and (W / f"{n}.md").read_text().strip() for n in ("bull", "bear")):
         memory.record_signalled(conn, wake_id[:10], _read_json(W / "mouvements.json", []))
+        lag.record(conn, wake_id[:10], _read_json(W / "retards.json", []))
         fired = _read_json(W / "declenchements.json", [])
         if fired:
             db.kv_set(conn, "declenchements_vus", max(fired))
@@ -917,7 +919,7 @@ def cmd_finish(_args):
     total_usd = sum((v["cost_usd"] for k, v in wake_costs.items() if not k.endswith(costs.GEMINI_SUFFIX)), Decimal(0))
     _write_json(W / "couts.json", {k: {**v, "cost_usd": str(v["cost_usd"])} for k, v in wake_costs.items()})
     shutil.copy2(W / "couts.json", dest / "couts.json")
-    usage = _tool_usage(W)
+    usage = {} if decision.startswith(schedule.NO_AGENTS_PREFIX) else _tool_usage(W)  # jour sans agents : aucun outil
     _write_json(dest / "outils.json", usage)
     try:  # détail des commandes et de leurs résultats, pour qu'Ilyes puisse les relire (aucun token)
         log = terminal_log.build(W, wake_id)
@@ -950,8 +952,8 @@ def cmd_finish(_args):
         tg_cost += " (coût non mesuré)"
     if gem_line:
         tg_cost += f"\n🔷 Gemini (hors budget) : {costs.eur(gem_usd)} € ce réveil · {proj['gemini_mois']} € ce mois"
-    telegram.send(telegram.wake_summary(snap, wake_id, _read_json(W / "execution.json", []), prot_log, decision,
-                                        tg_cost, usage), html=True)
+    for message in telegram.wake_summary(snap, wake_id, _read_json(W / "execution.json", []), prot_log, decision, tg_cost, usage):
+        telegram.send(message, html=True)
     print(cost_line)
     print(usage_line)
     if grants:

@@ -12,7 +12,7 @@ from decimal import Decimal
 from pathlib import Path
 from unittest import mock
 
-from trading import alpaca, cli, config, data_sources, db, integrity, memory, screener
+from trading import alpaca, cli, config, data_sources, db, integrity, lag, memory, schedule, screener, telegram
 
 
 class FakeBroker:
@@ -56,7 +56,7 @@ class TestFlow(unittest.TestCase):
             mock.patch.object(alpaca, "get_account", b.account),
             mock.patch.object(alpaca, "get_positions", lambda: []),
             mock.patch.object(alpaca, "get_open_orders", lambda: []),
-            mock.patch.object(alpaca, "get_clock", lambda: {"is_open": False, "next_open": "x", "next_close": "y"}),
+            mock.patch.object(alpaca, "get_clock", lambda: {"is_open": True, "next_open": "x", "next_close": "y"}),
             mock.patch.object(alpaca, "is_trading_day", lambda d: True),
             mock.patch.object(alpaca, "get_asset", lambda s: {"tradable": True, "status": "active", "exchange": "NASDAQ"}),
             mock.patch.object(alpaca, "get_snapshots", b.snapshots),
@@ -148,7 +148,7 @@ class TestFlow(unittest.TestCase):
         self.assertIn("## 1. Portefeuille", ctx)
         self.assertLess(ctx.index("| SGOV | monétaire | 60.0 %"), ctx.index("| MSFT |"))
         self.assertIn("| 90.00 → 100.00 | +11.1 % (+5.00 $) |", ctx)
-        self.assertIn("| 63.00 (-37.0 %, secours) |", ctx)            # pas de stop de l'IA : stop de secours à -30 %
+        self.assertIn("| 63.00 (-37.0 % = 740.0 j, secours) |", ctx)  # pas de stop de l'IA : stop de secours à -30 %
         self.assertIn("aucun (exempté)", ctx)
         self.assertIn("Répartition : monétaire 60.0 % · actions et autres ETF 0.1 % (dont", ctx)
         self.assertEqual(snap["positions"][1]["stop_origine"][:7], "secours")
@@ -227,7 +227,8 @@ class TestFlow(unittest.TestCase):
         self.assertIn("AMZN → pending_approval", out)    # 26 % : cumul dépassé
 
     def test_us_holiday_runs_no_agent(self):
-        with mock.patch.object(alpaca, "is_trading_day", lambda d: False):
+        shut = mock.patch.object(alpaca, "get_clock", lambda: {"is_open": False, "next_open": "x", "next_close": "y"})
+        with mock.patch.object(alpaca, "is_trading_day", lambda d: False), shut:
             out = self.run_cli("prepare")
         self.assertIn("AUCUN AGENT", out)
         self.assertNotIn("Analystes :", out)
@@ -235,6 +236,134 @@ class TestFlow(unittest.TestCase):
         self.assertEqual(json.loads((self.tmp / "work" / "intents.json").read_text()), {"orders": []})
         with mock.patch.object(alpaca, "is_trading_day", mock.Mock(side_effect=OSError("hors ligne"))):
             self.assertNotIn("AUCUN AGENT", self.run_cli("prepare"))   # calendrier injoignable : réveil normal
+
+    def test_closed_market_postpones_the_agents(self):
+        """Week-end, jour férié, séance écourtée : pas d'agents, et le réveil dû ou la vente pas encore vue sont rattrapés."""
+        read = lambda n: (self.tmp / "work" / n).read_text()
+        messages = []
+        clock = lambda is_open: mock.patch.object(alpaca, "get_clock", lambda: {"is_open": is_open, "next_open": "x", "next_close": "y"})
+
+        def day(wake, is_open=True, trading_day=True):
+            with clock(is_open), mock.patch.object(alpaca, "is_trading_day", lambda d: trading_day), \
+                    mock.patch.object(telegram, "send", lambda text, *a, **k: messages.append(text) or True):
+                out = self.run_cli("prepare", wake=wake)
+                if "Analystes :" in out:
+                    (self.tmp / "work" / "bull.md").write_text("rapport")
+                    (self.tmp / "work" / "decision.md").write_text(f"**Décision** : thèse du {wake[:10]}")
+                self.run_cli("finish", wake=wake)
+            return out
+
+        self.assertIn("Analystes :", day("2026-12-31T20:13Z"))
+        day("2027-01-01T20:13Z", is_open=False, trading_day=False)             # férié, puis rythme hebdomadaire dès lundi
+        self.assertIn("(jour férié). Prochain réveil des agents : jeudi 07/01.", read("decision.md"))
+        self.assertIn("<b>Jour sans agents</b>\n\nBourse de New York fermée", messages[-1])
+        self.assertNotIn("Décision de l'Arbitre", messages[-1])
+        self.assertNotIn("🔎", messages[-1])                                   # aucun outil utilisé : pas de lignes à zéro
+        out = day("2027-01-07T20:13Z", is_open=False)                          # jeudi à séance écourtée
+        self.assertIn("AUCUN AGENT : bourse de New York déjà fermée à cette heure", out)
+        self.assertIn("Prochain réveil des agents : prochain jour de bourse.", read("decision.md"))
+        self.assertIn("rattrapage du jeudi 07/01", day("2027-01-08T20:13Z"))
+        ctx = read("contexte.md")
+        self.assertNotIn(schedule.NO_AGENTS_PREFIX, ctx)
+        self.assertNotIn("jour férié)", ctx)
+        self.assertNotIn(schedule.NO_AGENTS_PREFIX, (self.tmp / "carnet_de_bord.md").read_text())
+        conn = db.connect()
+        self.assertEqual(memory.compute_metrics(conn, date(2026, 12, 31), date(2027, 1, 8))["reveils"], 2)
+        # vente notée après le passage des agents : rien le samedi, réveil exceptionnel le lundi, titre cité une seule fois
+        for i in range(2):
+            conn.execute("INSERT INTO orders(wake_id, created_at, updated_at, symbol, side, qty, limit_price, status, reason, client_order_id) "
+                         "VALUES ('2027-01-08T20:13Z', '', '', 'MSFT', 'sell', '0.3', '99', 'filled', 'Stop 100 franchi', ?)", (f"tt-stop-MSFT-{i}",))
+        conn.commit()
+        out = day("2027-01-09T20:13Z", is_open=False, trading_day=False)
+        self.assertIn("(week-end). Prochain réveil des agents : prochain jour de bourse.", out)
+        self.assertIn("\nRéveil exceptionnel : vente automatique de MSFT.\n", day("2027-01-11T20:13Z"))
+        self.assertIn("AUCUN AGENT : jour de surveillance", day("2027-01-12T20:13Z"))   # vente déjà vue
+
+    def test_weekly_agents_with_daily_watch(self):
+        held = lambda price: [{"symbol": "MSFT", "qty": "0.3", "qty_available": "0.3", "avg_entry_price": "100",
+                               "current_price": price, "market_value": "30", "unrealized_plpc": "0"}]
+        read = lambda n: (self.tmp / "work" / n).read_text()
+
+        def full_wake(wake):
+            out = self.run_cli("prepare", wake=wake)
+            (self.tmp / "work" / "bull.md").write_text("rapport")
+            (self.tmp / "work" / "decision.md").write_text(f"**Décision** : thèse du {wake[:10]}")
+            self.run_cli("finish", wake=wake)
+            return out
+
+        with mock.patch.object(alpaca, "get_positions", lambda: held("100")), mock.patch.object(alpaca, "get_fills", lambda: []):
+            full_wake("2026-12-31T20:13Z")                                    # encore quotidien
+            self.assertIn("Réveil quotidien. À partir du 04/01/2027", read("contexte.md"))
+            out = self.run_cli("prepare", wake="2027-01-04T20:13Z")           # lundi : le script seul
+            self.assertIn("AUCUN AGENT : jour de surveillance", out)
+            self.assertNotIn("Analystes :", out)
+            self.assertIn("jeudi 07/01", read("decision.md"))
+            self.assertEqual(json.loads(read("intents.json")), {"orders": []})
+            self.run_cli("execute", wake="2027-01-04T20:13Z")
+            self.run_cli("finish", wake="2027-01-04T20:13Z")
+            out = full_wake("2027-01-07T20:13Z")                              # jeudi : réveil complet
+            self.assertIn("Analystes :", out)
+            ctx = read("contexte.md")
+            self.assertIn("Rythme : Réveil hebdomadaire. Prochain réveil des agents : jeudi 14/01", ctx)
+            self.assertIn("thèse du 2026-12-31", ctx)                          # la mémoire garde les vrais réveils
+            self.assertNotIn(schedule.NO_AGENTS_PREFIX, ctx)                         # et écarte les jours sans agents
+            self.assertNotIn(schedule.NO_AGENTS_PREFIX, (self.tmp / "carnet_de_bord.md").read_text())
+            self.assertIn("AUCUN AGENT", self.run_cli("prepare", wake="2027-01-08T20:13Z"))
+            # stop franchi, marché ouvert : le script vend et réveille les agents le soir même
+            with mock.patch.object(alpaca, "get_positions", lambda: held("60")), \
+                    mock.patch.object(alpaca, "get_clock", lambda: {"is_open": True, "next_open": "x", "next_close": "y"}):
+                out = self.run_cli("prepare", wake="2027-01-11T20:13Z")
+            self.assertIn("Réveil exceptionnel : vente automatique de MSFT", out)
+            self.assertIn("Analystes :", out)
+
+    def test_no_weekly_summary_once_agents_run_weekly(self):
+        conn = db.connect(":memory:")
+        for day in ("2026-12-28", "2027-01-07", "2027-01-14", "2027-01-21", "2027-01-28"):
+            conn.execute("INSERT INTO wakes(id, started_at, equity) VALUES (?, '', '3000')", (f"{day}T20:13Z",))
+        keys = lambda d: [x["period_key"] for x in memory.due_summaries(conn, today=d)]
+        self.assertIn("2026-W53", keys(date(2027, 1, 7)))                     # dernière semaine de réveils quotidiens
+        for item in memory.due_summaries(conn, today=date(2027, 1, 7)):
+            memory.save_summary(conn, item, f"bilan {item['period_key']}", "leçon")
+        self.assertIn("bilan 2026-W53", memory.build_hierarchical_memory(conn))
+        self.assertFalse([k for k in keys(date(2027, 1, 14)) if "-W" in k])   # la décision du jeudi suffit
+        self.assertIn("2027-01", keys(date(2027, 2, 4)))                      # le résumé du mois reste demandé
+        self.assertFalse([k for k in keys(date(2027, 2, 4)) if "-W" in k])
+        conn.execute("INSERT INTO wakes(id, started_at) VALUES ('2027-02-11T20:13Z', '')")
+        text = memory.build_hierarchical_memory(conn)
+        self.assertNotIn("bilan 2026-W53", text)                              # vieux résumé hebdomadaire effacé
+        self.assertIn("bilan 2026-12", text)                                  # celui du mois reste
+
+    def test_weekly_schedule_rules(self):
+        conn = db.connect(":memory:")
+
+        def wake(day, bull="rapport", text="**Décision** : rien"):
+            conn.execute("INSERT INTO wakes(id, started_at, bull_report, decision_summary) VALUES (?, '', ?, ?)",
+                         (f"{day}T20:13Z", bull, text))
+        due = lambda d, snap=None: schedule.agents_due(conn, date.fromisoformat(d), snap or {})
+        wake("2027-01-07")
+        self.assertFalse(due("2027-01-13")[0])
+        wake("2027-01-14", bull=None, text="**Décision** : alarme intégrité")  # jeudi raté : rattrapé vendredi, ou lundi
+        self.assertEqual(due("2027-01-15"), (True, "Réveil hebdomadaire (rattrapage du jeudi 14/01)"))
+        self.assertTrue(due("2027-01-18")[0])
+        wake("2027-01-15", text=f"**Décision** : aucune ({schedule.INCOMPLETE})")  # l'Arbitre n'a rien rendu : encore à faire
+        self.assertTrue(due("2027-01-18")[0])
+        wake("2027-01-18")
+        self.assertFalse(due("2027-01-19")[0])
+        self.assertTrue(due("2027-01-21")[0])                                 # le jeudi suivant reste prévu
+        snap = lambda day: {"positions": [{"symbole": "AVGO"}, {"symbole": "SPY"}, {"symbole": "TLT"}],
+                            "cours": {"SPY": {"var_jour_pct": -1.0}, "AVGO": {"var_jour_pct": day}, "TLT": {"var_jour_pct": 0.5}}}
+        self.assertFalse(due("2027-01-19", snap(-8.5))[0])                     # le marché explique une partie de la baisse
+        self.assertFalse(due("2027-01-19", snap(12.0))[0])                     # une forte hausse attend le jeudi
+        ok, why = due("2027-01-19", snap(-9.0))
+        self.assertTrue(ok)
+        self.assertEqual(why, "Réveil exceptionnel : AVGO -9.0 % aujourd'hui, contre -1.0 % pour SPY")
+        fall = snap(0.0)
+        fall["cours"]["TLT"]["var_jour_pct"] = -4.9
+        self.assertFalse(due("2027-01-19", fall)[0])
+        fall["cours"]["TLT"]["var_jour_pct"] = -5.0
+        self.assertEqual(due("2027-01-19", fall)[1], "Réveil exceptionnel : TLT -5.0 % aujourd'hui")
+        rally = {"positions": [{"symbole": "AVGO"}], "cours": {"SPY": {"var_jour_pct": 9.0}, "AVGO": {"var_jour_pct": 0.5}}}
+        self.assertFalse(due("2027-01-19", rally)[0])                          # pas une chute : le marché monte sans lui
 
     def test_long_changes_6_months_1_year_5_years(self):
         bars = [{"t": "2021-12-15T05:00:00Z", "c": 50}, {"t": "2025-12-12T05:00:00Z", "c": 80},
@@ -249,13 +378,65 @@ class TestFlow(unittest.TestCase):
         snap = json.loads((self.tmp / "work" / "snapshot.json").read_text())
         self.assertIn("var_5a_pct", snap["cours"]["MSFT"])
 
+    def test_lag_behind_spy(self):
+        """Écart à SPY : par achat, vente partielle comprise ; signalé après 3 mois, au plus une fois toutes les 4 semaines."""
+        fill = lambda day, side, q, price: {"symbol": "MSFT", "side": side, "qty": q, "price": price, "transaction_time": f"{day}T20:14:00Z"}
+        fills = [fill("2026-01-05", "buy", "1", "50"), fill("2026-01-06", "sell", "1", "50"),   # ligne soldée : oubliée
+                 fill("2026-09-01", "buy", "1", "100"), fill("2026-11-02", "buy", "1", "100"), fill("2026-12-01", "sell", "1", "110")]
+        lots = lag.lots(fills, ["MSFT"])
+        self.assertEqual([(d, float(q), float(m)) for d, q, m in lots["MSFT"]], [("2026-09-01", 0.5, 50.0), ("2026-11-02", 0.5, 50.0)])
+        info = {"MSFT": {"dernier": 105, "clotures": {"2026-08-31": 98, "2026-09-01": 100, "2026-09-18": 102, "2026-11-02": 100}},
+                "SPY": {"dernier": 120, "clotures": {"2026-08-31": 99, "2026-09-01": 100, "2026-09-18": 100, "2026-11-02": 110}}}
+        g = lag.gaps(info, "MSFT", lots["MSFT"], date(2026, 12, 20))
+        self.assertEqual(g["ecart_spy_depuis_achat_pts"], -9.5)              # moyenne de 5 - 20 et de 5 - 9,1
+        self.assertEqual(g["ecart_spy_3_mois_pts"], -17.1)                   # 21/09 : dernière clôture connue, celle du 18
+        self.assertNotIn("ecart_spy_3_mois_pts", lag.gaps(info, "MSFT", lots["MSFT"], date(2026, 11, 20)))
+        self.assertEqual(lag.gaps(info, "MSFT", [("2025-01-02", 1, 1)], date(2026, 12, 20)).get("ecart_spy_depuis_achat_pts"), None)
+
+        conn = db.connect(":memory:")
+        pos = lambda sym, days, since, m3=None: {"symbole": sym, "detenue_depuis_jours": days, "pv_latente_pct": 5.0,
+                                                 "ecart_spy_depuis_achat_pts": since, "ecart_spy_3_mois_pts": m3}
+        snap = {"positions": [pos("MSFT", 110, -9.5, -17.1), pos("AAPL", 40, -25), pos("AMZN", 200, 12, -4),
+                              pos("TLT", 200, -30, -20), pos("VOO", 200, -30, -20)]}
+        self.assertEqual(lag.flagged(conn, snap, date(2027, 1, 7)), ["MSFT"])  # en gain, mais en retard
+        lag.record(conn, "2027-01-07", ["MSFT"])
+        self.assertEqual(lag.flagged(conn, snap, date(2027, 1, 7)), ["MSFT"])  # 2e réveil du jour : même liste
+        self.assertEqual(lag.flagged(conn, snap, date(2027, 1, 28)), [])
+        self.assertEqual(lag.flagged(conn, snap, date(2027, 2, 4)), ["MSFT"])
+        text = lag.text({**snap, "retards_durables": ["MSFT"]})
+        self.assertIn("**MSFT** : -9.5 pts depuis l'achat et -17.1 pts sur 3 mois par rapport à SPY ; détenu depuis 110 jours, plus-value latente +5.0 %", text)
+
+    def test_lag_reaches_the_context_and_is_recorded(self):
+        pos = [{"symbol": "MSFT", "qty": "0.3", "qty_available": "0.3", "avg_entry_price": "95", "current_price": "100",
+                "market_value": "30", "unrealized_plpc": "0.05"}]
+        fills = [{"symbol": "MSFT", "side": "buy", "qty": "0.3", "price": "95", "transaction_time": "2026-10-01T20:14:00Z"}]
+        read = lambda n: (self.tmp / "work" / n).read_text()
+        section = lambda: read("contexte.md").split("### Actions en retard durable")[1].split("###")[0]
+
+        def bars(symbols, **k):
+            return {s: [{"t": "2026-10-01T04:00:00Z", "c": 80 if s == "SPY" else 98, "h": 100, "l": 80, "v": 1}] for s in symbols}
+        with mock.patch.object(alpaca, "get_positions", lambda: pos), mock.patch.object(alpaca, "get_fills", lambda: fills), \
+                mock.patch.object(alpaca, "get_daily_bars", bars):
+            self.assertIn("Analystes :", self.run_cli("prepare", wake="2027-01-07T20:13Z"))
+            self.assertIn("**MSFT**", section())
+            self.assertIn("(3 mois : ", read("contexte.md"))
+            snap = read("snapshot.json")
+            self.assertIn("ecart_spy_depuis_achat_pts", snap)
+            self.assertNotIn("clotures", snap)
+            (self.tmp / "work" / "bull.md").write_text("rapport")
+            (self.tmp / "work" / "decision.md").write_text("**Décision** : gardé")
+            self.run_cli("finish", wake="2027-01-07T20:13Z")
+            self.run_cli("prepare", wake="2027-01-14T20:13Z")
+            self.assertIn("Aucune.", section())
+
     def test_triggered_stop_is_shown_clearly_and_once(self):
         section = lambda: (self.tmp / "work" / "contexte.md").read_text().split("### Stops et take profit déclenchés")[1].split("###")[0]
         self.run_cli("prepare")
         self.assertIn("Aucun.", section())
         pos = [{"symbol": "MSFT", "qty": "0.3", "qty_available": "0.3", "avg_entry_price": "200", "current_price": "100",
                 "market_value": "30", "unrealized_plpc": "-0.5"}]
-        with mock.patch.object(alpaca, "get_positions", lambda: pos), mock.patch.object(alpaca, "get_fills", lambda: []):
+        shut = mock.patch.object(alpaca, "get_clock", lambda: {"is_open": False, "next_open": "x", "next_close": "y"})
+        with mock.patch.object(alpaca, "get_positions", lambda: pos), mock.patch.object(alpaca, "get_fills", lambda: []), shut:
             self.run_cli("prepare")                                                  # marché fermé : signalé, pas vendu
             self.assertIn("marché fermé", section())
             with mock.patch.object(alpaca, "get_clock", lambda: {"is_open": True, "next_open": "x", "next_close": "y"}):

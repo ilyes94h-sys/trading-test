@@ -174,14 +174,17 @@ def month_spent_usd(conn, d: date, gemini: bool = False) -> Decimal:
 
 
 def remaining_wakes(conn, d: date, include_current: bool = True) -> int:
-    """Réveils encore prévus ce mois-ci (jours ouvrés), celui en cours compris."""
+    """Réveils des agents encore prévus ce mois-ci (chaque jour ouvré, puis une fois par semaine), celui en cours compris."""
+    from . import schedule
     last = calendar.monthrange(d.year, d.month)[1]
-    weekdays = sum(1 for day in range(d.day, last + 1) if date(d.year, d.month, day).weekday() < 5)
+    planned = sum(1 for day in range(d.day, last + 1) if schedule.is_planned(date(d.year, d.month, day)))
+    if not schedule.is_planned(d) and schedule.weekly_phase(d):  # réveil exceptionnel ou rattrapage : en plus des réveils prévus
+        return planned + 1 if include_current else planned
     lo = d.strftime("%Y-%m-%dT00:00Z")
     hi = (d + timedelta(days=1)).strftime("%Y-%m-%dT00:00Z")
     done_today = conn.execute("SELECT COUNT(*) AS n FROM wakes WHERE id >= ? AND id < ? AND finished_at IS NOT NULL",
                               (lo, hi)).fetchone()["n"] if d.weekday() < 5 else 0
-    n = weekdays * config.WAKES_PER_DAY - min(done_today, config.WAKES_PER_DAY)
+    n = planned * config.WAKES_PER_DAY - min(done_today, config.WAKES_PER_DAY)
     return max(n, 1 if include_current else 0)
 
 
@@ -196,7 +199,8 @@ def compute_budget(conn, today: date) -> dict:
     n = remaining_wakes(conn, today)
     allowance = (target - spent) / n
 
-    fixed = _recent(conn, "SELECT SUM(CAST(cost_usd AS REAL)) FROM api_costs WHERE agent NOT IN "
+    full = "wake_id IN (SELECT wake_id FROM api_costs WHERE agent = 'arbitre')"  # sans les jours où seul le script tourne
+    fixed = _recent(conn, f"SELECT SUM(CAST(cost_usd AS REAL)) FROM api_costs WHERE {full} AND agent NOT IN "
                           "('bull-analyst','bear-analyst') AND agent NOT LIKE '%" + GEMINI_SUFFIX + "' GROUP BY wake_id ORDER BY wake_id DESC LIMIT 10")
     base = config.ANALYST_BASE_COST_USD
     fixed_est = (Decimal(str(sorted(fixed)[len(fixed) // 2])) if len(fixed) >= 3 else config.DEFAULT_FIXED_COST_USD) \
@@ -265,6 +269,7 @@ def projection_eur(conn, today: date) -> dict:
     spent = month_spent_usd(conn, today)
     lo, hi = month_bounds(today)
     per_wake = _recent(conn, "SELECT SUM(CAST(cost_usd AS REAL)) FROM api_costs WHERE wake_id >= '%s' AND wake_id < '%s' "
+                             "AND wake_id IN (SELECT wake_id FROM api_costs WHERE agent = 'arbitre') "
                              "AND agent NOT LIKE '%%%s' GROUP BY wake_id" % (lo, hi, GEMINI_SUFFIX))
     avg = Decimal(str(sum(per_wake) / len(per_wake))) if per_wake else config.DEFAULT_FIXED_COST_USD
     proj = spent + avg * remaining_wakes(conn, today, include_current=False)

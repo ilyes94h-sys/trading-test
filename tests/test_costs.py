@@ -93,6 +93,19 @@ class TestCosts(unittest.TestCase):
         end = costs.compute_budget(db.connect(":memory:"), date(2026, 12, 31))
         self.assertEqual((end["mode"], end["reserve_reveil"]), ("large", config.RESERVE_MAX_PER_WAKE))
 
+    def test_budget_counts_only_agent_days(self):
+        conn = db.connect(":memory:")
+        left = lambda d, **k: costs.remaining_wakes(conn, d, **k)
+        self.assertEqual(left(date(2027, 1, 4)), 1 + 4)                        # jeudis 7, 14, 21 et 28, plus ce soir si exceptionnel
+        self.assertEqual(left(date(2027, 1, 7)), 4)
+        self.assertEqual(left(date(2027, 1, 8), include_current=False), 3)
+        for k in range(1, 8):                                                 # les jours sans agents ne faussent pas le coût habituel
+            conn.execute("INSERT INTO api_costs(wake_id, agent, cost_usd) VALUES (?, 'orchestrateur', '0.01')", (f"2027-01-1{k}T20:13Z",))
+        for k in range(3):
+            conn.execute("INSERT INTO api_costs(wake_id, agent, cost_usd) VALUES (?, 'arbitre', '0.70')", (f"2027-01-0{k + 1}T20:13Z",))
+        self.assertEqual(costs.projection_eur(conn, date(2027, 1, 18))["moyenne_reveil"], costs.eur(D("0.70")))
+        self.assertGreater(costs.compute_budget(conn, date(2027, 1, 21))["cout_fixe_estime_eur"], 0.6)
+
     def test_reserve_follows_month_margin(self):
         conn = db.connect(":memory:")
         today = date(2026, 12, 7)

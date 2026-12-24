@@ -43,6 +43,15 @@ class TestOwnRecap(unittest.TestCase):
         self.assertNotIn("SPY", r)                                          # jamais les avis de l'autre
         self.assertIn("change d'avis", r)
 
+    def test_positions_section_comes_first(self):
+        """24/12/2026 : les positions détenues ouvrent le rapport ; le rappel garde les idées et les alertes."""
+        text = ("## Bull\n### Positions détenues (toutes)\n- REGN : thèse intacte\n### Idées (1 à 3)\n- GD — achat — conviction 4\n"
+                "  Ce qui invaliderait la thèse : retard des sous-marins\n### Sources\n- x")
+        self.assertEqual(memory._report_key_lines(text),
+                         ["- GD — achat — conviction 4", "  Ce qui invaliderait la thèse : retard des sous-marins"])
+        self.assertEqual(memory._report_key_lines(text.replace("### Idées", "### **Alertes**")),
+                         ["- GD — achat — conviction 4", "  Ce qui invaliderait la thèse : retard des sous-marins"])
+
     def test_bull_and_empty(self):
         r = memory.own_recap("bull", self.tmp, 3)
         self.assertIn("- SPY — achat — conviction 5/5 — long terme\n  Ce qui invaliderait la thèse : clôture sous 683 $.", r)

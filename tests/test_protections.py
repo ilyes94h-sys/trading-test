@@ -201,7 +201,7 @@ class TestProtections(unittest.TestCase):
         self.assertEqual(s["MSFT"]["stop_choisi_par_ia"], "432.00")
         self.assertNotIn("stop_actif", s["MSFT"])                # pas d'ordre chez Alpaca sur une fraction
         self.assertNotIn("quantite", s["MSFT"])
-        self.assertIn("chaque réveil", s["MSFT"]["suivi"])
+        self.assertIn("chaque jour ouvré", s["MSFT"]["suivi"])
 
     def test_missing_key_keeps_current_level(self):
         for item in ({"symbol": "MSFT", "stop_loss": 380, "take_profit": 480}, {"symbol": "MSFT", "stop_loss": 390}):
