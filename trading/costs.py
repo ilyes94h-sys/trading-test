@@ -174,11 +174,11 @@ def month_spent_usd(conn, d: date, gemini: bool = False) -> Decimal:
 
 
 def remaining_wakes(conn, d: date, include_current: bool = True) -> int:
-    """Réveils des agents encore prévus ce mois-ci (chaque jour ouvré, puis une fois par semaine), celui en cours compris."""
+    """Réveils des agents encore prévus ce mois-ci (une fois par semaine), celui en cours compris."""
     from . import schedule
     last = calendar.monthrange(d.year, d.month)[1]
     planned = sum(1 for day in range(d.day, last + 1) if schedule.is_planned(date(d.year, d.month, day)))
-    if not schedule.is_planned(d) and schedule.weekly_phase(d):  # réveil exceptionnel ou rattrapage : en plus des réveils prévus
+    if not schedule.is_planned(d):  # réveil exceptionnel ou rattrapage : en plus des réveils prévus
         return planned + 1 if include_current else planned
     lo = d.strftime("%Y-%m-%dT00:00Z")
     hi = (d + timedelta(days=1)).strftime("%Y-%m-%dT00:00Z")

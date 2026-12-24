@@ -13,7 +13,7 @@ STATUS_FR = {
 
 
 def write_carnet(conn) -> None:
-    first = conn.execute("SELECT MIN(id) AS m FROM wakes").fetchone()["m"]
+    first = memory.first_wake(conn)
     since = memory.compute_metrics(conn, memory._wake_date(first), memory.paris_today()) if first else {}
     snap_path = config.WORK_DIR / "snapshot.json"
     snap = json.loads(snap_path.read_text()) if snap_path.exists() else {}

@@ -1,8 +1,0 @@
-{"orders": [
-  {"symbol": "AMZN", "side": "buy", "quantity": 0.33, "limit_price": 272.80,
-   "intended_amount": 90.02,
-   "thesis": "Demi-position de 3 % (idée de Bull), déjà décidée le 21/12 et refusée pour une raison technique. Résultat opérationnel T3 2026 de 28,08 Md$ contre 17,42 Md$ un an plus tôt, CA +12 % (fiche SEC) ; ventes des fêtes solides (Mastercard : jusqu'à +5,7 %). Catalyseur : résultats T4 le 03/02/2027 (BPA attendu 2,44 $). Risques : dette LT passée de 50,74 à 173,12 Md$ en un an pour financer l'IA, et PER de 21 flatté par le bénéfice net exceptionnellement élevé du T2. Invalidation : cours sous 243 $ ou ralentissement d'AWS."}
-],
-"protections": [
-  {"symbol": "AMZN", "stop_loss": 243.00, "raison": "Environ -10,6 % sous le cours, sous les creux de clôture de la mi-décembre (249,9 à 250,1 $)"}
-]}

@@ -75,7 +75,7 @@ MONTHLY_AI_BUDGET_EUR = Decimal("20")   # plafond dur : une fois atteint, plus a
 USD_PER_EUR = Decimal("1.16")        # taux approximatif, à ajuster de temps en temps
 WAKES_PER_DAY = 1                    # 1 réveil à 15h13 (New York), bourse US ouverte
 # Agents une fois par semaine (Ilyes, 23/12/2026) : le script tourne toujours chaque jour ouvré (voir schedule.py)
-WEEKLY_AGENTS_FROM = date(2027, 1, 4)
+START_DATE = date(2026, 12, 31)      # nouveau départ (Ilyes, 24/12/2026) : avant, ni agents ni mesure de performance
 AGENTS_WEEKDAY = 3                   # jeudi : après la plupart des annonces de la Fed et de l'inflation, rarement férié
 # Chute d'une position dans la journée qui réveille les agents sans attendre le jeudi (Ilyes, 24/12/2026)
 WAKE_FALL_PTS = 8                    # points perdus de plus que SPY
@@ -169,9 +169,9 @@ MEMORY_WINDOWS = [
     ("annual", 3, "MÉMOIRE LONG TERME (ANNUELLE)"),
     ("quarterly", 4, "MÉMOIRE MOYEN-LONG TERME (TRIMESTRIELLE)"),
     ("monthly", 3, "MÉMOIRE MOYEN TERME (MENSUELLE)"),
-    ("weekly", 4, "MÉMOIRE RÉCENTE (HEBDOMADAIRE)"),
 ]
 SHORT_TERM_WAKES = 5  # derniers réveils complets injectés (jours sans agents exclus)
+SUMMARY_MIN_WAKES = 2  # pas de résumé pour un mois, un trimestre ou une année avec un seul réveil des agents
 
 # --- Alpaca (papier uniquement) -----------------------------------------------
 ALPACA_TRADING_URL = "https://paper-api.alpaca.markets"

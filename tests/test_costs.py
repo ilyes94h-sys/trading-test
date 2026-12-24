@@ -60,16 +60,16 @@ class TestCosts(unittest.TestCase):
 
     def test_adaptive_budget(self):
         conn = db.connect(":memory:")
-        today = date(2026, 12, 7)  # lundi : 19 jours ouvrés restants x 1 réveil
+        today = date(2027, 1, 7)  # jeudi : 4 jeudis restants
         b = costs.compute_budget(conn, today)
-        self.assertEqual(b["reveils_restants"], 19 * config.WAKES_PER_DAY)
+        self.assertEqual(b["reveils_restants"], 4 * config.WAKES_PER_DAY)
         self.assertIn(b["mode"], ("normal", "large"))
-        self.assertGreaterEqual(b["recherches_par_analyste"], 5)  # 15 € sur 19 réveils : marge confortable
+        self.assertGreaterEqual(b["recherches_par_analyste"], 5)  # 15 € sur 4 réveils : marge confortable
         self.assertTrue(config.SEARCHES_MIN <= b["recherches_par_analyste"] <= config.SEARCHES_MAX)
         self.assertEqual(b["credits"], config.TERMINAL_CREDITS)
 
         def spend(eur):
-            conn.execute("INSERT INTO api_costs(wake_id, agent, cost_usd) VALUES ('2026-12-01T14:13Z','x',?)",
+            conn.execute("INSERT INTO api_costs(wake_id, agent, cost_usd) VALUES ('2027-01-01T14:13Z','x',?)",
                          (str(D(eur) * config.USD_PER_EUR),))
         spend(14.6)  # le mois chauffe : objectif de 15 € presque atteint
         tight = costs.compute_budget(conn, today)
@@ -86,7 +86,7 @@ class TestCosts(unittest.TestCase):
         conn3 = db.connect(":memory:")
         for k in range(3):
             conn3.execute("INSERT INTO api_costs(wake_id, agent, web_searches, cost_usd) VALUES (?, 'bull-analyst', 4, ?)",
-                          (f"2026-12-0{k + 1}T20:13Z", str(config.ANALYST_BASE_COST_USD + D("0.2"))))  # 0,05 $ par recherche
+                          (f"2027-01-0{k + 1}T20:13Z", str(config.ANALYST_BASE_COST_USD + D("0.2"))))  # 0,05 $ par recherche
         self.assertEqual(costs.compute_budget(conn3, today)["cout_par_recherche_estime_eur"],
                          float(costs.eur(D("0.05"))))
         # fin de mois avec de la marge : plus de recherches, et la réserve est pleine
