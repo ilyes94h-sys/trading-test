@@ -77,6 +77,9 @@ WAKES_PER_DAY = 1                    # 1 réveil à 15h13 (New York), bourse US 
 # Agents une fois par semaine (Ilyes, 23/12/2026) : le script tourne toujours chaque jour ouvré (voir schedule.py)
 WEEKLY_AGENTS_FROM = date(2027, 1, 4)
 AGENTS_WEEKDAY = 3                   # jeudi : après la plupart des annonces de la Fed et de l'inflation, rarement férié
+# Chute d'une position dans la journée qui réveille les agents sans attendre le jeudi (Ilyes, 24/12/2026)
+WAKE_FALL_PTS = 8                    # points perdus de plus que SPY
+WAKE_FALL_ABSOLUTE_PCT = 5           # obligations, or, matières premières, crypto : baisse en %
 MODELS = {"orchestrateur": "claude-haiku-5-5", "bull-analyst": "claude-opus-5-5",
           "bear-analyst": "claude-opus-5-5", "arbitre": "claude-opus-5-6"}
 # Prix publics API en $ par million de tokens : entrée, sortie, lecture cache,

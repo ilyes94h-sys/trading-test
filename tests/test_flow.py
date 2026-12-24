@@ -352,10 +352,18 @@ class TestFlow(unittest.TestCase):
         self.assertTrue(due("2027-01-21")[0])                                 # le jeudi suivant reste prévu
         snap = lambda day: {"positions": [{"symbole": "AVGO"}, {"symbole": "SPY"}, {"symbole": "TLT"}],
                             "cours": {"SPY": {"var_jour_pct": -1.0}, "AVGO": {"var_jour_pct": day}, "TLT": {"var_jour_pct": 0.5}}}
-        self.assertFalse(due("2027-01-19", snap(-4.5))[0])                     # le marché explique une partie de la baisse
-        ok, why = due("2027-01-19", snap(-5.2))
+        self.assertFalse(due("2027-01-19", snap(-8.5))[0])                     # le marché explique une partie de la baisse
+        self.assertFalse(due("2027-01-19", snap(12.0))[0])                     # une forte hausse attend le jeudi
+        ok, why = due("2027-01-19", snap(-9.0))
         self.assertTrue(ok)
-        self.assertEqual(why, "Réveil exceptionnel : AVGO -5.2 % aujourd'hui, contre -1.0 % pour SPY")
+        self.assertEqual(why, "Réveil exceptionnel : AVGO -9.0 % aujourd'hui, contre -1.0 % pour SPY")
+        fall = snap(0.0)
+        fall["cours"]["TLT"]["var_jour_pct"] = -4.9
+        self.assertFalse(due("2027-01-19", fall)[0])
+        fall["cours"]["TLT"]["var_jour_pct"] = -5.0
+        self.assertEqual(due("2027-01-19", fall)[1], "Réveil exceptionnel : TLT -5.0 % aujourd'hui")
+        rally = {"positions": [{"symbole": "AVGO"}], "cours": {"SPY": {"var_jour_pct": 9.0}, "AVGO": {"var_jour_pct": 0.5}}}
+        self.assertFalse(due("2027-01-19", rally)[0])                          # pas une chute : le marché monte sans lui
 
     def test_long_changes_6_months_1_year_5_years(self):
         bars = [{"t": "2021-12-15T05:00:00Z", "c": 50}, {"t": "2025-12-12T05:00:00Z", "c": 80},

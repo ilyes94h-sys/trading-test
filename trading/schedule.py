@@ -28,8 +28,9 @@ def last_full_wake(conn) -> date | None:
     return date.fromisoformat(row["m"][:10]) if row and row["m"] else None
 
 
-def _day_moves(snapshot: dict) -> list[str]:
-    """Positions détenues qui bougent fort aujourd'hui : mêmes seuils que « Mouvements à expliquer », sur la seule journée."""
+def _day_falls(snapshot: dict) -> list[str]:
+    """Positions détenues qui chutent aujourd'hui : bien plus que SPY, ou en absolu pour ce qui ne suit pas SPY.
+    Une forte hausse ou une chute de tout le marché attend le prochain réveil prévu (décision d'Ilyes du 24/12/2026)."""
     cours = snapshot.get("cours") or {}
     bench = (cours.get(config.MOVE_BENCHMARK) or {}).get("var_jour_pct") or 0
     absolute = memory._absolute_assets()
@@ -40,9 +41,9 @@ def _day_moves(snapshot: dict) -> list[str]:
         if day is None or sym in config.BROAD_ETFS or sym in config.MONEY_MARKET_ETFS:
             continue
         if sym in absolute:
-            if abs(day) >= config.MOVE_ABSOLUTE_PCT[0]:
+            if day <= -config.WAKE_FALL_ABSOLUTE_PCT:
                 out.append(f"{sym} {day:+.1f} % aujourd'hui")
-        elif abs(round(day - bench, 2)) >= config.MOVE_HELD_PTS[0]:
+        elif day < 0 and round(day - bench, 2) <= -config.WAKE_FALL_PTS:
             out.append(f"{sym} {day:+.1f} % aujourd'hui, contre {bench:+.1f} % pour {config.MOVE_BENCHMARK}")
     return out
 
@@ -57,10 +58,10 @@ def agents_due(conn, today: date, snapshot: dict) -> tuple[bool, str]:
     if last is None or last < planned:  # jour férié, alarme ou panne le jour prévu : rattrapé au premier jour possible
         return True, "Réveil hebdomadaire" + ("" if today == planned else f" (rattrapage du {name} {planned:%d/%m})")
     sold = dict.fromkeys(f["symbole"] for f in snapshot.get("ventes_automatiques") or [])  # un titre cité une seule fois
-    facts = [f"vente automatique de {s}" for s in sold] + _day_moves(snapshot)
+    facts = [f"vente automatique de {s}" for s in sold] + _day_falls(snapshot)
     if facts:
         return True, "Réveil exceptionnel : " + " ; ".join(facts)
-    return False, "Jour de surveillance : aucun stop déclenché ni mouvement fort sur les positions"
+    return False, "Jour de surveillance : aucun stop déclenché ni forte chute d'une position"
 
 
 def next_planned(today: date) -> str:
@@ -90,8 +91,8 @@ def rhythm_text(today: date, why: str) -> str:
     """Ligne « Rythme » de contexte.md : pourquoi ce réveil, quand sera le prochain, ce que fait le script entre-temps."""
     name = DAYS_FR[config.AGENTS_WEEKDAY]
     between = (f"le script vérifie les stops chaque jour ouvré vers 21h15 (Paris) et vend si besoin ; il réveille les agents plus tôt "
-               f"si un stop se déclenche, ou si une position s'écarte d'au moins {config.MOVE_HELD_PTS[0]} points de "
-               f"{config.MOVE_BENCHMARK} dans la journée ({config.MOVE_ABSOLUTE_PCT[0]} % pour les obligations, l'or et les matières premières)")
+               f"si un stop ou un take profit se déclenche, ou si une position perd dans la journée au moins {config.WAKE_FALL_PTS} points de plus "
+               f"que {config.MOVE_BENCHMARK} ({config.WAKE_FALL_ABSOLUTE_PCT} % pour les obligations, l'or et les matières premières)")
     if not weekly_phase(today):
         return (f"{why}. À partir du {config.WEEKLY_AGENTS_FROM:%d/%m/%Y}, Bull, Bear et l'Arbitre ne tournent plus que le {name} ; "
                 f"les autres jours, {between}.")

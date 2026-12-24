@@ -8,7 +8,7 @@ Les tokens sont comptés **comme si tu les payais au prix de l'API** : objectif 
 ## Rythme des agents (depuis le 04/01/2027)
 La tâche planifiée tourne toujours chaque jour ouvré, mais Bull, Bear et l'Arbitre ne sont lancés (`trading/schedule.py`) que :
 - **le jeudi** (rattrapé au premier jour possible si le jeudi est férié, si la séance est écourtée ou si le réveil a échoué) ;
-- **en réveil exceptionnel**, si une vente automatique (stop ou take profit) s'est déclenchée, ou si une position s'écarte d'au moins 4 points de SPY dans la journée (3 % pour les obligations, l'or et les matières premières).
+- **en réveil exceptionnel**, si une vente automatique (stop ou take profit) s'est déclenchée, ou si une position perd dans la journée au moins 8 points de plus que SPY (5 % pour les obligations, l'or et les matières premières). Une forte hausse, une baisse lente ou une chute de tout le marché attend le jeudi.
 
 Si la bourse est fermée à l'heure du réveil (week-end, jour férié, séance écourtée), aucun agent n'est lancé : rien ne pourrait s'exécuter. Un réveil dû ou une vente automatique pas encore vue sont traités le jour de bourse suivant.
 
