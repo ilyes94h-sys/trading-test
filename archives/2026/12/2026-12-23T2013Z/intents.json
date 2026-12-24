@@ -1,0 +1,40 @@
+{
+  "orders": [
+    {
+      "symbol": "SGOV",
+      "side": "sell",
+      "quantity": 5,
+      "limit_price": 100.25,
+      "intended_amount": 501.25,
+      "thesis": "Allègement de la poche monétaire (52 % du portefeuille) pour financer la tranche 2 de SPY tout en gardant la réserve de cash de 5 %. SGOV reste le parking du reste, environ 36 %."
+    },
+    {
+      "symbol": "GD",
+      "side": "buy",
+      "quantity": 0.38,
+      "limit_price": 380.60,
+      "intended_amount": 144.63,
+      "thesis": "Idée de Bull, vérifiée par fiche. Défense et jets d'affaires, bêta 0,30, PER 21,75. Comptes SEC : CA T3 14,57 Md$ contre 12,91 Md$ un an plus tôt, résultat opérationnel 1,53 Md$ contre 1,33 Md$, dette LT ramenée de 7,01 à 6,26 Md$. Catalyseur : résultats T4 le 26/01/2027 (BPA attendu 4,69 $). Risque : dépendance au budget américain, la loi annuelle de défense a été bloquée au Sénat le 20/12. Invalidation : clôture sous 345 $, retard majeur sur les sous-marins ou baisse des commandes."
+    },
+    {
+      "symbol": "SPY",
+      "side": "buy",
+      "quantity": 0.6163,
+      "limit_price": 735.50,
+      "intended_amount": 453.29,
+      "thesis": "Tranche 2 du coeur indiciel, 15 %, selon la règle écrite : PCE publié, SPY au-dessus de 700 $, VIX sous 24 (17,35 au 22/12) et retard de 3,25 points sur SPY. Bull demandait 15 à 20 %, Bear 10 % au plus à cause du PCE coeur à 3,4 % et du 10 ans à 5,02 %. Invalidation : tranches suspendues si SPY clôture sous 686,75 $ ou si le VIX dépasse 26."
+    }
+  ],
+  "protections": [
+    {
+      "symbol": "GD",
+      "stop_loss": 345.00,
+      "raison": "Stop à environ -9 %, sous le plus bas 20 séances (349,50 $)."
+    },
+    {
+      "symbol": "HWM",
+      "stop_loss": 221.00,
+      "raison": "Resserré de 218 à 221 $, soit environ -10,8 %, juste sous le creux de clôture à 222 $."
+    }
+  ]
+}
