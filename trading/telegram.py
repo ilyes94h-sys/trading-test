@@ -86,6 +86,10 @@ def wake_summary(snap: dict, wake_id: str, executions: list, prot_log: list, dec
     names = {"bull-analyst": "Bull", "bear-analyst": "Bear", "arbitre": "Arbitre"}
     tools = [f"🔎 {names.get(a, a)} : " + ", ".join(f"{v} {k}" for k, v in row.items()) for a, row in usage.items() if row]
     tail = "<b>Coût IA et outils</b>\n💶 " + esc(cost_line) + ("\n" + "\n".join(esc(t) for t in tools) if tools else "")
+    no_agents = decision.startswith(schedule.NO_AGENTS_PREFIX)
+    if no_agents:  # le titre du bloc le dit déjà
+        decision = decision[len(schedule.NO_AGENTS_PREFIX):].lstrip(" :")
+        decision = decision[:1].upper() + decision[1:]
     paras = [part for x in decision.strip().splitlines() if x.strip()
              for part in md_bold(x.strip()).replace(". <b>", ".\n\n<b>").split("\n\n")]
     room = limit - len("\n\n".join(sections + [tail])) - 40
@@ -96,7 +100,7 @@ def wake_summary(snap: dict, wake_id: str, executions: list, prot_log: list, dec
             break
         kept.append(para)
     if kept:
-        title = "Jour sans agents" if decision.startswith(schedule.WATCH_PREFIX) else "Décision de l'Arbitre"
+        title = "Jour sans agents" if no_agents else "Décision de l'Arbitre"
         sections.append(f"<b>{title}</b>\n\n" + "\n\n".join(kept))
     sections.append(tail)
     return "\n\n".join(sections)

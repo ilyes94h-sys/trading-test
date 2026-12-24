@@ -85,7 +85,7 @@ def write_carnet(conn) -> None:
 
     out += ["## Derniers réveils", ""]
     for w in conn.execute("SELECT id, decision_summary FROM wakes WHERE decision_summary IS NOT NULL "
-                          "AND decision_summary NOT LIKE ? ORDER BY id DESC LIMIT 6", (schedule.WATCH_PREFIX + "%",)):
+                          "AND decision_summary NOT LIKE ? ORDER BY id DESC LIMIT 6", (schedule.NO_AGENTS_PREFIX + "%",)):
         out += [f"### {w['id']}", "", w["decision_summary"], ""]
 
     out += ["## Derniers ordres (contrôle des montants)", "",

@@ -7,7 +7,7 @@ from datetime import date, timedelta
 from . import config, memory
 
 DAYS_FR = ("lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche")
-WATCH_PREFIX = "**Surveillance**"      # début du résumé d'un jour sans agents (écarté de la mémoire de l'Arbitre)
+NO_AGENTS_PREFIX = "**Sans agents**"    # début du résumé de tout jour sans agents (écarté de la mémoire de l'Arbitre et du carnet)
 INCOMPLETE = "réveil incomplet"        # dans le résumé d'un réveil où l'Arbitre n'a rien rendu
 
 
@@ -56,10 +56,11 @@ def agents_due(conn, today: date, snapshot: dict) -> tuple[bool, str]:
     last = last_full_wake(conn)
     if last is None or last < planned:  # jour férié, alarme ou panne le jour prévu : rattrapé au premier jour possible
         return True, "Réveil hebdomadaire" + ("" if today == planned else f" (rattrapage du {name} {planned:%d/%m})")
-    facts = [f"vente automatique de {f['symbole']}" for f in snapshot.get("ventes_automatiques") or []] + _day_moves(snapshot)
+    sold = dict.fromkeys(f["symbole"] for f in snapshot.get("ventes_automatiques") or [])  # un titre cité une seule fois
+    facts = [f"vente automatique de {s}" for s in sold] + _day_moves(snapshot)
     if facts:
         return True, "Réveil exceptionnel : " + " ; ".join(facts)
-    return False, f"aucun stop déclenché ni mouvement fort sur les positions ; prochain réveil des agents {next_planned(today)}"
+    return False, "Jour de surveillance : aucun stop déclenché ni mouvement fort sur les positions"
 
 
 def next_planned(today: date) -> str:
@@ -67,6 +68,22 @@ def next_planned(today: date) -> str:
     while not is_planned(d):
         d += timedelta(days=1)
     return f"{DAYS_FR[d.weekday()]} {d:%d/%m}"
+
+
+def closed_text(conn, today: date, snapshot: dict, trading_day: bool) -> str:
+    """Bourse fermée à l'heure du réveil : rien ne peut s'exécuter ce soir, les agents attendent un jour où elle est ouverte."""
+    if today.weekday() >= 5:
+        why = "bourse de New York fermée (week-end)"
+    elif not trading_day:
+        why = "bourse de New York fermée (jour férié)"
+    else:
+        why = "bourse de New York déjà fermée à cette heure (séance écourtée ou lancement hors séance)"
+    d = today + timedelta(days=1)
+    while d.weekday() >= 5:
+        d += timedelta(days=1)
+    # une vente automatique pas encore vue compte encore ce jour-là ; un mouvement de la journée, non
+    due, _ = agents_due(conn, d, {"ventes_automatiques": snapshot.get("ventes_automatiques")})
+    return f"{why}. Prochain réveil des agents : " + ("prochain jour de bourse" if due else next_planned(today))
 
 
 def rhythm_text(today: date, why: str) -> str:

@@ -56,6 +56,7 @@ def _pct(a: Decimal, b: Decimal) -> float | None:
 
 
 def compute_metrics(conn, start: date, end: date) -> dict:
+    from . import schedule
     lo, hi = _bounds(start, end)
     rows = conn.execute(
         "SELECT id, equity, benchmark_price FROM wakes WHERE id >= ? AND id < ? AND equity IS NOT NULL ORDER BY id",
@@ -64,7 +65,11 @@ def compute_metrics(conn, start: date, end: date) -> dict:
         "SELECT id, equity, benchmark_price FROM wakes WHERE id < ? AND equity IS NOT NULL ORDER BY id DESC LIMIT 1",
         (lo,)).fetchone()
     series = ([base] if base else []) + list(rows)
-    m: dict = {"periode": f"{start.isoformat()} → {end.isoformat()}", "reveils": len(rows)}
+    m: dict = {"periode": f"{start.isoformat()} → {end.isoformat()}",
+               # les jours sans agents comptent dans les cours, pas dans le nombre de réveils
+               "reveils": conn.execute("SELECT COUNT(*) AS n FROM wakes WHERE id >= ? AND id < ? AND equity IS NOT NULL "
+                                       "AND COALESCE(decision_summary, '') NOT LIKE ?",
+                                       (lo, hi, schedule.NO_AGENTS_PREFIX + "%")).fetchone()["n"]}
     if len(series) >= 1:
         eq = [Decimal(r["equity"]) for r in series]
         m["valeur_debut"] = float(eq[0])
@@ -621,7 +626,7 @@ def build_context(conn, snapshot: dict, strategy: str, budget: dict | None = Non
     from . import schedule
     wakes = conn.execute(
         "SELECT id, decision_summary FROM wakes WHERE decision_summary IS NOT NULL AND decision_summary NOT LIKE ? "
-        "ORDER BY id DESC LIMIT ?", (schedule.WATCH_PREFIX + "%", config.SHORT_TERM_WAKES)).fetchall()
+        "ORDER BY id DESC LIMIT ?", (schedule.NO_AGENTS_PREFIX + "%", config.SHORT_TERM_WAKES)).fetchall()
     short = "\n\n".join(f"**Réveil {w['id']}**\n{nest_headings(w['decision_summary'], 4)}" for w in reversed(wakes)) \
         or "_Premier réveil : pas encore d'historique._"
     last_orders = conn.execute("SELECT * FROM orders ORDER BY id DESC LIMIT 10").fetchall()

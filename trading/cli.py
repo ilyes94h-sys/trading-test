@@ -525,7 +525,8 @@ def cmd_prepare(_args):
     }
     wake_day = date.fromisoformat(wake_id[:10])
     agents_due, agents_why = schedule.agents_due(conn, wake_day, snapshot)
-    snapshot["rythme"] = schedule.rhythm_text(wake_day, agents_why)
+    closed = "" if clock.get("is_open") else schedule.closed_text(conn, wake_day, snapshot, not _market_closed_all_day())
+    snapshot["rythme"] = f"{closed}." if closed else schedule.rhythm_text(wake_day, agents_why)
     # Sources externes (facultatives : « indisponible » si clé absente ou erreur)
     movers = memory.mover_symbols(snapshot)
     _write_json(W / "mouvements.json", movers)  # retenus à finish : un même mouvement n'est signalé qu'une fois
@@ -572,23 +573,19 @@ def cmd_prepare(_args):
         telegram.send(f"🚨 ALARME INTÉGRITÉ (réveil {wake_id})\n{why}\n\nAucun ordre ne partira tant que ce n'est pas réglé. "
                       "Si tu as toi-même changé les règles, mets à jour RISK_FILES_SHA256 dans l'environnement « trading ».")
         _write_json(W / "intents.json", {"orders": []})
-        (W / "decision.md").write_text(f"**Décision** : alarme intégrité, aucun agent lancé et aucun ordre passé. {why}")
+        (W / "decision.md").write_text(f"{schedule.NO_AGENTS_PREFIX} : alarme intégrité, aucun agent lancé et aucun ordre passé. {why}")
         print(f"ALARME INTÉGRITÉ : {why}")
         print("BUDGET ATTEINT : ne lance aucun agent, passe directement à execute puis finish.")
     elif budget["mode"] == "arrêt":
         _write_json(W / "intents.json", {"orders": []})
-        (W / "decision.md").write_text("**Décision** : plafond du budget IA du mois atteint, aucun agent lancé. "
+        (W / "decision.md").write_text(f"{schedule.NO_AGENTS_PREFIX} : plafond du budget IA du mois atteint, aucun agent lancé. "
                                        "Positions conservées sans changement.")
         print("BUDGET ATTEINT : ne lance aucun agent, passe directement à execute puis finish.")
-    elif _market_closed_all_day():
+    elif closed or not agents_due:
+        why = closed or f"{agents_why}. Prochain réveil des agents : {schedule.next_planned(wake_day)}"
         _write_json(W / "intents.json", {"orders": []})
-        (W / "decision.md").write_text("**Décision** : la bourse de New York est fermée toute la journée (jour férié), "
-                                       "aucun agent lancé. Positions conservées sans changement.")
-        print("AUCUN AGENT : bourse de New York fermée aujourd'hui (jour férié). Passe directement à execute puis finish.")
-    elif not agents_due:
-        _write_json(W / "intents.json", {"orders": []})
-        (W / "decision.md").write_text(f"{schedule.WATCH_PREFIX} : stops vérifiés par le script, {agents_why}.")
-        print(f"AUCUN AGENT : jour de surveillance ({agents_why}). Passe directement à execute puis finish.")
+        (W / "decision.md").write_text(f"{schedule.NO_AGENTS_PREFIX} : {why[0].lower() + why[1:]}.")
+        print(f"AUCUN AGENT : {why[0].lower() + why[1:]}. Passe directement à execute puis finish.")
     agents_tonight = not (W / "decision.md").exists()
     if agents_tonight:
         print(agents_why + ".")
@@ -614,7 +611,7 @@ def cmd_prepare(_args):
 
 
 def _market_closed_all_day() -> bool:
-    """Jour férié à New York (pas de séance du tout, ni même écourtée) : les agents ne servent à rien ce soir.
+    """Aucune séance à New York aujourd'hui, ni même écourtée (jour férié ou week-end).
     Calendrier injoignable : on fait comme si la bourse était ouverte."""
     try:
         from zoneinfo import ZoneInfo
@@ -925,7 +922,7 @@ def cmd_finish(_args):
     total_usd = sum((v["cost_usd"] for k, v in wake_costs.items() if not k.endswith(costs.GEMINI_SUFFIX)), Decimal(0))
     _write_json(W / "couts.json", {k: {**v, "cost_usd": str(v["cost_usd"])} for k, v in wake_costs.items()})
     shutil.copy2(W / "couts.json", dest / "couts.json")
-    usage = {} if decision.startswith(schedule.WATCH_PREFIX) else _tool_usage(W)  # jour sans agents : aucun outil
+    usage = {} if decision.startswith(schedule.NO_AGENTS_PREFIX) else _tool_usage(W)  # jour sans agents : aucun outil
     _write_json(dest / "outils.json", usage)
     try:  # détail des commandes et de leurs résultats, pour qu'Ilyes puisse les relire (aucun token)
         log = terminal_log.build(W, wake_id)

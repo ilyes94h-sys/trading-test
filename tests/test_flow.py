@@ -12,7 +12,7 @@ from decimal import Decimal
 from pathlib import Path
 from unittest import mock
 
-from trading import alpaca, cli, config, data_sources, db, integrity, memory, schedule, screener
+from trading import alpaca, cli, config, data_sources, db, integrity, memory, schedule, screener, telegram
 
 
 class FakeBroker:
@@ -56,7 +56,7 @@ class TestFlow(unittest.TestCase):
             mock.patch.object(alpaca, "get_account", b.account),
             mock.patch.object(alpaca, "get_positions", lambda: []),
             mock.patch.object(alpaca, "get_open_orders", lambda: []),
-            mock.patch.object(alpaca, "get_clock", lambda: {"is_open": False, "next_open": "x", "next_close": "y"}),
+            mock.patch.object(alpaca, "get_clock", lambda: {"is_open": True, "next_open": "x", "next_close": "y"}),
             mock.patch.object(alpaca, "is_trading_day", lambda d: True),
             mock.patch.object(alpaca, "get_asset", lambda s: {"tradable": True, "status": "active", "exchange": "NASDAQ"}),
             mock.patch.object(alpaca, "get_snapshots", b.snapshots),
@@ -227,7 +227,8 @@ class TestFlow(unittest.TestCase):
         self.assertIn("AMZN → pending_approval", out)    # 26 % : cumul dépassé
 
     def test_us_holiday_runs_no_agent(self):
-        with mock.patch.object(alpaca, "is_trading_day", lambda d: False):
+        shut = mock.patch.object(alpaca, "get_clock", lambda: {"is_open": False, "next_open": "x", "next_close": "y"})
+        with mock.patch.object(alpaca, "is_trading_day", lambda d: False), shut:
             out = self.run_cli("prepare")
         self.assertIn("AUCUN AGENT", out)
         self.assertNotIn("Analystes :", out)
@@ -235,6 +236,48 @@ class TestFlow(unittest.TestCase):
         self.assertEqual(json.loads((self.tmp / "work" / "intents.json").read_text()), {"orders": []})
         with mock.patch.object(alpaca, "is_trading_day", mock.Mock(side_effect=OSError("hors ligne"))):
             self.assertNotIn("AUCUN AGENT", self.run_cli("prepare"))   # calendrier injoignable : réveil normal
+
+    def test_closed_market_postpones_the_agents(self):
+        """Week-end, jour férié, séance écourtée : pas d'agents, et le réveil dû ou la vente pas encore vue sont rattrapés."""
+        read = lambda n: (self.tmp / "work" / n).read_text()
+        messages = []
+        clock = lambda is_open: mock.patch.object(alpaca, "get_clock", lambda: {"is_open": is_open, "next_open": "x", "next_close": "y"})
+
+        def day(wake, is_open=True, trading_day=True):
+            with clock(is_open), mock.patch.object(alpaca, "is_trading_day", lambda d: trading_day), \
+                    mock.patch.object(telegram, "send", lambda text, *a, **k: messages.append(text) or True):
+                out = self.run_cli("prepare", wake=wake)
+                if "Analystes :" in out:
+                    (self.tmp / "work" / "bull.md").write_text("rapport")
+                    (self.tmp / "work" / "decision.md").write_text(f"**Décision** : thèse du {wake[:10]}")
+                self.run_cli("finish", wake=wake)
+            return out
+
+        self.assertIn("Analystes :", day("2026-12-31T20:13Z"))
+        day("2027-01-01T20:13Z", is_open=False, trading_day=False)             # férié, puis rythme hebdomadaire dès lundi
+        self.assertIn("(jour férié). Prochain réveil des agents : jeudi 07/01.", read("decision.md"))
+        self.assertIn("<b>Jour sans agents</b>\n\nBourse de New York fermée", messages[-1])
+        self.assertNotIn("Décision de l'Arbitre", messages[-1])
+        self.assertNotIn("🔎", messages[-1])                                   # aucun outil utilisé : pas de lignes à zéro
+        out = day("2027-01-07T20:13Z", is_open=False)                          # jeudi à séance écourtée
+        self.assertIn("AUCUN AGENT : bourse de New York déjà fermée à cette heure", out)
+        self.assertIn("Prochain réveil des agents : prochain jour de bourse.", read("decision.md"))
+        self.assertIn("rattrapage du jeudi 07/01", day("2027-01-08T20:13Z"))
+        ctx = read("contexte.md")
+        self.assertNotIn(schedule.NO_AGENTS_PREFIX, ctx)
+        self.assertNotIn("jour férié)", ctx)
+        self.assertNotIn(schedule.NO_AGENTS_PREFIX, (self.tmp / "carnet_de_bord.md").read_text())
+        conn = db.connect()
+        self.assertEqual(memory.compute_metrics(conn, date(2026, 12, 31), date(2027, 1, 8))["reveils"], 2)
+        # vente notée après le passage des agents : rien le samedi, réveil exceptionnel le lundi, titre cité une seule fois
+        for i in range(2):
+            conn.execute("INSERT INTO orders(wake_id, created_at, updated_at, symbol, side, qty, limit_price, status, reason, client_order_id) "
+                         "VALUES ('2027-01-08T20:13Z', '', '', 'MSFT', 'sell', '0.3', '99', 'filled', 'Stop 100 franchi', ?)", (f"tt-stop-MSFT-{i}",))
+        conn.commit()
+        out = day("2027-01-09T20:13Z", is_open=False, trading_day=False)
+        self.assertIn("(week-end). Prochain réveil des agents : prochain jour de bourse.", out)
+        self.assertIn("\nRéveil exceptionnel : vente automatique de MSFT.\n", day("2027-01-11T20:13Z"))
+        self.assertIn("AUCUN AGENT : jour de surveillance", day("2027-01-12T20:13Z"))   # vente déjà vue
 
     def test_weekly_agents_with_daily_watch(self):
         held = lambda price: [{"symbol": "MSFT", "qty": "0.3", "qty_available": "0.3", "avg_entry_price": "100",
@@ -263,8 +306,8 @@ class TestFlow(unittest.TestCase):
             ctx = read("contexte.md")
             self.assertIn("Rythme : Réveil hebdomadaire. Prochain réveil des agents : jeudi 14/01", ctx)
             self.assertIn("thèse du 2026-12-31", ctx)                          # la mémoire garde les vrais réveils
-            self.assertNotIn("**Surveillance**", ctx)                         # et écarte les jours sans agents
-            self.assertNotIn("**Surveillance**", (self.tmp / "carnet_de_bord.md").read_text())
+            self.assertNotIn(schedule.NO_AGENTS_PREFIX, ctx)                         # et écarte les jours sans agents
+            self.assertNotIn(schedule.NO_AGENTS_PREFIX, (self.tmp / "carnet_de_bord.md").read_text())
             self.assertIn("AUCUN AGENT", self.run_cli("prepare", wake="2027-01-08T20:13Z"))
             # stop franchi, marché ouvert : le script vend et réveille les agents le soir même
             with mock.patch.object(alpaca, "get_positions", lambda: held("60")), \
@@ -333,7 +376,8 @@ class TestFlow(unittest.TestCase):
         self.assertIn("Aucun.", section())
         pos = [{"symbol": "MSFT", "qty": "0.3", "qty_available": "0.3", "avg_entry_price": "200", "current_price": "100",
                 "market_value": "30", "unrealized_plpc": "-0.5"}]
-        with mock.patch.object(alpaca, "get_positions", lambda: pos), mock.patch.object(alpaca, "get_fills", lambda: []):
+        shut = mock.patch.object(alpaca, "get_clock", lambda: {"is_open": False, "next_open": "x", "next_close": "y"})
+        with mock.patch.object(alpaca, "get_positions", lambda: pos), mock.patch.object(alpaca, "get_fills", lambda: []), shut:
             self.run_cli("prepare")                                                  # marché fermé : signalé, pas vendu
             self.assertIn("marché fermé", section())
             with mock.patch.object(alpaca, "get_clock", lambda: {"is_open": True, "next_open": "x", "next_close": "y"}):

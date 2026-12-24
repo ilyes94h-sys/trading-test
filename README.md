@@ -7,15 +7,17 @@ Les tokens sont comptés **comme si tu les payais au prix de l'API** : objectif 
 
 ## Rythme des agents (depuis le 04/01/2027)
 La tâche planifiée tourne toujours chaque jour ouvré, mais Bull, Bear et l'Arbitre ne sont lancés (`trading/schedule.py`) que :
-- **le jeudi** (rattrapé au premier jour possible si le jeudi est férié ou si le réveil a échoué) ;
+- **le jeudi** (rattrapé au premier jour possible si le jeudi est férié, si la séance est écourtée ou si le réveil a échoué) ;
 - **en réveil exceptionnel**, si une vente automatique (stop ou take profit) s'est déclenchée, ou si une position s'écarte d'au moins 4 points de SPY dans la journée (3 % pour les obligations, l'or et les matières premières).
+
+Si la bourse est fermée à l'heure du réveil (week-end, jour férié, séance écourtée), aucun agent n'est lancé : rien ne pourrait s'exécuter. Un réveil dû ou une vente automatique pas encore vue sont traités le jour de bourse suivant.
 
 Les autres jours, Python seul vérifie les stops, suit les ordres et les accords, et envoie un court message Telegram.
 
 ## Comment ça marche
 
 ```
-15h13 (New York), soit 21h13 à Paris la plupart de l'année, du lundi au vendredi ; aucun agent les jours fériés américains — orchestrateur sur Haiku 5.5 (quasi gratuit)
+15h13 (New York), soit 21h13 à Paris la plupart de l'année, du lundi au vendredi ; aucun agent si la bourse est fermée à cette heure — orchestrateur sur Haiku 5.5 (quasi gratuit)
         │
         ▼
 1. prepare   Python prend une photo figée du compte et des cours (Alpaca)
