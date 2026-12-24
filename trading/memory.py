@@ -11,16 +11,12 @@ from zoneinfo import ZoneInfo
 from . import config, db
 
 PARIS = ZoneInfo(config.TIMEZONE)
-PERIOD_LABELS = {"weekly": "Semaine", "monthly": "Mois", "quarterly": "Trimestre", "annual": "Année"}
+PERIOD_LABELS = {"monthly": "Mois", "quarterly": "Trimestre", "annual": "Année"}
 
 
 # --- Périodes ---------------------------------------------------------------------
 def period_of(d: date, period_type: str) -> tuple[str, date, date]:
     """Renvoie (clé, premier jour, dernier jour) de la période qui contient d."""
-    if period_type == "weekly":
-        y, w, _ = d.isocalendar()
-        start = d - timedelta(days=d.weekday())
-        return f"{y}-W{w:02d}", start, start + timedelta(days=6)
     if period_type == "monthly":
         start = d.replace(day=1)
         nxt = (start + timedelta(days=32)).replace(day=1)
@@ -130,42 +126,48 @@ def metrics_text(m: dict) -> str:
 
 
 # --- Résumés périodiques --------------------------------------------------------------
-LOWER = {"weekly": None, "monthly": "weekly", "quarterly": "monthly", "annual": "quarterly"}
+# Pas de résumé de la semaine : il répéterait la décision du jeudi (Ilyes, 23/12/2026)
+LOWER = {"monthly": None, "quarterly": "monthly", "annual": "quarterly"}
 # Rattrapage : si un réveil a sauté (panne, budget du mois atteint), les périodes restées sans résumé
 # sont reprises aux réveils suivants, les plus anciennes d'abord, sans surcharger l'Arbitre.
-LOOKBACK = {"weekly": 4, "monthly": 3, "quarterly": 2, "annual": 1}
+LOOKBACK = {"monthly": 3, "quarterly": 2, "annual": 1}
 MAX_DUE_PER_WAKE = 3
 
 
+def first_wake(conn) -> str | None:
+    """Premier réveil dont la valeur du portefeuille est retenue : le point de départ des comparaisons à SPY."""
+    return conn.execute("SELECT MIN(id) AS m FROM wakes WHERE equity IS NOT NULL").fetchone()["m"]
+
+
 def due_summaries(conn, today: date | None = None) -> list[dict]:
-    """Périodes terminées, avec de l'activité, qui n'ont pas encore de résumé."""
+    """Périodes terminées, avec au moins SUMMARY_MIN_WAKES réveils des agents, qui n'ont pas encore de résumé."""
     today = today or paris_today()
-    first = conn.execute("SELECT MIN(id) AS m FROM wakes").fetchone()["m"]
+    first = first_wake(conn)
     if not first:
         return []
     first_day = _wake_date(first)
     due = []
-    for ptype in ("weekly", "monthly", "quarterly", "annual"):
+    for ptype in ("monthly", "quarterly", "annual"):
         periods = []
         _, cur_start, _ = period_of(today, ptype)
         for _ in range(LOOKBACK[ptype]):  # périodes terminées, de la plus récente à la plus ancienne
             key, start, end = period_of(cur_start - timedelta(days=1), ptype)
             if end < first_day:
                 break
-            # Un réveil des agents par semaine : le résumé hebdomadaire répéterait la décision du jeudi (Ilyes, 23/12/2026)
-            if ptype != "weekly" or start < config.WEEKLY_AGENTS_FROM:
-                periods.append((key, start, end))
+            periods.append((key, start, end))
             cur_start = start
         for key, start, end in reversed(periods):
             if conn.execute("SELECT 1 FROM periodic_summaries WHERE period_type=? AND period_key=?", (ptype, key)).fetchone():
                 continue
-            due.append(_due_item(conn, ptype, key, start, end))
+            item = _due_item(conn, ptype, key, start, end)
+            if item["hard_metrics"]["reveils"] >= config.SUMMARY_MIN_WAKES:
+                due.append(item)
     return due[:MAX_DUE_PER_WAKE]
 
 
 def _due_item(conn, ptype: str, key: str, start: date, end: date) -> dict:
     lower = []
-    if LOWER[ptype]:  # résumés de l'échelon inférieur qui chevauchent la période (semaines à cheval comprises)
+    if LOWER[ptype]:  # résumés de l'échelon inférieur de la période
         lower = [dict(r) for r in conn.execute(
             "SELECT period_key, qualitative_summary, lessons_learned FROM periodic_summaries "
             "WHERE period_type=? AND end_date>=? AND start_date<=? ORDER BY period_key",
@@ -191,14 +193,10 @@ def save_summary(conn, item: dict, qualitative: str, lessons: str) -> None:
 # --- Contexte injecté à chaque réveil ---------------------------------------------------
 def build_hierarchical_memory(conn) -> str:
     sections = []
-    last = conn.execute("SELECT MAX(id) AS m FROM wakes").fetchone()["m"]
-    # Les derniers résumés hebdomadaires s'effacent après 5 semaines : le résumé du mois a pris le relais
-    oldest_week = (_wake_date(last) - timedelta(days=35)).isoformat() if last else ""
     for period_type, limit, title in config.MEMORY_WINDOWS:
         rows = conn.execute(
             "SELECT period_key, hard_metrics_json, qualitative_summary, lessons_learned FROM periodic_summaries "
-            "WHERE period_type = ? AND end_date >= ? ORDER BY period_key DESC LIMIT ?",
-            (period_type, oldest_week if period_type == "weekly" else "", limit)).fetchall()
+            "WHERE period_type = ? ORDER BY period_key DESC LIMIT ?", (period_type, limit)).fetchall()
         if not rows:
             continue
         parts = [f"### {title}"]
@@ -207,7 +205,7 @@ def build_hierarchical_memory(conn) -> str:
                          f"{metrics_text(json.loads(r['hard_metrics_json']))}\n\n{r['qualitative_summary']}\n\n"
                          f"Leçons : {r['lessons_learned']}")
         sections.append("\n\n".join(parts))
-    return "\n\n".join(sections) or "_Aucun résumé périodique pour l'instant (le premier arrive après une semaine complète)._"
+    return "\n\n".join(sections) or "_Aucun résumé périodique pour l'instant (le premier arrive après un mois complet)._"
 
 
 def risk_rules_text() -> str:
@@ -641,7 +639,7 @@ def build_context(conn, snapshot: dict, strategy: str, budget: dict | None = Non
         + (f" ({o['reason']})" if o['reason'] and o['status'] != 'submitted' else "")
         + (f", exécuté à {o['filled_avg_price']}" if o['filled_avg_price'] else "")
         for o in last_orders) or "_Aucun ordre pour l'instant._"
-    first = conn.execute("SELECT MIN(id) AS m FROM wakes").fetchone()["m"]
+    first = first_wake(conn)
     since = compute_metrics(conn, _wake_date(first), paris_today()) if first else {}
     recent = recent_metrics(conn, first, paris_today())
     macro = (snapshot.get("sources_externes") or {}).get("macro") or {}

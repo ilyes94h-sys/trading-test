@@ -49,7 +49,7 @@ class TestFlow(unittest.TestCase):
         paths = {"ROOT": self.tmp, "DATA_DIR": self.tmp / "data", "WORK_DIR": self.tmp / "work",
                  "ARCHIVE_DIR": self.tmp / "archives", "MEMORY_DIR": self.tmp / "memoire",
                  "DB_PATH": self.tmp / "data" / "trading.db", "WATCHLIST_PATH": self.tmp / "data" / "watchlist.json",
-                 "CARNET_PATH": self.tmp / "carnet_de_bord.md"}
+                 "CARNET_PATH": self.tmp / "carnet_de_bord.md", "START_DATE": date(2026, 12, 1)}
         self.broker = b = FakeBroker()
         patches = [mock.patch.object(config, k, v) for k, v in paths.items()] + [
             mock.patch.object(cli, "W", paths["WORK_DIR"]),
@@ -254,7 +254,7 @@ class TestFlow(unittest.TestCase):
             return out
 
         self.assertIn("Analystes :", day("2026-12-31T20:13Z"))
-        day("2027-01-01T20:13Z", is_open=False, trading_day=False)             # férié, puis rythme hebdomadaire dès lundi
+        day("2027-01-01T20:13Z", is_open=False, trading_day=False)             # férié
         self.assertIn("(jour férié). Prochain réveil des agents : jeudi 07/01.", read("decision.md"))
         self.assertIn("<b>Jour sans agents</b>\n\nBourse de New York fermée", messages[-1])
         self.assertNotIn("Décision de l'Arbitre", messages[-1])
@@ -292,8 +292,7 @@ class TestFlow(unittest.TestCase):
             return out
 
         with mock.patch.object(alpaca, "get_positions", lambda: held("100")), mock.patch.object(alpaca, "get_fills", lambda: []):
-            full_wake("2026-12-31T20:13Z")                                    # encore quotidien
-            self.assertIn("Réveil quotidien. À partir du 04/01/2027", read("contexte.md"))
+            full_wake("2026-12-31T20:13Z")
             out = self.run_cli("prepare", wake="2027-01-04T20:13Z")           # lundi : le script seul
             self.assertIn("AUCUN AGENT : jour de surveillance", out)
             self.assertNotIn("Analystes :", out)
@@ -316,22 +315,33 @@ class TestFlow(unittest.TestCase):
             self.assertIn("Réveil exceptionnel : vente automatique de MSFT", out)
             self.assertIn("Analystes :", out)
 
-    def test_no_weekly_summary_once_agents_run_weekly(self):
+    def test_new_start_date(self):
+        """Avant le départ : ni agents ni mesure de performance. Le premier jeudi est le point de départ de la comparaison à SPY."""
+        read = lambda n: (self.tmp / "work" / n).read_text()
+        with mock.patch.object(config, "START_DATE", date(2026, 12, 31)):
+            for day in ("2026-12-24", "2026-12-28", "2026-12-30"):
+                out = self.run_cli("prepare", wake=f"{day}T20:13Z")
+                self.assertIn("AUCUN AGENT : le nouveau portefeuille n'a pas encore démarré. Prochain réveil des agents : jeudi 31/12", out)
+                self.run_cli("execute", wake=f"{day}T20:13Z")
+                self.run_cli("finish", wake=f"{day}T20:13Z")
+            conn = db.connect()
+            self.assertIsNone(memory.first_wake(conn))
+            self.assertIn("Pas encore de données.", (self.tmp / "carnet_de_bord.md").read_text())
+            out = self.run_cli("prepare", wake="2026-12-31T20:13Z")
+            self.assertIn("Analystes :", out)
+            self.assertIn("Résumés à rédiger : aucun", out)
+            self.assertIn("Rythme : Réveil hebdomadaire. Prochain réveil des agents : jeudi 07/01", read("contexte.md"))
+            self.assertIn("Premier réveil : pas encore d'historique", read("contexte.md"))
+            self.assertEqual(memory.first_wake(conn), "2026-12-31T20:13Z")
+
+    def test_no_summary_for_a_single_wake(self):
         conn = db.connect(":memory:")
-        for day in ("2026-12-28", "2027-01-07", "2027-01-14", "2027-01-21", "2027-01-28"):
-            conn.execute("INSERT INTO wakes(id, started_at, equity) VALUES (?, '', '3000')", (f"{day}T20:13Z",))
         keys = lambda d: [x["period_key"] for x in memory.due_summaries(conn, today=d)]
-        self.assertIn("2026-W53", keys(date(2027, 1, 7)))                     # dernière semaine de réveils quotidiens
-        for item in memory.due_summaries(conn, today=date(2027, 1, 7)):
-            memory.save_summary(conn, item, f"bilan {item['period_key']}", "leçon")
-        self.assertIn("bilan 2026-W53", memory.build_hierarchical_memory(conn))
-        self.assertFalse([k for k in keys(date(2027, 1, 14)) if "-W" in k])   # la décision du jeudi suffit
-        self.assertIn("2027-01", keys(date(2027, 2, 4)))                      # le résumé du mois reste demandé
-        self.assertFalse([k for k in keys(date(2027, 2, 4)) if "-W" in k])
-        conn.execute("INSERT INTO wakes(id, started_at) VALUES ('2027-02-11T20:13Z', '')")
-        text = memory.build_hierarchical_memory(conn)
-        self.assertNotIn("bilan 2026-W53", text)                              # vieux résumé hebdomadaire effacé
-        self.assertIn("bilan 2026-12", text)                                  # celui du mois reste
+        for day in ("2026-12-31", "2027-01-07", "2027-01-14", "2027-01-21", "2027-01-28"):
+            conn.execute("INSERT INTO wakes(id, started_at, equity) VALUES (?, '', '3000')", (f"{day}T20:13Z",))
+        self.assertEqual(keys(date(2027, 1, 7)), [])                          # décembre, T4 et 2026 : un seul réveil
+        self.assertEqual(keys(date(2027, 1, 14)), [])                         # pas de résumé de la semaine
+        self.assertEqual(keys(date(2027, 2, 4)), ["2027-01"])                 # le résumé du mois est demandé
 
     def test_weekly_schedule_rules(self):
         conn = db.connect(":memory:")
@@ -668,16 +678,17 @@ class TestFlow(unittest.TestCase):
         self.assertIn("QQQ", snap["cours"])
         # l'Arbitre réécrit une watchlist abîmée et un résumé illisible : finish va au bout
         (self.tmp / "data" / "watchlist.json").write_text('["NVDA"]')
-        (work / "resume_weekly_2026-W50.json").write_text("{oups")
+        (work / "resume_monthly_2026-12.json").write_text("{oups")
         (work / "intents.json").write_text(json.dumps({"orders": [
             {"symbol": "MSFT", "side": "buy", "quantity": 1, "limit_price": 100.054, "intended_amount": 100.05, "thesis": "t"}]}))
         out = self.run_cli("execute")
         self.assertIn("MSFT → submitted", out)
         self.assertEqual(self.broker.orders[0]["limit_price"], "100.05")     # ramené au centime
         (work / "decision.md").write_text("**Décision** : test.")
-        with mock.patch.object(memory, "paris_today", lambda: date(2026, 12, 14)):   # la semaine 50 est à résumer
+        with mock.patch.object(memory, "paris_today", lambda: date(2027, 1, 4)), \
+                mock.patch.object(config, "SUMMARY_MIN_WAKES", 1):                    # le mois de décembre est à résumer
             out = self.run_cli("finish")
-        self.assertIn("resume_weekly_2026-W50.json illisible", out)
+        self.assertIn("resume_monthly_2026-12.json illisible", out)
         self.assertIn("watchlist du début du réveil remise en place", out)
         self.assertIn("terminé", out)
         self.assertEqual(json.loads((self.tmp / "data" / "watchlist.json").read_text()), {"symboles": ["SPY", "QQQ"]})
@@ -922,12 +933,12 @@ class TestMemory(unittest.TestCase):
         self.assertIn("2 fois chacun au plus", memory.budget_text({**b, "ambiance_disponible": True, "ambiance_autorise": True}))
 
     def test_periods(self):
-        self.assertEqual(memory.period_of(date(2026, 12, 5), "weekly")[0], "2026-W49")
+        self.assertRaises(ValueError, memory.period_of, date(2026, 12, 5), "weekly")
         self.assertEqual(memory.period_of(date(2026, 12, 5), "monthly")[1:], (date(2026, 12, 1), date(2026, 12, 31)))
         self.assertEqual(memory.period_of(date(2026, 11, 5), "quarterly"), ("2026-Q4", date(2026, 10, 1), date(2026, 12, 31)))
         self.assertEqual(memory.period_of(date(2026, 2, 5), "monthly")[2], date(2026, 2, 28))
 
-    def test_metrics_and_due_weekly(self):
+    def test_metrics_and_due_summaries(self):
         conn = db.connect(":memory:")
         for wid, eq, spy in [("2026-11-30T14:15Z", "100000", "600"), ("2026-12-02T14:15Z", "95000", "606"),
                              ("2026-12-04T20:15Z", "102000", "612")]:
@@ -936,33 +947,31 @@ class TestMemory(unittest.TestCase):
         self.assertEqual(m["rendement_pct"], 2.0)
         self.assertEqual(m["rendement_SPY_pct"], 2.0)
         self.assertEqual(m["baisse_max_pct"], 5.0)
-        due = memory.due_summaries(conn, today=date(2026, 12, 8))
-        self.assertEqual([d["period_key"] for d in due], ["2026-W49", "2026-11"])  # 30/11 est en novembre
+        due = memory.due_summaries(conn, today=date(2027, 1, 5))
+        self.assertEqual([d["period_key"] for d in due], ["2026-12", "2026-Q4", "2026"])   # novembre : un seul réveil
         item = due[0]
         item["hard_metrics"] = {"rendement_pct": 99}  # une IA qui trafique les chiffres...
         memory.save_summary(conn, item, "texte", "leçons")
         saved = json.loads(conn.execute("SELECT hard_metrics_json FROM periodic_summaries").fetchone()[0])
         self.assertEqual(saved["rendement_pct"], 2.0)  # ...est ignorée
-        self.assertEqual([d["period_key"] for d in memory.due_summaries(conn, today=date(2026, 12, 8))], ["2026-11"])
-        self.assertIn("2026-W49", memory.build_hierarchical_memory(conn))
+        self.assertEqual([d["period_key"] for d in memory.due_summaries(conn, today=date(2027, 1, 5))], ["2026-Q4", "2026"])
+        self.assertIn("Mois 2026-12", memory.build_hierarchical_memory(conn))
 
     def test_missed_periods_are_caught_up(self):
         conn = db.connect(":memory:")
-        conn.execute("INSERT INTO wakes(id, started_at, equity, benchmark_price) VALUES (?,?,?,?)",
-                     ("2026-12-01T20:13Z", "x", "100000", "600"))
-        # aucun réveil pendant 3 semaines (panne, budget atteint) : rien n'est perdu, les plus anciennes d'abord
-        due = memory.due_summaries(conn, today=date(2026, 12, 22))
-        self.assertEqual([d["period_key"] for d in due], ["2026-W49", "2026-W50", "2026-W51"])
+        for day in ("2026-12-01", "2026-12-08", "2027-01-05", "2027-01-12"):
+            conn.execute("INSERT INTO wakes(id, started_at, equity, benchmark_price) VALUES (?,?,?,?)",
+                         (f"{day}T20:13Z", "x", "100000", "600"))
+        # aucun réveil jusqu'en février (panne, budget atteint) : rien n'est perdu, les plus anciennes d'abord
+        due = memory.due_summaries(conn, today=date(2027, 2, 2))
+        self.assertEqual([d["period_key"] for d in due], ["2026-12", "2027-01", "2026-Q4"])
         for d in due:
             memory.save_summary(conn, d, "t", "l")
-        due = memory.due_summaries(conn, today=date(2027, 1, 5))
-        self.assertEqual([d["period_key"] for d in due], ["2026-W52", "2026-W53", "2026-12"])
-        for d in due:
-            memory.save_summary(conn, d, "t", "l")
-        dec = next(d for d in memory.due_summaries(conn, today=date(2027, 1, 5)) if d["period_key"] == "2026-Q4")
-        self.assertEqual([r["period_key"] for r in dec["resumes_inferieurs"]], ["2026-12"])
-        month = memory._due_item(conn, "monthly", "2026-12", date(2026, 12, 1), date(2026, 12, 31))
-        self.assertIn("2026-W49", [r["period_key"] for r in month["resumes_inferieurs"]])  # semaine à cheval
+        due = memory.due_summaries(conn, today=date(2027, 2, 2))
+        self.assertEqual([d["period_key"] for d in due], ["2026"])
+        self.assertEqual([r["period_key"] for r in due[0]["resumes_inferieurs"]], ["2026-Q4"])
+        quarter = memory._due_item(conn, "quarterly", "2026-Q4", date(2026, 10, 1), date(2026, 12, 31))
+        self.assertEqual([r["period_key"] for r in quarter["resumes_inferieurs"]], ["2026-12"])
 
     def test_partial_fill_counts_as_executed(self):
         conn = db.connect(":memory:")
@@ -1034,7 +1043,7 @@ class TestHook(unittest.TestCase):
         self.assertEqual(self.call(w("/work/strategie_avant.md", "arbitre"), d), "deny")
         for name in ("resumes_a_faire.json", "contexte.md", "watchlist_avant.json", "wake.json"):
             self.assertEqual(self.call(w("/work/" + name, "arbitre"), d), "deny", name)
-        self.assertEqual(self.call(w("/work/resume_weekly_2026-W49.json", "arbitre"), d), "allow")
+        self.assertEqual(self.call(w("/work/resume_monthly_2026-12.json", "arbitre"), d), "allow")
         self.assertEqual(self.call(w("/memoire/strategie.md", "arbitre"), d), "allow")
         self.assertEqual(self.call(w("/work/intents.json"), d), "deny")         # l'orchestrateur ne décide pas
         self.assertEqual(self.call(w("/work/bull.md"), d), "allow")

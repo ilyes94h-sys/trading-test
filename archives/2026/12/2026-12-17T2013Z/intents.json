@@ -1,9 +1,0 @@
-{"orders": [
-  {"symbol": "SPY", "side": "buy", "quantity": 0.4165, "limit_price": 720.37,
-   "intended_amount": 300.03,
-   "thesis": "Première tranche du cœur indiciel (10 %), financée par le cash : la condition écrite le 11/12 est remplie (3 clôtures au-dessus de 686,75 $ après le PPI : 693,51, 696,11, ~718 ; VIX 23,77 puis ~21 en séance) et 79 % de liquidités nous coûtent déjà -1,76 pt face à SPY. Hors cumul et sans accord depuis le 16/12. Catalyseur : PCE du 23/12, résultats T4 en janvier. Invalidation : clôture sous 686,75 $ ou PCE chaud renvoyant le VIX au-dessus de 26 (pause des tranches suivantes). Bull m'a convaincu sur le timing ; la taille limitée à 10 % tient compte du risque de gravité 4 de Bear (Ormuz, BCE, 10 ans vers 4,97 %)."}
-],
-"protections": [
-  {"symbol": "AVGO", "stop_loss": 349.00, "raison": "Stop relevé de 332 à 349 $ (au-dessus du prix d'entrée 346,83 $, sous les clôtures 348-350 $ de la semaine) : après +20 % en 5 séances, on ne rend pas le gain (idée de Bear)."},
-  {"symbol": "HWM", "stop_loss": 218.00, "raison": "Stop resserré de 208 à 218 $ (-9,7 %), sous le creux de 222 $ de la semaine : -14 % était hors de ma fourchette de -8 à -12 %."}
-]}

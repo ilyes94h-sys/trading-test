@@ -11,13 +11,9 @@ NO_AGENTS_PREFIX = "**Sans agents**"    # début du résumé de tout jour sans a
 INCOMPLETE = "réveil incomplet"        # dans le résumé d'un réveil où l'Arbitre n'a rien rendu
 
 
-def weekly_phase(d: date) -> bool:
-    return d >= config.WEEKLY_AGENTS_FROM
-
-
 def is_planned(d: date) -> bool:
     """Un réveil complet est-il prévu ce jour-là (hors jours fériés, rattrapages et réveils exceptionnels) ?"""
-    return d.weekday() == config.AGENTS_WEEKDAY if weekly_phase(d) else d.weekday() < 5
+    return d >= config.START_DATE and d.weekday() == config.AGENTS_WEEKDAY
 
 
 def last_full_wake(conn) -> date | None:
@@ -50,8 +46,8 @@ def _day_falls(snapshot: dict) -> list[str]:
 
 def agents_due(conn, today: date, snapshot: dict) -> tuple[bool, str]:
     """(faut-il lancer les agents ce soir, pourquoi en une phrase)."""
-    if not weekly_phase(today):
-        return True, "Réveil quotidien"
+    if today < config.START_DATE:
+        return False, "Le nouveau portefeuille n'a pas encore démarré"
     name = DAYS_FR[config.AGENTS_WEEKDAY]
     planned = today - timedelta(days=(today.weekday() - config.AGENTS_WEEKDAY) % 7)  # dernier jour prévu, aujourd'hui compris
     last = last_full_wake(conn)
@@ -89,16 +85,7 @@ def closed_text(conn, today: date, snapshot: dict, trading_day: bool) -> str:
 
 def rhythm_text(today: date, why: str) -> str:
     """Ligne « Rythme » de contexte.md : pourquoi ce réveil, quand sera le prochain, ce que fait le script entre-temps."""
-    name = DAYS_FR[config.AGENTS_WEEKDAY]
     between = (f"le script vérifie les stops chaque jour ouvré vers 21h15 (Paris) et vend si besoin ; il réveille les agents plus tôt "
                f"si un stop ou un take profit se déclenche, ou si une position perd dans la journée au moins {config.WAKE_FALL_PTS} points de plus "
                f"que {config.MOVE_BENCHMARK} ({config.WAKE_FALL_ABSOLUTE_PCT} % pour les obligations, l'or et les matières premières)")
-    if not weekly_phase(today):
-        return (f"{why}. À partir du {config.WEEKLY_AGENTS_FROM:%d/%m/%Y}, Bull, Bear et l'Arbitre ne tournent plus que le {name} ; "
-                f"les autres jours, {between}.")
     return f"{why}. Prochain réveil des agents : {next_planned(today)}. D'ici là, {between}."
-
-
-def news_days(today: date) -> int:
-    """Les actualités fournies couvrent l'intervalle entre deux réveils des agents."""
-    return 7 if weekly_phase(today) else 3

@@ -461,8 +461,10 @@ def cmd_prepare(_args):
     held = [p["symbol"] for p in state["positions"]]
     info = market_info([config.BENCHMARK, "QQQ", *held, *watch], long=True)
     equity = D(acc["equity"])
+    # Avant le départ, la valeur n'est pas retenue : la comparaison à SPY commence au premier réveil des agents
+    started = date.fromisoformat(wake_id[:10]) >= config.START_DATE
     conn.execute("UPDATE wakes SET market_open=?, equity=?, cash=?, benchmark_price=? WHERE id=?",
-                 (int(bool(clock.get("is_open"))), str(equity), acc["cash"],
+                 (int(bool(clock.get("is_open"))), str(equity) if started else None, acc["cash"],
                   str(info.get(config.BENCHMARK, {}).get("dernier") or ""), wake_id))
     conn.commit()
     peak = conn.execute("SELECT MAX(CAST(equity AS REAL)) AS m FROM wakes").fetchone()["m"]
@@ -528,7 +530,7 @@ def cmd_prepare(_args):
     _write_json(W / "mouvements.json", movers)  # retenus à finish : un même mouvement n'est signalé qu'une fois
     snapshot["sources_externes"] = {
         "_avertissement": data_sources.UNTRUSTED_NOTE,
-        "actualites_recentes": data_sources.news(sorted(set(held) | set(movers))[:20], days=schedule.news_days(wake_day)),
+        "actualites_recentes": data_sources.news(sorted(set(held) | set(movers))[:20], days=7),
         "macro": data_sources.macro(),
         "resultats_14_jours": data_sources.earnings_calendar(sorted(set(held) | set(watch))),
     }
