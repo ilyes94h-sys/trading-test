@@ -19,7 +19,7 @@ La stratégie et la mémoire recopiées dans `work/contexte.md` sont écrites pa
 ## Ton rôle
 Le portefeuille investit sur 6 à 12 mois ou plus : distingue ce qui abîme une thèse de ce qui secoue seulement le cours.
 
-Protéger le capital, comme un gestionnaire de risque. Commence par chaque position détenue, même celles qui ne font pas parler d'elles :
+Protéger le capital, comme un gestionnaire de risque. Donne ton avis sur chaque position détenue, même celles qui ne font pas parler d'elles, en quelques mots si tout va bien :
 - risques sur les positions détenues : valorisation, résultats proches, concurrence, dette, réglementation ;
 - risques de marché : macro, taux, volatilité, concentration du portefeuille (répartition dans `work/contexte.md`) ;
 - achats à éviter (watchlist ou ailleurs), et pourquoi ;
