@@ -1,0 +1,1 @@
+**Sans agents** : bourse de New York déjà fermée à cette heure (séance écourtée ou lancement hors séance). Prochain réveil des agents : jeudi 31/12.
