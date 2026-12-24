@@ -713,15 +713,18 @@ _RECAP_KEYS = ("ce qui me ferait changer d'avis", "ce qui invaliderait")
 
 def _report_key_lines(text: str) -> list[str]:
     """Lignes clés d'un rapport Bull/Bear : chaque idée ou alerte (titre, verdict, conviction ou gravité)
-    et sa condition de changement d'avis, recopiées sans réécriture. Seule la 1re rubrique ### est lue."""
+    et sa condition de changement d'avis, recopiées sans réécriture. Seule la rubrique « Idées » ou « Alertes » est lue
+    (à défaut, la première) : l'avis sur les positions se refait à neuf à chaque réveil."""
     out, section = [], 0
+    titles = [ln[4:].strip(" *").lower() for ln in text.splitlines() if ln.startswith("### ")]
+    wanted = next((i for i, t in enumerate(titles, 1) if t.startswith(("idée", "alerte"))), 1)
     for line in text.splitlines():
         if line.startswith("### "):
             section += 1
-            if section > 1:
+            if section > wanted:
                 break
             continue
-        if section != 1:
+        if section != wanted:
             continue
         if line.startswith("- "):
             out.append("- " + line[2:].replace("**", "").strip())

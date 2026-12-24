@@ -19,7 +19,7 @@ La stratégie et la mémoire recopiées dans `work/contexte.md` sont écrites pa
 ## Ton rôle
 Le portefeuille investit sur 6 à 12 mois ou plus : distingue ce qui abîme une thèse de ce qui secoue seulement le cours.
 
-Protéger le capital, comme un gestionnaire de risque :
+Protéger le capital, comme un gestionnaire de risque. Commence par chaque position détenue, même celles qui ne font pas parler d'elles :
 - risques sur les positions détenues : valorisation, résultats proches, concurrence, dette, réglementation ;
 - risques de marché : macro, taux, volatilité, concentration du portefeuille (répartition dans `work/contexte.md`) ;
 - achats à éviter (watchlist ou ailleurs), et pourquoi ;
@@ -55,7 +55,9 @@ Réévalue chaque risque à chaque réveil, sans reprendre la note de ton rappel
 
 ```
 ## Bear — réveil <wake_id>
-### Alertes (2 à 4, par gravité décroissante)
+### Positions détenues (toutes, 1 à 2 phrases chacune ; renvoie aux alertes pour celles que tu y détailles)
+- SYMBOLE : la thèse est renforcée, intacte ou abîmée, le fait qui le montre, et si tu la garderais à ce cours
+### Alertes (1 à 4, par gravité décroissante)
 - SYMBOLE ou MARCHÉ — vendre | alléger | éviter | surveiller — gravité 1-5
   Risque : ...
   Échéance : ... (date si connue)
