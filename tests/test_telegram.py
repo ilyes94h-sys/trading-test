@@ -91,8 +91,8 @@ class TestWakeSummary(unittest.TestCase):
                     "**Décision** : 1 ordre.\n")
         ex = [{"symbol": "LLY", "side": "buy", "quantity": 0.0634, "statut": "submitted"},
               {"symbol": "protections", "side": "-", "quantity": None, "statut": "info"}]
-        m = telegram.wake_summary(self.SNAP, "w", ex, ["LLY : stop 1335"], decision, "0,69 € ce réveil",
-                                  {"bull-analyst": {"recherches": "3/10"}, "arbitre": {}})
+        (m,) = telegram.wake_summary(self.SNAP, "w", ex, ["LLY : stop 1335"], decision, "0,69 € ce réveil",
+                                     {"bull-analyst": {"recherches": "3/10"}, "arbitre": {}})
         self.assertIn("📒 <b>Réveil du 07/12 à 21:13</b>", m)
         self.assertIn("2 999,30 $", m)
         self.assertIn("• Achat 0.0634 LLY → envoyé", m)
@@ -103,12 +103,21 @@ class TestWakeSummary(unittest.TestCase):
         self.assertNotIn("protections", m)
 
     def test_long_decision_is_cut_between_paragraphs(self):
-        decision = "\n".join(f"**Point {i}** : " + "x" * 400 for i in range(20))
-        m = telegram.wake_summary(self.SNAP, "w", [], [], decision, "c", {})
-        self.assertLessEqual(len(m), 4000)
-        self.assertIn("Aucun ordre.", m)
-        self.assertIn("suite dans le carnet de bord", m)
-        self.assertEqual(m.count("<b>"), m.count("</b>"))
+        decision = "\n".join(f"**Point {i}** : " + "x" * 400 for i in range(12))
+        one, two = telegram.wake_summary(self.SNAP, "w", [], [], decision, "c", {})   # deux messages, rien de perdu
+        self.assertIn("Aucun ordre.", one)
+        self.assertNotIn("Coût IA", one)
+        self.assertTrue(two.startswith("📒 <b>Réveil du 07/12 à 21:13 (suite)</b>"))
+        self.assertIn("Coût IA", two)
+        self.assertNotIn("suite dans le carnet de bord", two)
+        self.assertEqual([f"Point {i}</b>" in one + two for i in range(12)], [True] * 12)
+        decision = "\n".join(f"**Point {i}** : " + "x" * 400 for i in range(30))
+        messages = telegram.wake_summary(self.SNAP, "w", [], [], decision, "c", {})   # démesurée : coupée au 2e message
+        self.assertEqual(len(messages), 2)
+        self.assertIn("suite dans le carnet de bord", messages[1])
+        for m in (one, two, *messages):
+            self.assertLessEqual(len(m), 3900)
+            self.assertEqual(m.count("<b>"), m.count("</b>"))
 
     def test_html_refused_falls_back_to_plain_text(self):
         sent = []

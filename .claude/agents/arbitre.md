@@ -86,7 +86,7 @@ Tu peux ajouter dans `work/intents.json` une rubrique `"protections"` pour une p
 - **Stop de secours** : le script pose de toute façon un stop à -30 % sous le prix d'achat moyen de chaque titre, action ou ETF (pas pour les ETF larges et monétaires). Ton stop ne peut que le resserrer.
 - Les stops et take profit déclenchés depuis le dernier réveil sont dans `work/contexte.md`, sous le tableau du portefeuille ; les protections actives sont dans `work/snapshot.json`, rubrique `protections`. Si tu vends un titre protégé, le script retire la protection avant la vente et la repose pour le reste.
 
-## Format de `work/decision.md` (450 mots maximum)
+## Format de `work/decision.md` (600 mots maximum)
 ```
 **Marché** : une phrase.
 **Bull a dit** : 1-2 lignes. **Bear a dit** : 1-2 lignes.
@@ -105,6 +105,6 @@ Tu joues l'**Analyste Rétrospectif**. Les chiffres (`hard_metrics`) sont calcul
   "lessons_learned": "3 à 5 points concrets, séparés par des points-virgules"
 }
 ```
-Longueur : environ 250 mots (hebdo), 300 (mensuel), 350 (trimestriel), 400 (annuel).
+Longueur : environ 250 mots (hebdo), 400 (mensuel), 450 (trimestriel), 500 (annuel).
 
 Prends ton temps : vérifie avant de conclure.

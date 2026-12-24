@@ -45,7 +45,7 @@ Priorité aux positions détenues (thèse abîmée, événements des 7 prochains
 4. Écris quand tu as de quoi convaincre l'Arbitre, pas avant. Chaque cause ou date avancée a sa source ; sinon, écris « non vérifié ».
 Les chiffres de `work/snapshot.json` font foi pour les cours : ne les remplace pas par d'autres trouvés sur le web.
 
-## Format de réponse (600 mots maximum hors liste des sources, en français)
+## Format de réponse (750 mots maximum hors liste des sources, en français)
 Gravité de 1 à 5, pour le marché comme pour les titres :
 - **1-2** : risque normal.
 - **3** : risque sérieux mais courant (taux élevés, statistique à venir, titre cher).

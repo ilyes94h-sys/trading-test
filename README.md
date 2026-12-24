@@ -29,7 +29,7 @@ Les agents raisonnent sur 6 à 12 mois ou plus. `trading/lag.py` calcule l'écar
         │
         ▼
 2. Bull ─┐   deux analystes isolés (Gemini 4 Neon, ou Opus 5.5 en effort moyen si Gemini échoue) débattent, avec un compteur
-   Bear ─┘   de recherches web fixé par le budget (2 à 10 chacun), 300 mots max
+   Bear ─┘   de recherches web fixé par le budget (2 à 10 chacun), 750 mots max
         │
         ▼
 3. Arbitre   sous-agent sur Opus 5.6 : tranche (peut ouvrir quelques fiches de titres pour vérifier)
