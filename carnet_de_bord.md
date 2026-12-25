@@ -1,6 +1,6 @@
 # Carnet de bord
 
-_Mis à jour le 2026-12-24 21:13 (heure de Paris). Argent fictif : compte Alpaca papier._
+_Mis à jour le 2026-12-25 21:13 (heure de Paris). Argent fictif : compte Alpaca papier._
 
 ## Performance depuis le début
 
@@ -12,7 +12,7 @@ Ce mois-ci : **0.01 €** dépensés · objectif 15 €, plafond 20 € · moyen
 
 | Agent | Modèle | Coût du mois | Tokens lus | Tokens écrits | Recherches |
 |---|---|---:|---:|---:|---:|
-| orchestrateur | claude-haiku-5-5 | 0.01 € | 187 500 | 609 | 0 |
+| orchestrateur | claude-haiku-5-5 | 0.01 € | 375 213 | 1 305 | 0 |
 
 Budget appliqué au dernier réveil : mode large, 10 recherches et 5 lectures par analyste, réserve 5.
 

@@ -1,0 +1,1 @@
+**Sans agents** : bourse de New York fermée (jour férié). Prochain réveil des agents : jeudi 31/12.
