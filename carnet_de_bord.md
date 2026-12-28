@@ -1,6 +1,6 @@
 # Carnet de bord
 
-_Mis à jour le 2026-12-25 21:13 (heure de Paris). Argent fictif : compte Alpaca papier._
+_Mis à jour le 2026-12-28 21:13 (heure de Paris). Argent fictif : compte Alpaca papier._
 
 ## Performance depuis le début
 
@@ -8,11 +8,11 @@ Pas encore de données.
 
 ## 💶 Coût IA simulé (comme si les tokens étaient payés)
 
-Ce mois-ci : **0.01 €** dépensés · objectif 15 €, plafond 20 € · moyenne 0.19 € par réveil · projection fin de mois **0.20 €**
+Ce mois-ci : **0.02 €** dépensés · objectif 15 €, plafond 20 € · moyenne 0.19 € par réveil · projection fin de mois **0.21 €**
 
 | Agent | Modèle | Coût du mois | Tokens lus | Tokens écrits | Recherches |
 |---|---|---:|---:|---:|---:|
-| orchestrateur | claude-haiku-5-5 | 0.01 € | 375 213 | 1 305 | 0 |
+| orchestrateur | claude-haiku-5-5 | 0.02 € | 564 848 | 2 002 | 0 |
 
 Budget appliqué au dernier réveil : mode large, 10 recherches et 5 lectures par analyste, réserve 5.
 
