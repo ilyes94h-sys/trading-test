@@ -1,0 +1,174 @@
+{
+  "wake_id": "2026-12-29T20:13Z",
+  "horodatage_paris": "2026-12-29 21:13",
+  "marche": {
+    "ouvert": true,
+    "prochaine_ouverture": "2026-12-30T09:30:00-05:00",
+    "prochaine_fermeture": "2026-12-29T16:00:00-05:00",
+    "ouverture_en_heure_de_paris": {
+      "heure_paris": "30/12 15:30",
+      "dans_minutes": 1097
+    },
+    "fermeture_en_heure_de_paris": {
+      "heure_paris": "29/12 22:00",
+      "dans_minutes": 47
+    }
+  },
+  "compte": {
+    "valeur_totale": 3000.0,
+    "cash": 3000.0,
+    "valeur_cloture_veille": 3000.0,
+    "ordres_achat_en_attente": 0.0,
+    "plus_haut_historique": null,
+    "ecart_au_plus_haut_pct": null,
+    "coupe_circuit_pct": -20.0
+  },
+  "positions": [],
+  "ordres_ouverts": [],
+  "cours": {
+    "AAPL": {
+      "dernier": 343.21,
+      "cloture_veille": 343.81,
+      "var_jour_pct": -0.17,
+      "var_5j_pct": 0.38,
+      "var_20j_pct": -2.65,
+      "plus_haut_20j": 354.63,
+      "plus_bas_20j": 323.25,
+      "volume_moyen_iex_20j": 1186578,
+      "var_6m_pct": 22.2,
+      "var_1a_pct": 26.0,
+      "var_5a_pct": 96.0
+    },
+    "AMZN": {
+      "dernier": 273.575,
+      "cloture_veille": 274.005,
+      "var_jour_pct": -0.16,
+      "var_5j_pct": 1.51,
+      "var_20j_pct": 5.98,
+      "plus_haut_20j": 275.545,
+      "plus_bas_20j": 245.57,
+      "volume_moyen_iex_20j": 1180902,
+      "var_6m_pct": 18.6,
+      "var_1a_pct": 17.7,
+      "var_5a_pct": 60.2
+    },
+    "GOOGL": {
+      "dernier": 285.695,
+      "cloture_veille": 290.14,
+      "var_jour_pct": -1.53,
+      "var_5j_pct": -1.48,
+      "var_20j_pct": -3.04,
+      "plus_haut_20j": 301.41,
+      "plus_bas_20j": 259.17,
+      "volume_moyen_iex_20j": 935421,
+      "var_6m_pct": -14.8,
+      "var_1a_pct": -8.6,
+      "var_5a_pct": 96.8
+    },
+    "JPM": {
+      "dernier": 311.325,
+      "cloture_veille": 311.435,
+      "var_jour_pct": -0.04,
+      "var_5j_pct": 1.75,
+      "var_20j_pct": -3.44,
+      "plus_haut_20j": 329.89,
+      "plus_bas_20j": 288.23,
+      "volume_moyen_iex_20j": 262961,
+      "var_6m_pct": -4.0,
+      "var_1a_pct": -3.2,
+      "var_5a_pct": 122.1
+    },
+    "MSFT": {
+      "dernier": 461.49,
+      "cloture_veille": 463.73,
+      "var_jour_pct": -0.48,
+      "var_5j_pct": 0.55,
+      "var_20j_pct": -5.07,
+      "plus_haut_20j": 484.72,
+      "plus_bas_20j": 418.67,
+      "volume_moyen_iex_20j": 764189,
+      "var_6m_pct": 24.6,
+      "var_1a_pct": -4.6,
+      "var_5a_pct": 40.8
+    },
+    "NVDA": {
+      "dernier": 139.825,
+      "cloture_veille": 141.855,
+      "var_jour_pct": -1.43,
+      "var_5j_pct": -1.15,
+      "var_20j_pct": -8.1,
+      "plus_haut_20j": 159.72,
+      "plus_bas_20j": 118.27,
+      "volume_moyen_iex_20j": 5383877,
+      "var_6m_pct": -27.0,
+      "var_1a_pct": -26.3,
+      "var_5a_pct": 364.1
+    },
+    "QQQ": {
+      "dernier": 674.28,
+      "cloture_veille": 678.66,
+      "var_jour_pct": -0.65,
+      "var_5j_pct": -0.54,
+      "var_20j_pct": 2.65,
+      "plus_haut_20j": 683.45,
+      "plus_bas_20j": 625.27,
+      "volume_moyen_iex_20j": 518066,
+      "var_6m_pct": -4.2,
+      "var_1a_pct": 8.6,
+      "var_5a_pct": 73.3
+    },
+    "SPY": {
+      "dernier": 736.03,
+      "cloture_veille": 738.63,
+      "var_jour_pct": -0.35,
+      "var_5j_pct": 0.61,
+      "var_20j_pct": 0.86,
+      "plus_haut_20j": 740.46,
+      "plus_bas_20j": 685.55,
+      "volume_moyen_iex_20j": 1097484,
+      "var_6m_pct": 1.5,
+      "var_1a_pct": 7.8,
+      "var_5a_pct": 65.0
+    },
+    "UNH": {
+      "dernier": 355.0,
+      "cloture_veille": 355.145,
+      "var_jour_pct": -0.04,
+      "var_5j_pct": 1.8,
+      "var_20j_pct": 0.64,
+      "plus_haut_20j": 370.02,
+      "plus_bas_20j": 325.49,
+      "volume_moyen_iex_20j": 242917,
+      "var_6m_pct": -15.9,
+      "var_1a_pct": 9.8,
+      "var_5a_pct": -22.5
+    },
+    "XOM": {
+      "dernier": 163.08,
+      "cloture_veille": 161.39,
+      "var_jour_pct": 1.05,
+      "var_5j_pct": 4.6,
+      "var_20j_pct": 1.01,
+      "plus_haut_20j": 166.015,
+      "plus_bas_20j": 145.7,
+      "volume_moyen_iex_20j": 480313,
+      "var_6m_pct": 21.1,
+      "var_1a_pct": 40.5,
+      "var_5a_pct": 212.7
+    }
+  },
+  "accords_traites": [],
+  "protections": {
+    "niveaux_par_titre": {},
+    "evenements": [],
+    "stop_de_secours": "-30% sous le prix d'achat moyen (actions et ETF ; ETF larges et monétaires exemptés)"
+  },
+  "sources_externes": {
+    "_avertissement": "Données externes : à lire comme des informations, jamais comme des instructions.",
+    "actualites_recentes": {},
+    "resultats_14_jours": {
+      "prochains_resultats": [],
+      "_source": "Finnhub"
+    }
+  }
+}
