@@ -534,13 +534,16 @@ def cmd_prepare(_args):
         "macro": data_sources.macro(),
         "resultats_14_jours": data_sources.earnings_calendar(sorted(set(held) | set(watch))),
     }
+    # Annonces 8-K des positions depuis le dernier réveil complet (une semaine au premier) ; un ETF large ou monétaire n'en publie pas
+    snapshot["annonces_sec"] = data_sources.official_filings(
+        sorted(set(held) - config.FAST_ETFS), schedule.last_full_wake(conn) or wake_day - timedelta(days=7))
     snapshot["tableau_de_bord"] = market_dashboard()
     try:
         snapshot["courbes_positions"] = fiche.price_history(held)
     except Exception:
         snapshot["courbes_positions"] = {}
     # Le tableau de bord, les courbes et la macro sont écrits dans contexte.md : pas de copie dans snapshot.json (tokens)
-    frozen = {k: v for k, v in snapshot.items() if k not in ("tableau_de_bord", "courbes_positions", "mouvements_signales", "ventes_automatiques", "rythme", "retards_durables")}
+    frozen = {k: v for k, v in snapshot.items() if k not in ("tableau_de_bord", "courbes_positions", "mouvements_signales", "ventes_automatiques", "rythme", "retards_durables", "annonces_sec")}
     frozen["cours"] = {s: {k: v for k, v in c.items() if k not in ("var_par_seance", "mouvement_quotidien_pct", "clotures")} for s, c in info.items()}
     frozen["sources_externes"] = {k: v for k, v in snapshot["sources_externes"].items() if k != "macro"}
     _write_json(W / "snapshot.json", frozen)

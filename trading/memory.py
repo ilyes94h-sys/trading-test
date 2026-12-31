@@ -477,6 +477,22 @@ def near_levels_text(snapshot: dict) -> str:
     return "\n".join(f"- {line}" for _, line in sorted(found)) or "Aucun."
 
 
+def filings_text(res: dict | None) -> str:
+    """Annonces officielles (8-K) des positions détenues, une ligne chacune."""
+    res = res or {}
+    lines = [f"- {f['date']} · **{f['symbole']}** · {f['formulaire']} : {', '.join(f['objets'])} — {f['lien']}"
+             for f in sorted(res.get("depots") or [], key=lambda f: f["date"], reverse=True)]
+    lines += [f"- {s} : {n} autre{'s' if n > 1 else ''} plus ancienne{'s' if n > 1 else ''}" for s, n in (res.get("autres") or {}).items()]
+    missing = res.get("indisponible") or {}
+    if not lines and not missing:
+        lines = ["Aucune."]
+    if missing:
+        lines.append("Non vérifié (SEC indisponible) : " + ", ".join(missing) + ".")
+    if res.get("sans_dossier"):
+        lines.append("Sans dossier à la SEC (ETF le plus souvent) : " + ", ".join(res["sans_dossier"]) + ".")
+    return "\n".join(lines)
+
+
 def activity_text(m: dict) -> str:
     """Bilan du test hors rendements (déjà donnés au-dessus) : réveils, baisse max, ordres, coût de l'IA."""
     if not m:
@@ -671,6 +687,9 @@ Rythme : {snapshot.get('rythme') or 'n/d'}
 ### Mouvements à expliquer sur les positions détenues (Bull et Bear : cherchez la cause, avec source)
 {moves_rule_text()}
 {chr(10).join(moves_to_explain(snapshot)) or "Aucun mouvement fort sur les positions détenues."}
+
+### Annonces officielles des positions depuis le dernier réveil des agents (8-K déposés à la SEC ; source externe)
+{filings_text(snapshot.get('annonces_sec'))}
 
 ## 2. Marché
 ### Tableau de bord du marché (tout le marché US, pas seulement la watchlist)

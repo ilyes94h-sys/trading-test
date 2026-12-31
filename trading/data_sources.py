@@ -1,7 +1,7 @@
 """Sources de données gratuites, en lecture seule.
 
 - Alpaca News (mêmes clés qu'Alpaca, rien à ajouter) : titres d'actualité par symbole.
-- SEC EDGAR (gratuit, sans clé) : chiffres des rapports 10-K / 10-Q déposés à la SEC.
+- SEC EDGAR (gratuit, sans clé) : chiffres des rapports 10-K / 10-Q et annonces 8-K déposés à la SEC.
   La SEC demande un User-Agent avec un contact : variable SEC_USER_AGENT (« Prénom email »).
 - Finnhub (clé gratuite, FINNHUB_API_KEY) : calendrier des résultats, ratios, avis d'analystes.
 - FRED (clé gratuite, FRED_API_KEY) : taux, inflation, chômage, VIX.
@@ -15,6 +15,7 @@ from __future__ import annotations
 import gzip
 import json
 import os
+import re
 import time
 import urllib.error
 import urllib.parse
@@ -250,6 +251,10 @@ EDGAR_TAGS = {  # par ordre de préférence ; les entreprises changent d'étique
     "flux_tresorerie_operationnel": ["NetCashProvidedByUsedInOperatingActivities"],
 }
 EDGAR_ANNUAL_YEARS = 5  # 5 derniers exercices : la tendance de fond, pas seulement la dernière année
+EDGAR_QUARTERS = 5      # 5 derniers trimestres : le plus récent se compare au même trimestre un an plus tôt
+YEAR_DAYS = (350, 380)     # exercice de 52 ou 53 semaines compris
+QUARTER_DAYS = (75, 125)   # trimestres de 12 à 17 semaines compris (Costco, PepsiCo…)
+PLAUSIBLE_QUARTER = (0.4, 2.5)  # chiffre d'affaires calculé, rapporté à la moyenne des trois autres trimestres
 EDGAR_ANNUAL_ONLY = {"flux_tresorerie_operationnel"}  # les 10-Q donnent des cumuls depuis janvier, pas des trimestres
 EDGAR_MAX_AGE_YEARS = {"annuel": 7, "trimestriel": 3}  # au-delà, la donnée est trop vieille pour être utile
 
@@ -273,22 +278,73 @@ def _cik(symbol: str) -> str | None:
     return None
 
 
+def _midpoint(start: str, end: str) -> tuple[date, int]:
+    """(milieu, durée en jours) d'une période, bornes comprises."""
+    a, b = date.fromisoformat(start), date.fromisoformat(end)
+    return a + (b - a) / 2, (b - a).days + 1
+
+
+def _calendar_quarter(start: str, end: str) -> str:
+    """Trimestre civil d'une période d'environ trois mois, comme les « frames » de la SEC (celui de son milieu)."""
+    mid, _ = _midpoint(start, end)
+    return f"{mid.year}Q{(mid.month - 1) // 3 + 1}"
+
+
+def _latest_by_period(rows: list[dict]) -> dict[tuple[str, str], float]:
+    """Dernier chiffre déposé pour chaque période (début, fin) : une correction remplace le chiffre d'origine."""
+    out = {}
+    for r in sorted(rows, key=lambda r: str(r.get("filed") or "")):
+        if r.get("start") and r.get("end") and isinstance(r.get("val"), (int, float)):
+            out[(r["start"], r["end"])] = r["val"]
+    return out
+
+
+def _missing_quarters(rows: list[dict]) -> dict[str, tuple[float, str, float]]:
+    """Dernier trimestre de chaque exercice, jamais publié seul à la SEC : exercice complet moins ses neuf premiers mois.
+
+    {"2025Q4": (valeur, "2025", neuf premiers mois)} ; "2025" est l'exercice, sous l'étiquette de la SEC."""
+    periods = _latest_by_period(rows)
+    labels = {(r.get("start"), r.get("end")): str(r["frame"])[2:] for r in rows if str(r.get("frame") or "").startswith("CY")}
+    out = {}
+    for (start, end), year_val in periods.items():
+        mid, days = _midpoint(start, end)
+        if not YEAR_DAYS[0] <= days <= YEAR_DAYS[1]:
+            continue
+        for (s9, e9), nine_months in periods.items():
+            if s9 != start or not e9 < end:
+                continue
+            q_start = (date.fromisoformat(e9) + timedelta(days=1)).isoformat()
+            if QUARTER_DAYS[0] <= _midpoint(q_start, end)[1] <= QUARTER_DAYS[1]:
+                out[_calendar_quarter(q_start, end)] = (year_val - nine_months, labels.get((start, end), str(mid.year)), nine_months)
+    return out
+
+
 def _series(facts: dict, tags: list[str], unit_pref=("USD", "USD/shares"), annual_only: bool = False,
-            today: date | None = None) -> dict:
+            today: date | None = None, positive: bool = False) -> dict:
     """Derniers exercices et trimestres d'un indicateur, toutes étiquettes confondues.
 
     La SEC attribue chaque période (« frame » CY2024, CY2025Q3, CY2025Q3I pour un bilan) à un seul chiffre par étiquette.
     Pour chaque période, on garde l'étiquette la plus haute dans `tags` ; les périodes trop anciennes sont écartées,
-    pour qu'une étiquette abandonnée (chiffres de 2017) ne passe jamais pour la donnée du moment."""
+    pour qu'une étiquette abandonnée (chiffres de 2017) ne passe jamais pour la donnée du moment.
+    Le dernier trimestre de l'exercice n'est pas publié seul : il est calculé (`calcule` : {trimestre: exercice}), sauf pour
+    le BPA (voir `_add_missing_eps`). `positive` (chiffre d'affaires) écarte un calcul invraisemblable, signe d'un
+    changement de périmètre entre les rapports trimestriels et le rapport annuel."""
     gaap = facts.get("facts", {}).get("us-gaap", {})
     year = (today or date.today()).year
     annual: dict = {}
     quarterly: dict = {}
+    computed: dict = {}
     for tag in reversed(tags):  # la plus prioritaire en dernier : elle écrase les autres sur une même période
         units = gaap.get(tag, {}).get("units", {})
         unit = next((u for u in unit_pref if u in units), None)
         if not unit:
             continue
+        if not annual_only:  # trimestres publiés sans « frame » : retrouvés par leurs dates, remplacés par la frame s'il y en a une
+            for (start, end), val in _latest_by_period(units[unit]).items():
+                if QUARTER_DAYS[0] <= _midpoint(start, end)[1] <= QUARTER_DAYS[1]:
+                    period = _calendar_quarter(start, end)
+                    if int(period[:4]) >= year - EDGAR_MAX_AGE_YEARS["trimestriel"]:
+                        quarterly[period] = val
         for r in units[unit]:
             frame = str(r.get("frame") or "")
             if not frame.startswith("CY") or "val" not in r:
@@ -304,11 +360,49 @@ def _series(facts: dict, tags: list[str], unit_pref=("USD", "USD/shares"), annua
                 continue
             if period[:4].isdigit() and int(period[:4]) >= year - age:
                 target[period] = r["val"]
+        if unit == "USD" and not annual_only:
+            for period, (val, exercise, nine_months) in _missing_quarters(units[unit]).items():
+                plausible = not positive or nine_months > 0 and PLAUSIBLE_QUARTER[0] <= val / (nine_months / 3) <= PLAUSIBLE_QUARTER[1]
+                if plausible and int(period[:4]) >= year - EDGAR_MAX_AGE_YEARS["trimestriel"]:
+                    computed[period] = (val, exercise)
     if annual_only:
         quarterly = {}
+    computed = {p: v for p, v in computed.items() if p not in quarterly}  # un chiffre publié passe toujours avant un calcul
+    quarterly |= {p: v for p, (v, _) in computed.items()}
     if not annual and not quarterly:
         return {}
-    return {"annuel": dict(sorted(annual.items())[-EDGAR_ANNUAL_YEARS:]), "trimestriel": dict(sorted(quarterly.items())[-5:])}
+    out = {"annuel": dict(sorted(annual.items())[-EDGAR_ANNUAL_YEARS:]), "trimestriel": dict(sorted(quarterly.items())[-EDGAR_QUARTERS:])}
+    shown = {p: ex for p, (_, ex) in sorted(computed.items()) if p in out["trimestriel"]}
+    return out | ({"calcule": shown} if shown else {})
+
+
+def _add_missing_eps(eps: dict, net: dict) -> None:
+    """BPA du trimestre manquant : résultat net du trimestre x BPA / résultat net de l'exercice.
+
+    Une soustraction des BPA serait fausse après une division d'actions ou de gros rachats ; celle-ci suit le nombre
+    d'actions du rapport annuel. Rien si le BPA de l'exercice est trop petit pour que le rapport ait un sens."""
+    for period, exercise in (net.get("calcule") or {}).items():
+        year_eps, year_net = (eps.get("annuel") or {}).get(exercise), (net.get("annuel") or {}).get(exercise)
+        quarters = eps.get("trimestriel")
+        if not quarters or period in quarters or not year_eps or not year_net or abs(year_eps) < 0.1 or year_eps * year_net < 0:
+            continue
+        quarters[period] = round(net["trimestriel"][period] * year_eps / year_net, 2)
+        eps["trimestriel"] = dict(sorted(quarters.items())[-EDGAR_QUARTERS:])
+        if period in eps["trimestriel"]:
+            eps.setdefault("calcule", {})[period] = exercise
+
+
+def _one_off_note(net: dict, operating: dict) -> str | None:
+    """Un résultat net au-dessus du résultat opérationnel contient un revenu hors exploitation (cession, placements, impôt)."""
+    found = []
+    for kind in ("trimestriel", "annuel"):
+        common = sorted(set(net.get(kind) or {}) & set(operating.get(kind) or {}))
+        if common and net[kind][common[-1]] > max(0, operating[kind][common[-1]]):
+            found.append(common[-1])
+    if not found:
+        return None
+    return (f"résultat net supérieur au résultat opérationnel ({', '.join(found)}) : il comprend un revenu hors exploitation "
+            "(cession, placements, impôt…), parfois exceptionnel, qui peut gonfler le BPA et faire paraître le PER plus bas")
 
 
 def edgar_financials(symbol: str) -> dict:
@@ -319,9 +413,67 @@ def edgar_financials(symbol: str) -> dict:
         facts = _get_json(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json", _sec_headers(), timeout=40)
     except Exception as e:
         return {"indisponible": _clean(e, 150)}
-    out = {k: _series(facts, tags, annual_only=k in EDGAR_ANNUAL_ONLY) for k, tags in EDGAR_TAGS.items()}
+    out = {k: _series(facts, tags, annual_only=k in EDGAR_ANNUAL_ONLY, positive=k == "chiffre_affaires") for k, tags in EDGAR_TAGS.items()}
+    _add_missing_eps(out["bpa_dilue"], out["resultat_net"])
+    note = _one_off_note(out["resultat_net"], out["resultat_operationnel"])
     out = {k: v for k, v in out.items() if v}
+    if note:
+        out["_a_noter"] = note
     out["_source"] = f"SEC EDGAR, {facts.get('entityName', symbol)} (montants en $, BPA en $ par action)"
+    return out
+
+
+# --- Annonces officielles (8-K) ----------------------------------------------------------------
+FILING_ITEMS = {  # rubriques d'un 8-K ; 9.01 (pièces jointes) n'apprend rien
+    "1.01": "accord important signé", "1.02": "fin d'un accord important", "1.03": "faillite ou redressement judiciaire",
+    "1.05": "cyberattaque importante", "2.01": "acquisition ou cession finalisée", "2.02": "résultats publiés",
+    "2.03": "nouvelle dette importante", "2.04": "dette exigible plus tôt que prévu", "2.05": "restructuration",
+    "2.06": "dépréciation importante d'actifs", "3.01": "avis de radiation ou de non-respect des règles de la bourse",
+    "3.02": "émission d'actions hors marché", "3.03": "droits des actionnaires modifiés", "4.01": "changement d'auditeur",
+    "4.02": "comptes passés plus fiables", "5.01": "changement de contrôle", "5.02": "départ ou arrivée d'un dirigeant ou administrateur",
+    "5.03": "statuts modifiés", "5.07": "votes des actionnaires", "7.01": "information au marché", "8.01": "autre événement",
+}
+FILING_FORMS = {"8-K", "8-K/A", "6-K", "6-K/A"}  # 6-K : l'équivalent pour une société étrangère, sans rubriques
+FILINGS_PER_SYMBOL = 6
+FILINGS_MAX_FAILURES = 2  # SEC en panne : inutile d'attendre un délai par titre
+
+
+def _filings_of(symbol: str, cik: str, since: date) -> list[dict]:
+    """Annonces d'un titre depuis `since` compris, de la plus récente à la plus ancienne. Seuls des codes et des dates
+    contrôlés sont repris : aucun texte libre venu de l'extérieur."""
+    recent = _get_json(f"https://data.sec.gov/submissions/CIK{cik}.json", _sec_headers(), timeout=15)["filings"]["recent"]
+    out = []
+    for form, filed, items, acc, doc in zip(*(recent[k] for k in ("form", "filingDate", "items", "accessionNumber", "primaryDocument"))):
+        if form not in FILING_FORMS or date.fromisoformat(filed) < since:
+            continue
+        codes = [c for c in re.findall(r"\d\.\d\d", str(items or "")) if c != "9.01"]
+        what = [FILING_ITEMS.get(c, f"rubrique {c}") for c in codes] or ["annonce d'une société étrangère" if form.startswith("6-K") else "sans précision"]
+        folder = f"https://www.sec.gov/Archives/edgar/data/{int(cik)}/{re.sub(r'[^0-9]', '', str(acc))}/"
+        out.append({"symbole": symbol, "date": filed, "formulaire": form, "objets": what,
+                    "lien": folder + (doc if re.fullmatch(r"[\w.\-]+", str(doc or "")) else "")})
+    return sorted(out, key=lambda f: f["date"], reverse=True)
+
+
+def official_filings(symbols: list[str], since: date) -> dict:
+    """Annonces officielles (8-K) déposées à la SEC par ces entreprises depuis `since`.
+
+    {"depuis": date, "depots": [...], "autres": {"SYM": n}, "sans_dossier": [...], "indisponible": {"SYM": raison}}"""
+    out: dict = {"depuis": since.isoformat(), "depots": [], "autres": {}, "sans_dossier": [], "indisponible": {}}
+    for sym in symbols:
+        if len(out["indisponible"]) >= FILINGS_MAX_FAILURES:
+            out["indisponible"][sym] = "SEC injoignable"
+            continue
+        try:
+            cik = _cik(sym)
+            found = _filings_of(sym, cik, since) if cik else []
+        except Exception as e:
+            out["indisponible"][sym] = _clean(e, 80) or type(e).__name__
+            continue
+        if not cik:
+            out["sans_dossier"].append(sym)
+        out["depots"] += found[:FILINGS_PER_SYMBOL]
+        if len(found) > FILINGS_PER_SYMBOL:
+            out["autres"][sym] = len(found) - FILINGS_PER_SYMBOL
     return out
 
 

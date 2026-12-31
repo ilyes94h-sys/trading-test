@@ -142,9 +142,15 @@ def _sec_lines(fin: dict) -> list[str]:
         if series.get("annuel"):
             parts.append("annuel " + " · ".join(f"{p} {_amount(v)}" for p, v in series["annuel"].items()))
         if series.get("trimestriel"):
-            parts.append("trimestriel " + " · ".join(f"{p} {_amount(v)}" for p, v in series["trimestriel"].items()))
+            computed = series.get("calcule") or {}
+            parts.append("trimestriel " + " · ".join(f"{p} {_amount(v)}{'*' if p in computed else ''}" for p, v in series["trimestriel"].items()))
         if parts:
             lines.append(f"- {key.replace('_', ' ')} : " + " | ".join(parts))
+    if any(isinstance(v, dict) and v.get("calcule") for v in fin.values()):
+        lines.append("  * trimestre calculé (l'exercice moins ses neuf premiers mois) : la SEC ne le reçoit pas séparément ; "
+                     "approximatif si l'entreprise a changé de périmètre")
+    if fin.get("_a_noter"):
+        lines.append(f"- à noter : {fin['_a_noter']}")
     return lines if len(lines) > 1 else ["Comptes officiels (SEC EDGAR) : aucune donnée exploitable."]
 
 
