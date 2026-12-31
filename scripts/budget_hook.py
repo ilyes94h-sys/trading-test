@@ -62,10 +62,8 @@ def orchestrator_cmd_ok(cmd: str) -> bool:
 # Chemins relatifs à la racine du dépôt, APRÈS résolution des « .. » et des liens : `work/../json.py`
 # est donc vu comme `json.py` (hors de work/) et refusé.
 ARBITRE_WRITABLE_FILES = ("memoire/strategie.md", "data/watchlist.json")
-ARBITRE_NOT_WRITABLE = ("bull.md", "bear.md", "budget.json", "compteurs.json", "session.json",
-                        "agents.json", "snapshot.json", "wake.json", "execution.json", "couts.json", "reserve.json",
-                        "strategie_avant.md", "screener.json", "resumes_a_faire.json", "contexte.md",
-                        "watchlist_avant.json", "rappel_bull.md", "rappel_bear.md")
+# Dans work/, seulement ses propres fichiers : tout nouveau fichier du script est protégé d'office (31/12/2026)
+ARBITRE_WORK_RE = re.compile(r"work/(intents\.json|decision\.md|resume_(weekly|monthly|quarterly|annual)_[0-9A-Z-]+\.json)")
 ORCHESTRATOR_WRITABLE = ("work/bull.md", "work/bear.md")
 # Lecture : le dépôt, plus les gros résultats d'outils que Claude Code range sous ~/.claude/projects.
 # Tout le reste (/proc/self/environ, fichiers de configuration…) contient des clés : refusé.
@@ -194,9 +192,9 @@ def handle(event: dict):
         if any(p in rel for p in PROTECTED) or rel.startswith((".git/", ".github/")):
             deny("Fichier protégé : seules les décisions humaines modifient les règles, les scripts et les accords.")
         if agent == "arbitre":
-            in_work = rel.startswith("work/") and Path(rel).name not in ARBITRE_NOT_WRITABLE
-            if not (in_work or rel in ARBITRE_WRITABLE_FILES):
-                deny("L'Arbitre écrit seulement dans work/ (intentions, décision, résumés), memoire/strategie.md et data/watchlist.json.")
+            if not (ARBITRE_WORK_RE.fullmatch(rel) or rel in ARBITRE_WRITABLE_FILES):
+                deny("L'Arbitre écrit seulement work/intents.json, work/decision.md, work/resume_<type>_<clé>.json, "
+                     "memoire/strategie.md et data/watchlist.json.")
         elif agent == "orchestrateur":
             if rel not in ORCHESTRATOR_WRITABLE:
                 deny("L'orchestrateur n'écrit que work/bull.md et work/bear.md : les décisions sont celles de l'Arbitre.")

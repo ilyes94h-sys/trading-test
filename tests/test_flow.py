@@ -231,6 +231,21 @@ class TestFlow(unittest.TestCase):
         self.assertIn("AAPL → submitted", out)           # 21 % avec MSFT en attente
         self.assertIn("AMZN → pending_approval", out)    # 26 % : cumul dépassé
 
+    def test_pending_approval_reserves_its_cash(self):
+        """31/12/2026 : sinon l'achat approuvé le soir est refusé, son cash étant parti dans l'achat suivant."""
+        self.run_cli("prepare")
+        (self.tmp / "work" / "intents.json").write_text(json.dumps({"orders": [
+            {"symbol": "MSFT", "side": "buy", "quantity": 120, "limit_price": 100, "intended_amount": 12000, "thesis": "a"},
+            {"symbol": "SGOV", "side": "buy", "quantity": 100, "limit_price": 100, "intended_amount": 10000, "thesis": "b"},
+        ]}))
+        with mock.patch.object(alpaca, "get_account", lambda: {"equity": "100000", "cash": "22000"}):
+            out = self.run_cli("execute")                       # 22 000 - 5 000 de réserve = 17 000 $ disponibles
+            self.assertIn("MSFT → pending_approval", out)
+            self.assertIn("SGOV → rejected : Cash disponible insuffisant (5000.00", out)
+            code = db.connect().execute("SELECT approval_code FROM orders WHERE symbol='MSFT'").fetchone()[0]
+            (self.tmp / "data" / "approbations_manuelles.txt").write_text(f"OUI {code}\n")
+            self.assertIn("MSFT) → submitted", self.run_cli("prepare", wake="2026-12-08T20:13Z"))
+
     def test_us_holiday_runs_no_agent(self):
         shut = mock.patch.object(alpaca, "get_clock", lambda: {"is_open": False, "next_open": "x", "next_close": "y"})
         with mock.patch.object(alpaca, "is_trading_day", lambda d: False), shut:
@@ -1113,9 +1128,11 @@ class TestHook(unittest.TestCase):
         self.assertEqual(self.call(w("/work/intents.json", "arbitre"), d), "allow")
         self.assertEqual(self.call(w("/work/budget.json", "arbitre"), d), "deny")
         self.assertEqual(self.call(w("/work/strategie_avant.md", "arbitre"), d), "deny")
-        for name in ("resumes_a_faire.json", "contexte.md", "watchlist_avant.json", "wake.json"):
+        for name in ("resumes_a_faire.json", "contexte.md", "watchlist_avant.json", "wake.json", "declenchements.json", "retards.json",
+                     "mouvements.json", "gemini_couts.json", "nouveau.json", "sous/intents.json", "resume_x.json", "resume_monthly_../a.json"):
             self.assertEqual(self.call(w("/work/" + name, "arbitre"), d), "deny", name)
-        self.assertEqual(self.call(w("/work/resume_monthly_2026-12.json", "arbitre"), d), "allow")
+        for name in ("decision.md", "resume_monthly_2026-12.json", "resume_quarterly_2026-Q4.json", "resume_annual_2026.json"):
+            self.assertEqual(self.call(w("/work/" + name, "arbitre"), d), "allow", name)
         self.assertEqual(self.call(w("/memoire/strategie.md", "arbitre"), d), "allow")
         self.assertEqual(self.call(w("/work/intents.json"), d), "deny")         # l'orchestrateur ne décide pas
         self.assertEqual(self.call(w("/work/bull.md"), d), "allow")
