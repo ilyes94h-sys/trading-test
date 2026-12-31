@@ -2,13 +2,25 @@
   "symboles": [
     "SPY",
     "QQQ",
+    "VT",
+    "RSP",
+    "SCHD",
+    "GLD",
+    "REGN",
+    "CBOE",
+    "XOM",
     "AAPL",
     "MSFT",
     "NVDA",
     "AMZN",
     "GOOGL",
     "JPM",
-    "XOM",
-    "UNH"
+    "UNH",
+    "CME",
+    "LLY",
+    "V",
+    "COST",
+    "TSM",
+    "CAT"
   ]
 }

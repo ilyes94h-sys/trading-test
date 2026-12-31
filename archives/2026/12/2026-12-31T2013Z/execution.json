@@ -1,0 +1,82 @@
+[
+  {
+    "symbol": "SPY",
+    "side": "buy",
+    "quantity": 1.03,
+    "statut": "submitted",
+    "motif": "OK",
+    "controles_passes": [
+      "forme",
+      "montant",
+      "prix",
+      "coupe-circuit",
+      "cash",
+      "plafonds",
+      "liquidité"
+    ]
+  },
+  {
+    "symbol": "VT",
+    "side": "buy",
+    "quantity": 5,
+    "statut": "submitted",
+    "motif": "OK",
+    "controles_passes": [
+      "forme",
+      "montant",
+      "prix",
+      "coupe-circuit",
+      "cash",
+      "plafonds",
+      "liquidité"
+    ]
+  },
+  {
+    "symbol": "REGN",
+    "side": "buy",
+    "quantity": 0.1455,
+    "statut": "submitted",
+    "motif": "OK",
+    "controles_passes": [
+      "forme",
+      "montant",
+      "prix",
+      "coupe-circuit",
+      "cash",
+      "plafonds",
+      "liquidité"
+    ]
+  },
+  {
+    "symbol": "CBOE",
+    "side": "buy",
+    "quantity": 0.388,
+    "statut": "submitted",
+    "motif": "OK",
+    "controles_passes": [
+      "forme",
+      "montant",
+      "prix",
+      "coupe-circuit",
+      "cash",
+      "plafonds",
+      "liquidité"
+    ]
+  },
+  {
+    "symbol": "XOM",
+    "side": "buy",
+    "quantity": 0.73,
+    "statut": "submitted",
+    "motif": "OK",
+    "controles_passes": [
+      "forme",
+      "montant",
+      "prix",
+      "coupe-circuit",
+      "cash",
+      "plafonds",
+      "liquidité"
+    ]
+  }
+]

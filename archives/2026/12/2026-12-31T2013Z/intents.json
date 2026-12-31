@@ -1,0 +1,17 @@
+{"orders": [
+  {"symbol": "SPY", "side": "buy", "quantity": 1.03, "limit_price": 726.00,
+   "intended_amount": 747.78,
+   "thesis": "Socle du portefeuille, première tranche. Le cash ne rapporte rien sur ce compte et l'horizon dépasse 12 mois : être investi par défaut dans les grandes entreprises américaines. Cours environ 7 % sous le plus haut 52 semaines, pas de prétention à viser le point bas. Risque : hausses de la Fed et repli de l'IA (alerte marché de Bear, gravité 3), d'où un achat en plusieurs fois. Invaliderait le rythme d'achat, pas le socle : récession ou nouvelle accélération nette de l'inflation. Choix de l'Arbitre."},
+  {"symbol": "VT", "side": "buy", "quantity": 5, "limit_price": 148.40,
+   "intended_amount": 742.00,
+   "thesis": "Second pilier du socle : actions du monde entier, pour dépendre un peu moins des géants américains de l'IA que SPY seul. Les États-Unis y restent majoritaires, donc la diversification est partielle. Invaliderait la thèse : un retard durable sur SPY sur plus d'un an sans baisse de risque en échange. Choix de l'Arbitre, nourri par l'alerte de Bear sur les dépenses IA."},
+  {"symbol": "REGN", "side": "buy", "quantity": 0.1455, "limit_price": 1030.50,
+   "intended_amount": 149.94,
+   "thesis": "Idée de Bull (conviction 5, ramenée à une ligne de 5 %). CA du T3 2026 +36 % sur un an à 5,12 Md$, résultat opérationnel doublé à 2,05 Md$ (vérifiés SEC), PER 22,5, très peu de dette, peu sensible aux taux. Réserve : une partie du bond vient de la fin du remboursement dû à Sanofi, un palier qui ne se répète pas, et le T4 inclura un paiement initial de 1 Md$ ; le titre a déjà beaucoup monté en 3 mois. Catalyseur : résultats le 29/01/2027, à juger sur les ventes de Dupixent, EYLEA HD et Libtayo. Invalidation : EYLEA HD qui ralentit sans compenser l'ancien EYLEA, ou revers FDA majeur."},
+  {"symbol": "CBOE", "side": "buy", "quantity": 0.388, "limit_price": 386.00,
+   "intended_amount": 149.77,
+   "thesis": "Idée de Bull (conviction 4). Bourse d'options dont l'activité profite de la volatilité, donc complément utile à un socle d'actions. Résultat opérationnel T3 2026 de 534 M$ contre 370 M$ un an plus tôt, dette long terme réduite de 1,44 Md$ à 0,79 Md$ en un an (vérifiés SEC). Suspension judiciaire le 29/12 des contrats perpétuels sur actions concurrents. Réserve : PER 26,8, titre près de son plus haut, analystes partagés. Catalyseur : résultats le 05/02/2027. Invalidation : baisse durable des volumes d'options sur indices, ou décision renversée en appel."},
+  {"symbol": "XOM", "side": "buy", "quantity": 0.73, "limit_price": 163.70,
+   "intended_amount": 119.50,
+   "thesis": "Idée de Bull (conviction 4), prise surtout comme couverture : le scénario pétrole cher, inflation et hausses de la Fed est celui qui pénalise le plus le socle. Bénéfice net T3 2026 doublé à 15,41 Md$ (vérifié SEC), PER 17,3, 20 Md$ de rachats annoncés pour 2027 selon Bull. Objection de Bear retenue (prime géopolitique, +40 % sur 1 an) : ligne limitée à 4 %, sans renforcement sur un pic du pétrole. Catalyseur : résultats le 28/01/2027. Invalidation : désescalade durable avec Brent sous 65 $ et marges de raffinage en baisse."}
+]}
