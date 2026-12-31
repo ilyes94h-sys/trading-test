@@ -638,14 +638,15 @@ def portfolio_text(snapshot: dict, since: dict | None = None, recent: dict | Non
     return "\n".join(lines)
 
 
-def due_text(due: list[dict]) -> str:
+def due_text(due: list[dict], ideas_table: bool = False) -> str:
     if not due:
         return "Aucun résumé périodique à rédiger à ce réveil."
     return "\n".join(f"- {d['period_type']} {d['period_key']} ({d['start_date']} → {d['end_date']}) : écrire "
                      f"`work/resume_{d['period_type']}_{d['period_key']}.json`. Chiffres verrouillés : {metrics_text(d['hard_metrics'])}"
                      + (f"\n  Résumés inférieurs : " + " | ".join(f"{r['period_key']} : {r['lessons_learned']}" for r in d['resumes_inferieurs'])
                         if d.get('resumes_inferieurs') else "")
-                     for d in due)
+                     for d in due) + ("\nPour l'Arbitre : `work/suivi_idees.md` montre ce que sont devenues les idées de Bull et les alertes de Bear."
+                                      if ideas_table else "")
 
 
 def splits_text(snapshot: dict) -> str:
@@ -654,7 +655,8 @@ def splits_text(snapshot: dict) -> str:
     return "\n### Divisions et regroupements d'actions\n" + "\n".join(lines) + "\n" if lines else ""
 
 
-def build_context(conn, snapshot: dict, strategy: str, budget: dict | None = None, due: list | None = None) -> str:
+def build_context(conn, snapshot: dict, strategy: str, budget: dict | None = None, due: list | None = None,
+                  ideas_table: bool = False) -> str:
     from . import lag, schedule
     wakes = conn.execute(
         "SELECT id, decision_summary FROM wakes WHERE decision_summary IS NOT NULL AND decision_summary NOT LIKE ? "
@@ -730,7 +732,7 @@ Pour tout savoir d'un titre repéré ici ou ailleurs : `python -m trading.cli fi
 {budget_text(budget or {})}
 
 ## 7. Résumés périodiques à rédiger (Arbitre)
-{due_text(due or [])}
+{due_text(due or [], ideas_table)}
 
 ## 8. Annexe : courbes des positions détenues (de la plus ancienne à la plus récente ; si le marché est ouvert, le dernier point est la séance en cours)
 {curves_text(snapshot.get('courbes_positions') or {})}

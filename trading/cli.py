@@ -25,7 +25,7 @@ import time
 from datetime import date, datetime, timedelta, timezone
 from decimal import ROUND_HALF_UP, Decimal
 
-from . import (alpaca, config, costs, data_sources, db, fiche, integrity, journal, lag, memory, protections, schedule, screener, splits,
+from . import (alpaca, config, costs, data_sources, db, fiche, ideas, integrity, journal, lag, memory, protections, schedule, screener, splits,
                telegram, terminal_log)
 from .verify import NEEDS_APPROVAL, OK, SYMBOL_RE, MarketContext, verify_order
 
@@ -564,7 +564,14 @@ def cmd_prepare(_args):
     _write_json(W / "budget.json", budget)
     due = memory.due_summaries(conn)
     _write_json(W / "resumes_a_faire.json", due)
-    (W / "contexte.md").write_text(memory.build_context(conn, snapshot, strategy, budget, due))
+    try:  # pour l'Arbitre seul, les soirs de résumé trimestriel ou annuel ; une panne ici n'empêche pas le réveil
+        ideas_table = ideas.table(conn, due, memory.paris_today())
+    except Exception as e:
+        ideas_table = ""
+        print(f"Suivi des idées de Bull et Bear indisponible ce réveil ({type(e).__name__}).")
+    if ideas_table:
+        (W / "suivi_idees.md").write_text(ideas_table)
+    (W / "contexte.md").write_text(memory.build_context(conn, snapshot, strategy, budget, due, bool(ideas_table)))
     for nom in ("bull", "bear"):  # chacun relit ses propres avis récents, jamais ceux de l'autre (Ilyes, 18/12/2026)
         recap = memory.own_recap(nom)
         if recap:

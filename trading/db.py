@@ -68,6 +68,16 @@ CREATE TABLE IF NOT EXISTS api_costs (   -- coût IA simulé, une ligne par agen
     cost_usd TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS idea_results (  -- idées de Bull et Bear comparées à SPY (trading/ideas.py)
+    wake_id TEXT NOT NULL,               -- réveil où l'idée a été proposée pour la première fois
+    agent TEXT NOT NULL,                 -- bull, bear
+    symbol TEXT NOT NULL,                -- MARCHÉ pour un avis sur le marché entier
+    months INTEGER NOT NULL,             -- 1, 3, 6 ou 12
+    move_pct REAL NOT NULL,              -- variation du titre
+    gap_pts REAL NOT NULL,               -- écart à SPY
+    PRIMARY KEY(wake_id, agent, symbol, months)
+);
+
 CREATE TABLE IF NOT EXISTS kv (
     key TEXT PRIMARY KEY,
     value TEXT
