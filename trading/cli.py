@@ -756,6 +756,7 @@ def cmd_execute(_args):
         elif v.status == NEEDS_APPROVAL:
             if side == "buy" and sym not in config.FAST_ETFS:  # un achat en attente d'accord compte dans le cumul (19/12)
                 wake_buys += v.order_value
+            _count_open_buy(state, intent)  # son cash est réservé : les achats suivants ne peuvent pas le prendre (31/12)
             code = "".join(secrets.choice(string.ascii_uppercase + string.digits) for _ in range(6))
             conn.execute("UPDATE orders SET status='pending_approval', approval_code=? WHERE id=?", (code, row_id))
             conn.commit()

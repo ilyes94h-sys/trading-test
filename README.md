@@ -50,7 +50,7 @@ Les agents raisonnent sur 6 à 12 mois ou plus. `trading/lag.py` calcule l'écar
 ### Ce que vérifie le script avant chaque ordre (`trading/verify.py`)
 - Montant noté par l'IA = quantité × prix limite (tolérance 0,5 %)
 - Prix limite à ±3 % du dernier cours
-- Achat : cash disponible (hors réserve de 5 % et ordres en attente), 15 % max par action ou autre ETF, 75 % max par ETF large (SPY, VOO, IVV, VTI, ITOT, VT ; QQQ retiré le 17/12/2026) et par ETF monétaire (SGOV, BIL, SHV), 25 % max par ordre pour ces derniers, 15 lignes max, liquidité suffisante, prix > 5 $
+- Achat : cash disponible (hors réserve de 5 % et ordres en attente, y compris ceux qui attendent ton accord), 15 % max par action ou autre ETF, 75 % max par ETF large (SPY, VOO, IVV, VTI, ITOT, VT ; QQQ retiré le 17/12/2026) et par ETF monétaire (SGOV, BIL, SHV), 25 % max par ordre pour ces derniers, 15 lignes max, liquidité suffisante, prix > 5 $
 - Vente : jamais plus que ce qui est détenu (pas de vente à découvert)
 - Coupe-circuit : achats bloqués si le portefeuille perd plus de 20 % depuis son plus haut
 - Stop loss et take profit : l'Arbitre peut en fixer (facultatif) ; le script les pose chez Alpaca en ordres GTC, actifs même la nuit, sur les actions entières (Alpaca refuse les GTC sur une fraction). Une fraction est vérifiée chaque jour ouvré et vendue par le script si son cours est passé sous le stop. Les consignes laissent l'Arbitre libre de la distance du stop et lui donnent des repères. Stop de secours à -30 % sous le prix d'achat pour tout titre, action ou ETF (ETF larges et monétaires exemptés), que l'IA peut resserrer mais pas élargir

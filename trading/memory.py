@@ -224,13 +224,16 @@ def risk_rules_text() -> str:
         f"{c.FAST_ETF_MAX_TRADE_PCT:.0%} au plus par ordre, {c.BROAD_ETF_MAX_POSITION_PCT:.0%} au plus par ETF, jamais d'accord, hors cumul du réveil.",
         f"- Au plus {c.MAX_POSITIONS} titres différents détenus en même temps (achats en attente compris). Un achat accepté par Ilyes part "
         f"le soir même s'il répond avant 10 min de la clôture, sinon au réveil suivant.",
-        f"- Réserve de cash {c.CASH_RESERVE_PCT:.0%}. Pas de levier, pas de vente à découvert, ordres à cours limité seulement.",
+        f"- Réserve de cash {c.CASH_RESERVE_PCT:.0%}. Les achats sont vérifiés dans l'ordre où ils sont écrits ; un achat en attente "
+        f"d'accord réserve son cash pour ce réveil. Pas de levier, pas de vente à découvert, ordres à cours limité seulement.",
         f"- Prix limite à ±{c.MAX_PRICE_DEVIATION_PCT:.0%} du dernier prix. Max {c.MAX_ORDERS_PER_WAKE} ordres par réveil.",
         f"- Coupe-circuit : achats bloqués si le portefeuille baisse de plus de {c.KILL_SWITCH_DRAWDOWN_PCT:.0%} depuis son plus haut.",
         f"- Stop de secours : tout titre, action ou ETF, est vendu à -{c.SAFETY_STOP_PCT:.0%} sous son prix d'achat moyen, sauf les ETF larges et monétaires. "
         f"Stops et take profit plus serrés : au choix de l'Arbitre (rubrique `protections`). Actions entières : ordre chez Alpaca, "
         f"actif même la nuit. Fractions : vérifiées une fois par jour ouvré, vendues par le script si le cours est sous le stop.",
         f"- Titres > {c.MIN_PRICE} $ et assez liquides. Actions et ETF US uniquement.",
+        f"- Compte papier : aucun dividende ni intérêt n'est versé. Un ETF monétaire ({', '.join(sorted(c.MONEY_MARKET_ETFS))}) y rapporte "
+        f"donc environ 0 %, comme le cash ; un compte réel les toucherait.",
     ])
 
 
