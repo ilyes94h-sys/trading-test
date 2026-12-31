@@ -72,6 +72,7 @@ class TestFlow(unittest.TestCase):
             mock.patch.object(data_sources, "macro", lambda: {"indisponible": "test"}),
             mock.patch.object(screener, "_fetch", mock.Mock(side_effect=OSError("hors ligne"))),
             mock.patch.object(data_sources, "earnings_calendar", lambda syms, **k: {"indisponible": "test"}),
+            mock.patch.object(data_sources, "official_filings", lambda syms, since: {"depots": []}),
             mock.patch.dict(os.environ, {"TELEGRAM_BOT_TOKEN": "", "TELEGRAM_CHAT_ID": "",
                                          "RISK_FILES_SHA256": integrity.current_hash()}),
         ]
@@ -458,6 +459,27 @@ class TestFlow(unittest.TestCase):
         self.run_cli("finish")
         self.run_cli("prepare", wake="2026-12-08T14:15Z")
         self.assertIn("Aucun.", section())
+
+    def test_official_filings_of_held_positions_in_context(self):
+        """8-K des positions depuis le dernier réveil complet ; ETF larges et monétaires exclus ; pas de copie dans snapshot.json."""
+        held = [{"symbol": s, "qty": "0.5", "avg_entry_price": "99", "current_price": "100", "market_value": "50",
+                 "unrealized_plpc": "0.01"} for s in ("MSFT", "SPY", "SGOV")]
+        asked = []
+
+        def filings(symbols, since):
+            asked.append((symbols, since))
+            return {"depots": [{"symbole": "MSFT", "date": "2026-12-04", "formulaire": "8-K", "objets": ["résultats publiés"],
+                                "lien": "https://www.sec.gov/x"}]}
+        with mock.patch.object(alpaca, "get_positions", lambda: held), mock.patch.object(alpaca, "get_fills", lambda: []), \
+                mock.patch.object(data_sources, "official_filings", filings):
+            self.run_cli("prepare")
+            self.assertEqual(asked[-1], (["MSFT"], date(2026, 11, 30)))       # premier réveil : une semaine en arrière
+            with mock.patch.object(schedule, "last_full_wake", lambda conn: date(2026, 12, 3)):
+                self.run_cli("prepare")
+            self.assertEqual(asked[-1][1], date(2026, 12, 3))
+        text = (self.tmp / "work" / "contexte.md").read_text()
+        self.assertIn("- 2026-12-04 · **MSFT** · 8-K : résultats publiés — https://www.sec.gov/x", text)
+        self.assertNotIn("annonces_sec", (self.tmp / "work" / "snapshot.json").read_text())
 
     def test_near_levels_follow_the_usual_move_of_each_stock(self):
         pos = lambda sym, **k: {"symbole": sym, "prix_actuel": 100.0, "quantite": 0.3, **k}
