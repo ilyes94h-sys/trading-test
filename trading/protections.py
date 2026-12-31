@@ -377,5 +377,6 @@ def summary(conn) -> dict:
     for sym, r in ai_levels.items():
         if sym in out or (r["stop_loss"] is None and r["take_profit"] is None):
             continue
-        out[sym] = {**ai(sym), "suivi": "par le script chaque jour ouvré (fraction : pas d'ordre chez Alpaca)"}
+        out[sym] = {**ai(sym), "suivi": "stop vérifié par le script chaque jour ouvré (fraction : pas d'ordre chez Alpaca)"
+                    + (" ; take profit pour information, jamais vendu automatiquement" if r["take_profit"] else "")}
     return out

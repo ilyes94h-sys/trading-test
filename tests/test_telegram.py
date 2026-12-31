@@ -102,6 +102,10 @@ class TestWakeSummary(unittest.TestCase):
         self.assertNotIn("Arbitre :", m)
         self.assertNotIn("protections", m)
 
+    def test_answered_approvals_are_shown(self):
+        (m,) = telegram.wake_summary(self.SNAP, "w", [], [], "ok", "c", {}, ["Accord AB12CD (buy 4 GOOGL) → submitted"])
+        self.assertIn("<b>Accords</b>\n• Accord AB12CD", m)
+
     def test_long_decision_is_cut_between_paragraphs(self):
         decision = "\n".join(f"**Point {i}** : " + "x" * 400 for i in range(12))
         one, two = telegram.wake_summary(self.SNAP, "w", [], [], decision, "c", {})   # deux messages, rien de perdu

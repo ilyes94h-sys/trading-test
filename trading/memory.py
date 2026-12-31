@@ -112,6 +112,11 @@ def compute_metrics(conn, start: date, end: date) -> dict:
     return {k: (round(v, 2) if isinstance(v, float) else v) for k, v in m.items()}
 
 
+def _wakes(m: dict) -> str:
+    n = m.get("reveils")
+    return f"{n} réveil{'s' if (n or 0) > 1 else ''}"
+
+
 def metrics_text(m: dict, ai_cost: bool = False) -> str:
     """`ai_cost` : ajoute le coût de l'IA (carnet d'Ilyes seulement, les agents n'en ont pas besoin)."""
     def f(k, suffix=" %"):
@@ -120,7 +125,7 @@ def metrics_text(m: dict, ai_cost: bool = False) -> str:
     b = config.BENCHMARK
     cost = (f" · coût IA simulé {m.get('cout_ia_simule_usd', 0)} $ (rendement net de l'IA {f('rendement_net_ia_pct')})"
             if ai_cost else "")
-    return (f"Période {m.get('periode')} · {m.get('reveils')} réveils · rendement {f('rendement_pct')} "
+    return (f"Période {m.get('periode')} · {_wakes(m)} · rendement {f('rendement_pct')} "
             f"vs {b} {f(f'rendement_{b}_pct')} (écart {f('surperformance_pts', ' pts')}) · "
             f"baisse max {m.get('baisse_max_pct', 'n/d')} % · ordres exécutés {m.get('ordres_executes')}, "
             f"bloqués {m.get('ordres_bloques')}, proposés {m.get('ordres_proposes')} · "
@@ -497,7 +502,7 @@ def activity_text(m: dict) -> str:
     if not m:
         return "Bilan du test : n/d"
     slip = m.get("glissement_moyen_pb")
-    return (f"Bilan du test : {m.get('periode')} · {m.get('reveils')} réveils · baisse max {m.get('baisse_max_pct', 'n/d')} % · "
+    return (f"Bilan du test : {m.get('periode')} · {_wakes(m)} · baisse max {m.get('baisse_max_pct', 'n/d')} % · "
             f"ordres exécutés {m.get('ordres_executes')}, bloqués {m.get('ordres_bloques')}, proposés {m.get('ordres_proposes')} · "
             f"glissement moyen {'n/d' if slip is None else slip} pb")
 

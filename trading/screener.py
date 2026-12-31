@@ -287,8 +287,9 @@ def _fetch_prices(part: list[str]) -> tuple[dict, dict, list]:
     """Cours d'un lot ; si Alpaca refuse le lot (un symbole disparu), on le coupe en deux pour ne perdre que le fautif."""
     try:
         return alpaca.get_snapshots(part), alpaca.get_daily_bars(part, days=260, calendar_days=380), []
-    except Exception:
-        if len(part) == 1:
+    except Exception as e:
+        # couper n'a de sens que si un symbole est refusé ; en cas de panne, ce serait des centaines d'appels pour rien
+        if len(part) == 1 or not (isinstance(e, alpaca.AlpacaError) and re.search(r"HTTP 4(?!29)\d\d", str(e))):
             return {}, {}, part
         half = len(part) // 2
         s1, b1, l1 = _fetch_prices(part[:half])
