@@ -110,10 +110,12 @@ class TestSplits(unittest.TestCase):
         self.price(48)
         self.b.positions["XYZ"]["lastday_price"] = "480"
         with mock.patch.object(alpaca, "get_splits", side_effect=OSError("panne")):
-            self.assertIn("injoignable", self.sync("2027-01-12", "2027-01-13")[0])
+            log = self.sync("2027-01-12", "2027-01-13")
+            self.assertIn("illisible (OSError)", log[0])
+            self.assertIn("injoignable", log[1])
             self.assertEqual(self.sold(), [])
             self.b.positions["XYZ"].update(current_price="390", lastday_price="410")
-            self.assertIn("Stop franchi", self.sync("2027-01-12", "2027-01-13")[0])  # baisse ordinaire : vendu
+            self.assertIn("Stop franchi", self.sync("2027-01-12", "2027-01-13")[1])  # baisse ordinaire : vendu
 
     def test_bug_in_the_correction_does_not_lose_the_wake(self):
         self.hold("0.5", "480", stop=400)

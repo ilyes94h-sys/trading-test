@@ -7,6 +7,7 @@ posé chez Alpaca est retiré, sinon il partirait à l'ouverture. Si un jour Alp
 """
 from __future__ import annotations
 
+import re
 from datetime import date, timedelta
 from decimal import Decimal
 
@@ -62,8 +63,11 @@ def refresh(conn, positions: list[dict], wake_id: str) -> dict:
             if r["symbol"] in held and D(r["old_rate"]) > 0 and D(r["new_rate"]) > 0 and r["new_rate"] != r["old_rate"]:
                 conn.execute("INSERT OR IGNORE INTO splits(symbol, ex_date, ratio) VALUES (?,?,?)",
                              (r["symbol"], str(r["ex_date"])[:10], str(D(r["new_rate"]) / D(r["old_rate"]))))
-    except Exception:
+    except Exception as e:  # visible dans le bilan : sans calendrier, la correction ne se fait pas
         checked = False
+        code = re.search(r"HTTP \d+", str(e))
+        log.append(f"Calendrier des divisions d'actions illisible ({code[0] if code else type(e).__name__}) : "
+                   "par prudence, une chute de plus de 30 % en un jour n'est pas vendue ce soir")
     todo = [dict(r) for r in conn.execute("SELECT * FROM splits ORDER BY ex_date") if r["symbol"] in held]
     past = [r for r in todo if r["ex_date"] < nxt]
     if past:
