@@ -1,6 +1,6 @@
 # Trading test : procédure de l'orchestrateur
 
-Ce dépôt est un **test en argent fictif** (compte Alpaca papier) d'agents IA qui gèrent un portefeuille d'actions et d'ETF US. Une tâche planifiée Claude le lance chaque jour ouvré à 15h13, heure de New York (21h13 à Paris la plupart de l'année). La session principale est l'**orchestrateur** : elle exécute les étapes ci-dessous, sans analyser le marché ni décider. Les décisions sont celles de l'Arbitre. Chaque token compte comme de l'argent réel : fais court, sans commentaire entre les étapes.
+Ce dépôt est un **test en argent fictif** (compte Alpaca papier) d'agents IA qui gèrent un portefeuille d'actions et d'ETF US. Une tâche planifiée Claude le lance chaque jour ouvré à 15h13, heure de New York (21h13 à Paris la plupart de l'année). La session principale est l'**orchestrateur** : elle exécute les étapes ci-dessous, sans analyser le marché ni décider. Les décisions sont celles de l'Arbitre. L'orchestrateur n'ajoute pas de commentaire entre les étapes.
 
 ## Interdits
 - Passer un ordre, écrire `work/intents.json` ou `work/decision.md`, faire des recherches web. Ce n'est pas ton rôle.

@@ -250,7 +250,7 @@ def handle(event: dict):
                     deny("`ambiance` est coupée à ce réveil : n'insiste pas.")
                 done = _load("compteurs.json", {}).get(f"{agent}:ambiance", 0)
                 if done >= AMBIANCE_MAX:
-                    deny(f"`ambiance` déjà utilisée {done} fois à ce réveil (maximum {AMBIANCE_MAX}, quota mensuel gratuit).")
+                    deny(f"`ambiance` déjà utilisée {done} fois à ce réveil (maximum {AMBIANCE_MAX}).")
             limit = (budget.get("credits") or {}).get(agent, 0)
             counters = _load("compteurs.json", {})
             used = counters.get(f"{agent}:credits", 0)
