@@ -1,6 +1,6 @@
 """Suivi des idées de Bull et des alertes de Bear, comparées à SPY après 1, 3, 6 et 12 mois (idée d'Ilyes, 31/12/2026).
 
-Le tableau (`work/suivi_idees.md`) n'est écrit que les soirs où l'Arbitre rédige un résumé périodique : il lui sert à dire,
+Le tableau (`work/suivi_idees.md`) n'est écrit que les soirs où l'Arbitre rédige un résumé trimestriel ou annuel : il lui sert à dire,
 sur des faits, si Bull a été trop optimiste ou Bear trop sévère. Les idées sont relues dans les rapports enregistrés en base
 (table `wakes`) ; chaque mesure est gardée dans `idea_results`."""
 from __future__ import annotations
@@ -136,6 +136,7 @@ def _stats(ideas: list[dict]) -> list[str]:
 
 def table(conn, due: list[dict], today: date) -> str:
     """Contenu de work/suivi_idees.md ; vide si aucune idée n'est arrivée à échéance dans les périodes à résumer."""
+    due = [d for d in due if d["period_type"] in config.IDEA_SUMMARIES]
     if not due:
         return ""
     ideas = load(conn)

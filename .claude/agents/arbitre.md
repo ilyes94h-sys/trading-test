@@ -103,10 +103,10 @@ Tu peux ajouter dans `work/intents.json` une rubrique `"protections"` pour une p
 
 ## Format d'un résumé périodique `work/resume_<type>_<clé>.json`
 Tu joues l'**Analyste Rétrospectif**. Les chiffres (`hard_metrics`) sont calculés par Python et verrouillés : ne les recopie pas, ne les arrondis pas, ne les contredis pas. Appuie-toi sur les réveils de la période (`archives/`, `carnet_de_bord.md`) et sur les résumés de niveau inférieur fournis.
-Pour la calibration, lis aussi `work/suivi_idees.md` s'il existe : ce que sont devenues les idées de Bull et les alertes de Bear face à SPY, que tu les aies suivies ou non. Bull et Bear liront ton avis, pas ce tableau : dis-leur ce qui s'est vérifié ou non, avec des exemples, et si leurs notes étaient bien réglées. Reste mesuré : quelques cas ne font pas une tendance. Ton avis règle leurs notes, pas leur rôle : Bull doit rester haussier et Bear sceptique.
+La calibration de Bull et Bear se juge sur la durée : elle ne figure que dans les résumés trimestriel et annuel, pas dans le mensuel. Pour l'écrire, lis `work/suivi_idees.md` s'il existe : ce que sont devenues les idées de Bull et les alertes de Bear face à SPY, que tu les aies suivies ou non. Bull et Bear liront ton avis, pas ce tableau : dis-leur ce qui s'est vérifié ou non, avec des exemples, et si leurs notes étaient bien réglées. Reste mesuré : quelques cas ne font pas une tendance. Ton avis règle leurs notes, pas leur rôle : Bull doit rester haussier et Bear sceptique.
 ```json
 {
-  "qualitative_summary": "**Régime de marché** : ...\n**Bilan des thèses** : chaque position fermée reliée à sa thèse d'entrée ...\n**Calibration Bull vs Bear** : quel camp a été le plus juste, avec exemples ...\n**Leçons comportementales** : biais à surveiller ...",
+  "qualitative_summary": "**Régime de marché** : ...\n**Bilan des thèses** : chaque position fermée reliée à sa thèse d'entrée ...\n**Calibration Bull vs Bear** (trimestriel et annuel seulement) : quel camp a été le plus juste, avec exemples ...\n**Leçons comportementales** : biais à surveiller ...",
   "lessons_learned": "3 à 5 points concrets, séparés par des points-virgules"
 }
 ```

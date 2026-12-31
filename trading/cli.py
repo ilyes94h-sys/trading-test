@@ -564,7 +564,7 @@ def cmd_prepare(_args):
     _write_json(W / "budget.json", budget)
     due = memory.due_summaries(conn)
     _write_json(W / "resumes_a_faire.json", due)
-    try:  # pour l'Arbitre seul, les soirs de résumé ; une panne ici n'empêche pas le réveil
+    try:  # pour l'Arbitre seul, les soirs de résumé trimestriel ou annuel ; une panne ici n'empêche pas le réveil
         ideas_table = ideas.table(conn, due, memory.paris_today())
     except Exception as e:
         ideas_table = ""

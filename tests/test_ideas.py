@@ -18,8 +18,9 @@ def bars(start_price, daily, days=420, first=date(2026, 12, 1)):
     return [{"t": f"{first + timedelta(days=n)}T05:00:00Z", "c": start_price + daily * n} for n in range(days) if (first + timedelta(days=n)).weekday() < 5]
 
 
-JAN = {"period_type": "monthly", "period_key": "2027-01", "start_date": "2027-01-01", "end_date": "2027-01-31"}
-APR = {"period_type": "monthly", "period_key": "2027-04", "start_date": "2027-04-01", "end_date": "2027-04-30"}
+MONTH = {"period_type": "monthly", "period_key": "2027-01", "start_date": "2027-01-01", "end_date": "2027-01-31"}
+Q1 = {"period_type": "quarterly", "period_key": "2027-Q1", "start_date": "2027-01-01", "end_date": "2027-03-31"}
+Q3 = {"period_type": "quarterly", "period_key": "2027-Q3", "start_date": "2027-07-01", "end_date": "2027-09-30"}
 
 
 class TestIdeas(unittest.TestCase):
@@ -63,26 +64,26 @@ class TestIdeas(unittest.TestCase):
         self.order(w, "AMZN", "buy")
         self.order(w, "NVDA", "buy", filled=None)                                       # jamais exécuté
         self.assertEqual(ideas.table(self.conn, [], date(2027, 2, 4)), "")             # soir sans résumé : rien
+        self.assertEqual(ideas.table(self.conn, [MONTH], date(2027, 2, 4)), "")        # résumé mensuel : trop tôt pour juger
         self.get.assert_not_called()
-        t = ideas.table(self.conn, [JAN], date(2027, 2, 4))
+        t = ideas.table(self.conn, [Q1], date(2027, 2, 4))
         self.assertIn("| 31/12/2026 | Bull | AMZN | achat | 4 | oui | +2.7 |  |  |  |", t)  # 106 → 111,8 contre 103 → 105,9 (31/12 → 29/01)
         self.assertIn("| 31/12/2026 | Bull | ZZZZ | achat | 3 | non | n.d. |", t)
         self.assertIn("| 31/12/2026 | Bear | NVDA | éviter | 4 | oui | -5.8 |", t)
         self.assertIn("| 31/12/2026 | Bear | MARCHÉ | surveiller | 3 | - | +2.8 |", t)
         self.assertIn("pas de bilan possible", t)
-        self.assertEqual(ideas.table(self.conn, [dict(JAN, start_date="2027-02-01", end_date="2027-02-28")], date(2027, 3, 4)), "")
+        self.assertEqual(ideas.table(self.conn, [Q3], date(2027, 10, 7)), "")
 
     def test_stats_after_three_months_and_frozen(self):
         w = self.wake("2026-12-31", bull("AMZN — achat — conviction 4 — 1 an", "NVDA — achat — conviction 3 — 1 an"), bear("AMZN — vendre — gravité 4"))
         self.order(w, "AMZN", "sell")
-        self.assertIn("| Bear | AMZN | vendre | 4 | oui |", ideas.table(self.conn, [JAN], date(2027, 2, 4)))
-        march = dict(APR, start_date="2027-03-01", end_date="2027-03-31")
-        t = ideas.table(self.conn, [march], date(2027, 4, 1))
+        self.assertIn("| Bear | AMZN | vendre | 4 | oui |", ideas.table(self.conn, [Q1], date(2027, 2, 4)))
+        t = ideas.table(self.conn, [MONTH, Q1], date(2027, 4, 1))
         self.assertIn("- Bull, idées, à 3 mois : 1 sur 2 devant SPY", t)
         self.assertIn("notes 4-5 : 1 sur 1 devant SPY", t)
         self.assertIn("- Bear, alertes « vendre, alléger, éviter », à 3 mois : 0 sur 1 derrière SPY", t)
         self.bars = {}                                                                  # mesures déjà faites : relues en base
-        self.assertEqual(ideas.table(self.conn, [march], date(2027, 4, 1)), t)
+        self.assertEqual(ideas.table(self.conn, [MONTH, Q1], date(2027, 4, 1)), t)
 
     def test_delisted_and_dates(self):
         self.assertEqual(ideas.due_day(date(2026, 11, 30), 3), date(2027, 2, 28))
