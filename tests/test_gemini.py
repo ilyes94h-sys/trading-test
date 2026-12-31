@@ -13,7 +13,7 @@ from trading import config, costs, gemini_agent as ga, terminal_log
 class TestGemini(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
-        (self.tmp / "contexte.md").write_text("# Contexte\nOutils et budget de ce réveil")
+        (self.tmp / "contexte.md").write_text("# Contexte\nOutils et quotas de ce réveil")
         (self.tmp / "snapshot.json").write_text('{"positions": []}')
         self.p = mock.patch.object(config, "WORK_DIR", self.tmp)
         self.p.start()

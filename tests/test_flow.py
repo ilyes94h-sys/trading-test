@@ -189,6 +189,8 @@ class TestFlow(unittest.TestCase):
         self.assertIn("- VIX (volatilité) : 17.39 (au 2026-12-18 ; -18.50 sur un mois)", ctx)
         self.assertEqual(ctx.count("Bilan du test"), 1)
         self.assertNotIn("Depuis le début :", ctx)
+        self.assertNotIn("coût IA", ctx)
+        self.assertIn("coût IA simulé", memory.metrics_text({}, ai_cost=True))                 # gardé pour le carnet
         snap = json.loads((self.tmp / "work" / "snapshot.json").read_text())
         self.assertFalse({"tableau_de_bord", "courbes_positions"} & set(snap))
         self.assertNotIn("macro", snap["sources_externes"])
@@ -913,7 +915,7 @@ class TestFlow(unittest.TestCase):
             self.run_cli("fiche", "$(rm)")
         ctx = (self.tmp / "work" / "contexte.md").read_text()
         self.assertIn("## 8. Annexe : courbes des positions détenues", ctx)
-        self.assertIn("## 6. Outils et budget de ce réveil", ctx)
+        self.assertIn("## 6. Outils et quotas de ce réveil", ctx)
         self.assertIn("**24 pour Bull, 20 pour Bear, 10 pour l'Arbitre**", ctx)
         self.assertIn("`haut52` écart au plus haut 52 semaines", ctx)           # mode d'emploi tiré du code du screener
         self.assertIn("`categorie=indices,facteurs,secteurs", ctx)
@@ -947,10 +949,10 @@ class TestMemory(unittest.TestCase):
              "reserve_reveil": 0, "credits": {"bull-analyst": 4, "bear-analyst": 4, "arbitre": 4}}
         txt = memory.budget_text(b)
         self.assertIn("**4 pour Bull, 4 pour Bear, 4 pour l'Arbitre**", txt)
-        self.assertIn("Le mois chauffe", txt)
+        self.assertNotRegex(txt, "€|économie|budget|coûte (?!1 crédit)|tokens")                 # quotas seulement, aucun coût
         self.assertIn("sans pipe", txt)
         self.assertNotIn("cli ambiance", txt)                                     # pas de clé Adanos : masquée
-        self.assertIn("coupé à ce réveil, mode économie",
+        self.assertIn("(coupé à ce réveil)",
                       memory.budget_text({**b, "ambiance_disponible": True, "ambiance_autorise": False}))
         self.assertIn("2 fois chacun au plus", memory.budget_text({**b, "ambiance_disponible": True, "ambiance_autorise": True}))
 
@@ -1107,7 +1109,7 @@ class TestHook(unittest.TestCase):
         self.assertIn("pas de clé", self.reason(bash("python -m trading.cli ambiance NVDA", "bull-analyst"), d))
         (d / "work" / "budget.json").write_text(json.dumps(
             {"credits": {"bull-analyst": 9, "arbitre": 2}, "ambiance_disponible": True, "ambiance_autorise": False}))
-        self.assertIn("mode économie", self.reason(bash("python -m trading.cli ambiance NVDA", "bull-analyst"), d))
+        self.assertIn("coupée à ce réveil", self.reason(bash("python -m trading.cli ambiance NVDA", "bull-analyst"), d))
         (d / "work" / "budget.json").write_text(json.dumps(
             {"credits": {"bull-analyst": 9, "arbitre": 2}, "ambiance_disponible": True, "ambiance_autorise": True}))
         self.assertEqual(cmd("ambiance NVDA TSLA AMD", "bull-analyst"), "allow")

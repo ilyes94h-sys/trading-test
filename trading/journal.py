@@ -21,7 +21,7 @@ def write_carnet(conn) -> None:
 
     out = ["# Carnet de bord", "",
            f"_Mis à jour le {snap.get('horodatage_paris', '?')} (heure de Paris). Argent fictif : compte Alpaca papier._", "",
-           "## Performance depuis le début", "", memory.metrics_text(since) if since else "Pas encore de données.", ""]
+           "## Performance depuis le début", "", memory.metrics_text(since, ai_cost=True) if since else "Pas encore de données.", ""]
 
     today = memory.paris_today()
     proj = costs.projection_eur(conn, today)

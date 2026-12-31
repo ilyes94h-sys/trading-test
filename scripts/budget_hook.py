@@ -168,7 +168,7 @@ def handle(event: dict):
         if counters.get(key, 0) >= limit:
             bonus_left = counters.get(f"{agent}:bonus", 0) - counters.get(f"{agent}:bonus_utilise", 0)
             if bonus_left <= 0:
-                deny(f"Budget atteint ({limit} {tool} pour ce réveil). Rédige ton rapport avec ce que tu as, "
+                deny(f"Quota atteint ({limit} {tool} pour ce réveil). Rédige ton rapport avec ce que tu as, "
                      "ou, si une question importante reste sans réponse, demande la réserve "
                      "(`python -m trading.cli reserve N \"raison\"`).")
             counters[f"{agent}:bonus_utilise"] = counters.get(f"{agent}:bonus_utilise", 0) + 1
@@ -222,7 +222,7 @@ def handle(event: dict):
             left = budget.get("reserve_reveil", 0) - counters.get("reserve:accordee", 0)
             n = min(int(m.group(1)), RESERVE_PER_REQUEST, left)
             if n <= 0:
-                deny("Réserve refusée : le budget du mois ne permet pas plus de recherches ce réveil. "
+                deny("Réserve refusée : elle est épuisée ou fermée à ce réveil. "
                      "Rédige ton rapport et écris « non vérifié » pour ce qui reste ouvert.")
             counters["reserve:accordee"] = counters.get("reserve:accordee", 0) + n
             counters[f"{agent}:bonus"] = counters.get(f"{agent}:bonus", 0) + n
@@ -249,7 +249,7 @@ def handle(event: dict):
                 if not budget.get("ambiance_disponible", False):
                     deny("`ambiance` est indisponible (pas de clé Adanos) : n'insiste pas.")
                 if not budget.get("ambiance_autorise", False):
-                    deny("`ambiance` est coupée à ce réveil (budget du mois en mode économie).")
+                    deny("`ambiance` est coupée à ce réveil : n'insiste pas.")
                 done = _load("compteurs.json", {}).get(f"{agent}:ambiance", 0)
                 if done >= AMBIANCE_MAX:
                     deny(f"`ambiance` déjà utilisée {done} fois à ce réveil (maximum {AMBIANCE_MAX}, quota mensuel gratuit).")
@@ -271,10 +271,10 @@ def handle(event: dict):
         if agent in ANALYSTS:
             deny("Bull et Bear n'utilisent le terminal que pour `fiche`, `screener`, `news`, `ambiance` et `reserve`, "
                  "chaque commande seule et telle quelle, sans pipe ni redirection "
-                 "(mode d'emploi dans work/contexte.md, rubrique « Outils et budget »).")
+                 "(mode d'emploi dans work/contexte.md, rubrique « Outils et quotas »).")
         if agent == "arbitre":
             deny("L'Arbitre n'utilise le terminal que pour `fiche`, `screener` et `news` "
-                 "(mode d'emploi dans work/contexte.md, rubrique « Outils et budget »).")
+                 "(mode d'emploi dans work/contexte.md, rubrique « Outils et quotas »).")
         if agent == "orchestrateur" and not orchestrator_cmd_ok(cmd):
             deny("L'orchestrateur n'a droit qu'aux commandes de CLAUDE.md (trading.cli prepare/execute/finish, "
                  "git add/commit/push/pull). Lance-les telles quelles, une par une si besoin.")
