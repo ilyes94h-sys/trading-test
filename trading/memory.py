@@ -645,6 +645,12 @@ def due_text(due: list[dict]) -> str:
                      for d in due)
 
 
+def splits_text(snapshot: dict) -> str:
+    """Rubrique affichée seulement s'il y a une division d'action à connaître."""
+    lines = snapshot.get("divisions") or []
+    return "\n### Divisions et regroupements d'actions\n" + "\n".join(lines) + "\n" if lines else ""
+
+
 def build_context(conn, snapshot: dict, strategy: str, budget: dict | None = None, due: list | None = None) -> str:
     from . import lag, schedule
     wakes = conn.execute(
@@ -675,7 +681,7 @@ Rythme : {snapshot.get('rythme') or 'n/d'}
 
 ### Stops et take profit déclenchés depuis le dernier réveil (ventes automatiques, non décidées par l'Arbitre)
 {triggered_text(snapshot)}
-
+{splits_text(snapshot)}
 ### Stops et take profit proches du cours (à {config.NEAR_LEVEL_SESSIONS:.0f} jours de mouvement moyen du titre, ou moins ; pour information, pas un signal de vente)
 {near_levels_text(snapshot)}
 

@@ -194,6 +194,21 @@ def get_daily_bars(symbols: list[str], days: int = 30, calendar_days: int | None
             return {s: b[-days:] for s, b in out.items()}
 
 
+def get_splits(symbols: list[str], start, end) -> list[dict]:
+    """Divisions et regroupements annoncés pour ces titres : symbol, old_rate, new_rate, ex_date."""
+    out, token = [], None
+    while symbols:
+        res = data("/v1/corporate-actions", params={
+            "symbols": ",".join(symbols), "types": "forward_split,reverse_split", "start": start.isoformat(),
+            "end": end.isoformat(), "limit": 1000, "page_token": token}) or {}
+        found = res.get("corporate_actions") or {}
+        out += (found.get("forward_splits") or []) + (found.get("reverse_splits") or [])
+        token = res.get("next_page_token")
+        if not token:
+            break
+    return out
+
+
 def get_movers(top: int = 50) -> dict:
     """Plus fortes hausses et baisses du jour sur tout le marché US (screener Alpaca)."""
     return data("/v1beta1/screener/stocks/movers", params={"top": top}) or {}

@@ -25,7 +25,7 @@ import time
 from datetime import date, datetime, timedelta, timezone
 from decimal import ROUND_HALF_UP, Decimal
 
-from . import (alpaca, config, costs, data_sources, db, fiche, integrity, journal, lag, memory, protections, schedule, screener,
+from . import (alpaca, config, costs, data_sources, db, fiche, integrity, journal, lag, memory, protections, schedule, screener, splits,
                telegram, terminal_log)
 from .verify import NEEDS_APPROVAL, OK, SYMBOL_RE, MarketContext, verify_order
 
@@ -96,6 +96,11 @@ def market_info(symbols: list[str], long: bool = False) -> dict:
         price = alpaca.last_price(snap)
         closes = [D(x["c"]) for x in b]
         prev = D((snap.get("prevDailyBar") or {}).get("c")) or (closes[-2] if len(closes) >= 2 else None)
+
+        same_day = next((D(x["c"]) for x in reversed(b) if prev and x.get("t") and str(x["t"])[:10] ==
+                         str((snap.get("prevDailyBar") or {}).get("t"))[:10]), None)
+        if same_day and abs(same_day / prev - 1) > Decimal("0.15"):  # division d'action ce jour : clôture de la veille ajustée
+            prev = same_day
 
         def chg(n):
             return round(float((price - closes[-n - 1]) / closes[-n - 1] * 100), 2) \
@@ -455,6 +460,7 @@ def cmd_prepare(_args):
         _sync_orders(conn)
     state = _account_state()  # toujours relu : accords et protections ont pu ouvrir ou annuler des ordres
     acc = state["account"]
+    state["positions"] = splits.corrected(conn, state["positions"])
 
     watch = _watchlist_symbols(config.WATCHLIST_PATH)
     if watch is None:  # fichier abîmé : le réveil continue avec les ETF de référence, et le signale
@@ -519,6 +525,7 @@ def cmd_prepare(_args):
         "mouvements_signales": memory.signalled_moves(conn, today),
         "accords_traites": approvals_log,
         "ventes_automatiques": fired,
+        "divisions": splits.notes(conn, state["positions"]),
         "protections": {"niveaux_par_titre": levels, "evenements": protections_log,
                         "stop_de_secours": f"-{config.SAFETY_STOP_PCT:.0%} sous le prix d'achat moyen (actions et ETF ; ETF larges et monétaires exemptés)"},
     }
@@ -546,7 +553,7 @@ def cmd_prepare(_args):
     except Exception:
         snapshot["courbes_positions"] = {}
     # Le tableau de bord, les courbes et la macro sont écrits dans contexte.md : pas de copie dans snapshot.json (tokens)
-    frozen = {k: v for k, v in snapshot.items() if k not in ("tableau_de_bord", "courbes_positions", "mouvements_signales", "ventes_automatiques", "rythme", "retards_durables", "annonces_sec")}
+    frozen = {k: v for k, v in snapshot.items() if k not in ("tableau_de_bord", "courbes_positions", "mouvements_signales", "ventes_automatiques", "rythme", "retards_durables", "annonces_sec", "divisions")}
     frozen["cours"] = {s: {k: v for k, v in c.items() if k not in ("var_par_seance", "mouvement_quotidien_pct", "clotures")} for s, c in info.items()}
     frozen["sources_externes"] = {k: v for k, v in snapshot["sources_externes"].items() if k != "macro"}
     _write_json(W / "snapshot.json", frozen)

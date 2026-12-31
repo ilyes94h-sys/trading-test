@@ -59,6 +59,7 @@ class TestFlow(unittest.TestCase):
             mock.patch.object(alpaca, "get_open_orders", lambda: []),
             mock.patch.object(alpaca, "get_clock", lambda: {"is_open": True, "next_open": "x", "next_close": "y"}),
             mock.patch.object(alpaca, "is_trading_day", lambda d: True),
+            mock.patch.object(alpaca, "get_splits", lambda *a: []),
             mock.patch.object(alpaca, "get_asset", lambda s: {"tradable": True, "status": "active", "exchange": "NASDAQ"}),
             mock.patch.object(alpaca, "get_snapshots", b.snapshots),
             mock.patch.object(alpaca, "get_daily_bars", b.bars),

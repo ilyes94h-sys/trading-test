@@ -7,6 +7,9 @@ from unittest import mock
 from trading import alpaca, config, db, integrity, protections
 
 
+WAKE = "2026-12-07T20:13Z"
+
+
 class Broker:
     def __init__(self):
         self.positions = {}
@@ -29,7 +32,7 @@ class Broker:
 
     def submit_protection(self, symbol, qty, stop, tp, coid):
         held = sum(int(o["qty"]) for o in self.get_open_orders() if o["symbol"] == symbol)
-        if held + int(qty) > int(self.positions[symbol]["qty"]):
+        if held + int(qty) > Decimal(self.positions[symbol]["qty"]):
             raise alpaca.AlpacaError("HTTP 403: insufficient qty available for order")
         self.n += 1
         o = {"id": f"p{self.n}", "symbol": symbol, "side": "sell", "qty": str(qty), "status": "new",
@@ -58,6 +61,7 @@ class TestProtections(unittest.TestCase):
                   mock.patch.object(alpaca, "submit_protection", b.submit_protection),
                   mock.patch.object(alpaca, "cancel_order", b.cancel_order),
                   mock.patch.object(alpaca, "get_order", b.get_order),
+                  mock.patch.object(alpaca, "get_splits", lambda *a: []),
                   mock.patch.object(alpaca, "submit_limit_order", b.submit_limit_order),
                   mock.patch.object(alpaca, "get_clock", lambda: {"is_open": self.market_open}),
                   mock.patch.dict(os.environ, {"RISK_FILES_SHA256": integrity.current_hash()})):
@@ -99,7 +103,7 @@ class TestProtections(unittest.TestCase):
                                "stop_price": "70.36", "legs": [], "client_order_id": "tt-prot-SGOV-20261210T2013Z-11677"}
         self.b.orders["u1"] = {"id": "u1", "symbol": "SGOV", "side": "sell", "qty": "1", "status": "new", "type": "limit",
                                "legs": [], "client_order_id": "manuel-ilyes"}          # pas du script : on n'y touche pas
-        log = protections.sync(self.conn, "w")
+        log = protections.sync(self.conn, WAKE)
         self.assertEqual(self.b.orders["x1"]["status"], "canceled")
         self.assertEqual(self.b.orders["u1"]["status"], "new")
         self.assertTrue(any("ancienne protection du script retirée" in line for line in log), log)
@@ -107,13 +111,13 @@ class TestProtections(unittest.TestCase):
     def test_ai_levels_tighten_but_never_loosen(self):
         self.b.pos("MSFT", 10, 400, 410)
         lv, _ = protections.validate({"symbol": "MSFT", "stop_loss": 380, "take_profit": 480}, Decimal(410))
-        protections.save_levels(self.conn, lv, "w", "raison")
-        protections.sync(self.conn, "w")
+        protections.save_levels(self.conn, lv, WAKE, "raison")
+        protections.sync(self.conn, WAKE)
         o = self.active()["MSFT"]
         self.assertEqual((o["stop"], o["tp"], o["qty"]), (Decimal("380.00"), Decimal("480.00"), "10"))
         lv, _ = protections.validate({"symbol": "MSFT", "stop_loss": 210}, Decimal(410))  # plus large que le secours
-        protections.save_levels(self.conn, lv, "w", "")
-        protections.sync(self.conn, "w")
+        protections.save_levels(self.conn, lv, WAKE, "")
+        protections.sync(self.conn, WAKE)
         self.assertEqual(self.active()["MSFT"]["stop"], Decimal("280.00"))   # le secours reste le plancher
         self.assertEqual(len(self.b.get_open_orders()), 1)                    # l'ancien ordre a été annulé
 
@@ -125,11 +129,11 @@ class TestProtections(unittest.TestCase):
 
     def test_release_before_sell_and_record_trigger(self):
         self.b.pos("MSFT", 10, 400, 410)
-        protections.sync(self.conn, "w")
+        protections.sync(self.conn, WAKE)
         self.assertEqual(protections.reserved_qty(self.conn, "MSFT"), 10)
         protections.release(self.conn, "MSFT")                 # avant une vente de l'Arbitre
         self.assertEqual(self.b.get_positions()[0]["qty_available"], "10")
-        protections.sync(self.conn, "w")
+        protections.sync(self.conn, WAKE)
         # la nuit, le stop se déclenche : position vendue, ordre noté dans l'historique
         o = next(iter(self.b.get_open_orders()))
         o.update(status="filled", filled_qty="10", filled_avg_price="279.50")
@@ -164,7 +168,7 @@ class TestProtections(unittest.TestCase):
 
     def test_price_already_below_stop(self):
         self.b.pos("NVDA", 10, 200, 130)                       # déjà -35 % : un stop partirait au marché
-        log = protections.sync(self.conn, "w")
+        log = protections.sync(self.conn, WAKE)
         self.assertNotIn("NVDA", self.active())
         self.assertIn("marché fermé", log[0])                  # marché fermé : vendu au prochain réveil
         self.assertEqual(self.sold(), [])
@@ -181,8 +185,8 @@ class TestProtections(unittest.TestCase):
         self.b.positions["MSFT"] = {"symbol": "MSFT", "qty": "0.3", "qty_available": "0.3",
                                     "avg_entry_price": "480", "current_price": "430"}
         lv, _ = protections.validate({"symbol": "MSFT", "stop_loss": 440}, Decimal(470))
-        protections.save_levels(self.conn, lv, "w", "r")
-        log = protections.sync(self.conn, "w")
+        protections.save_levels(self.conn, lv, WAKE, "r")
+        log = protections.sync(self.conn, WAKE)
         self.assertEqual([(o["symbol"], o["qty"]) for o in self.sold()], [("MSFT", "0.3")])
         fired = protections.triggered(self.conn)
         self.assertIn("**MSFT** : stop loss déclenché (stop 440.00 $, cours 430 $), 0.3 à vendre à 425.70 $ minimum, vente envoyée",
@@ -195,8 +199,8 @@ class TestProtections(unittest.TestCase):
         self.b.positions["MSFT"] = {"symbol": "MSFT", "qty": "0.2653", "qty_available": "0.2653",
                                     "avg_entry_price": "452", "current_price": "453"}
         lv, _ = protections.validate({"symbol": "MSFT", "stop_loss": 432}, Decimal(453))
-        protections.save_levels(self.conn, lv, "w", "r")
-        protections.sync(self.conn, "w")
+        protections.save_levels(self.conn, lv, WAKE, "r")
+        protections.sync(self.conn, WAKE)
         s = protections.summary(self.conn)
         self.assertEqual(s["MSFT"]["stop_choisi_par_ia"], "432.00")
         self.assertNotIn("stop_actif", s["MSFT"])                # pas d'ordre chez Alpaca sur une fraction
@@ -206,26 +210,26 @@ class TestProtections(unittest.TestCase):
     def test_missing_key_keeps_current_level(self):
         for item in ({"symbol": "MSFT", "stop_loss": 380, "take_profit": 480}, {"symbol": "MSFT", "stop_loss": 390}):
             lv, _ = protections.validate(item, Decimal(410))
-            protections.save_levels(self.conn, lv, "w", "r")
+            protections.save_levels(self.conn, lv, WAKE, "r")
         row = self.conn.execute("SELECT stop_loss, take_profit FROM protections").fetchone()
         self.assertEqual(tuple(row), ("390.00", "480.00"))         # take profit absent : gardé
         lv, _ = protections.validate({"symbol": "MSFT", "take_profit": None}, Decimal(410))
-        protections.save_levels(self.conn, lv, "w", "r")
+        protections.save_levels(self.conn, lv, WAKE, "r")
         row = self.conn.execute("SELECT stop_loss, take_profit FROM protections").fetchone()
         self.assertEqual(tuple(row), ("390.00", None))             # null : retiré
 
     def test_levels_kept_while_buy_awaits_approval(self):
         lv, _ = protections.validate({"symbol": "AAPL", "stop_loss": 210}, Decimal(230))
-        protections.save_levels(self.conn, lv, "w", "r")
+        protections.save_levels(self.conn, lv, WAKE, "r")
         self.conn.execute("INSERT INTO orders(wake_id, created_at, updated_at, symbol, side, qty, limit_price, status) "
                           "VALUES ('w','x','x','AAPL','buy','1.5','231','pending_approval')")
-        protections.sync(self.conn, "w")
+        protections.sync(self.conn, WAKE)
         self.assertIsNotNone(self.conn.execute("SELECT 1 FROM protections WHERE symbol='AAPL'").fetchone())
 
     def test_alarm_touches_nothing(self):
         self.b.pos("MSFT", 10, 400, 410)
         with mock.patch.dict(os.environ, {"RISK_FILES_SHA256": "0" * 64}):
-            self.assertEqual(protections.sync(self.conn, "w"), [])
+            self.assertEqual(protections.sync(self.conn, WAKE), [])
         self.assertEqual(self.b.get_open_orders(), [])
 
 
