@@ -125,6 +125,8 @@ Bull et Bear reçoivent aussi chacun leur rappel (`work/rappel_bull.md`, `work/r
 
 Pas de résumé de la semaine (il répéterait la décision du jeudi), ni d'une période avec un seul réveil des agents. Chaque résumé a deux blocs : des **chiffres verrouillés calculés par Python** (rendement, baisse maximale, ordres exécutés et bloqués, glissement, comparaison avec le SPY, coût IA de la période et rendement net de ce coût) et une **synthèse rédigée par l'IA** (régime de marché, bilan des thèses, calibration Bull vs Bear, leçons). L'IA ne peut pas modifier les chiffres : ils sont recalculés au moment de l'enregistrement.
 
+**Suivi des idées** (`trading/ideas.py`, depuis le 31/12/2026) : les soirs de résumé, le script écrit pour l'Arbitre `work/suivi_idees.md`, copié ensuite dans l'archive du réveil. Chaque idée de Bull et chaque alerte de Bear y est comparée à SPY après 1, 3, 6 et 12 mois (dividendes compris), que l'Arbitre l'ait suivie ou non. Une idée répétée compte une fois, à partir de la première proposition ; les avis sur le marché entier sont à part. Bull et Bear ne reçoivent pas ce tableau, mais l'avis que l'Arbitre en tire dans son résumé. Les mesures sont gardées dans `data/trading.db` (table `idea_results`).
+
 ## Mise en route (environ 20 minutes, tout est gratuit)
 
 ### 1. Clés Alpaca papier

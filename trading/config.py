@@ -164,6 +164,10 @@ LAG_DAYS = 90                                # détenue depuis au moins 3 mois
 LAG_PTS = 10                                 # points de retard, depuis l'achat ou sur 3 mois
 LAG_REPEAT_DAYS = 28                         # un même titre revient au plus une fois toutes les 4 semaines
 
+# --- Suivi des idées de Bull et Bear (work/suivi_idees.md, les soirs de résumé), idée d'Ilyes du 31/12/2026 ---
+IDEA_MONTHS = (1, 3, 6, 12)                  # échéances auxquelles une idée est comparée à SPY
+IDEA_REPEAT_DAYS = 35                        # citée de nouveau dans ce délai : c'est la même idée
+
 # --- Mémoire hiérarchique : nombre de résumés injectés à chaque réveil ---------
 MEMORY_WINDOWS = [
     ("annual", 3, "MÉMOIRE LONG TERME (ANNUELLE)"),

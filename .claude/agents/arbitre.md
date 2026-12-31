@@ -103,6 +103,7 @@ Tu peux ajouter dans `work/intents.json` une rubrique `"protections"` pour une p
 
 ## Format d'un résumé périodique `work/resume_<type>_<clé>.json`
 Tu joues l'**Analyste Rétrospectif**. Les chiffres (`hard_metrics`) sont calculés par Python et verrouillés : ne les recopie pas, ne les arrondis pas, ne les contredis pas. Appuie-toi sur les réveils de la période (`archives/`, `carnet_de_bord.md`) et sur les résumés de niveau inférieur fournis.
+Pour la calibration, lis aussi `work/suivi_idees.md` s'il existe : ce que sont devenues les idées de Bull et les alertes de Bear face à SPY, que tu les aies suivies ou non. Bull et Bear liront ton avis, pas ce tableau : dis-leur ce qui s'est vérifié ou non, avec des exemples, et si leurs notes étaient bien réglées. Reste mesuré : quelques cas ne font pas une tendance.
 ```json
 {
   "qualitative_summary": "**Régime de marché** : ...\n**Bilan des thèses** : chaque position fermée reliée à sa thèse d'entrée ...\n**Calibration Bull vs Bear** : quel camp a été le plus juste, avec exemples ...\n**Leçons comportementales** : biais à surveiller ...",
