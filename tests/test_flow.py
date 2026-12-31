@@ -49,7 +49,8 @@ class TestFlow(unittest.TestCase):
         paths = {"ROOT": self.tmp, "DATA_DIR": self.tmp / "data", "WORK_DIR": self.tmp / "work",
                  "ARCHIVE_DIR": self.tmp / "archives", "MEMORY_DIR": self.tmp / "memoire",
                  "DB_PATH": self.tmp / "data" / "trading.db", "WATCHLIST_PATH": self.tmp / "data" / "watchlist.json",
-                 "CARNET_PATH": self.tmp / "carnet_de_bord.md", "START_DATE": date(2026, 12, 1)}
+                 "CARNET_PATH": self.tmp / "carnet_de_bord.md", "START_DATE": date(2026, 12, 1),
+                 "SELL_FILL_POLL_S": 0}
         self.broker = b = FakeBroker()
         patches = [mock.patch.object(config, k, v) for k, v in paths.items()] + [
             mock.patch.object(cli, "W", paths["WORK_DIR"]),
@@ -58,6 +59,7 @@ class TestFlow(unittest.TestCase):
             mock.patch.object(alpaca, "get_open_orders", lambda: []),
             mock.patch.object(alpaca, "get_clock", lambda: {"is_open": True, "next_open": "x", "next_close": "y"}),
             mock.patch.object(alpaca, "is_trading_day", lambda d: True),
+            mock.patch.object(alpaca, "get_splits", lambda *a: []),
             mock.patch.object(alpaca, "get_asset", lambda s: {"tradable": True, "status": "active", "exchange": "NASDAQ"}),
             mock.patch.object(alpaca, "get_snapshots", b.snapshots),
             mock.patch.object(alpaca, "get_daily_bars", b.bars),
@@ -189,6 +191,8 @@ class TestFlow(unittest.TestCase):
         self.assertIn("- VIX (volatilité) : 17.39 (au 2026-12-18 ; -18.50 sur un mois)", ctx)
         self.assertEqual(ctx.count("Bilan du test"), 1)
         self.assertNotIn("Depuis le début :", ctx)
+        self.assertNotIn("coût IA", ctx)
+        self.assertIn("coût IA simulé", memory.metrics_text({}, ai_cost=True))                 # gardé pour le carnet
         snap = json.loads((self.tmp / "work" / "snapshot.json").read_text())
         self.assertFalse({"tableau_de_bord", "courbes_positions"} & set(snap))
         self.assertNotIn("macro", snap["sources_externes"])
@@ -460,6 +464,21 @@ class TestFlow(unittest.TestCase):
         self.run_cli("prepare", wake="2026-12-08T14:15Z")
         self.assertIn("Aucun.", section())
 
+    def test_cash_and_message_follow_an_automatic_sale(self):
+        pos = [{"symbol": "MSFT", "qty": "0.3", "qty_available": "0.3", "avg_entry_price": "200", "current_price": "100",
+                "market_value": "30", "unrealized_plpc": "-0.5"}]
+        sold = lambda: bool(self.broker.orders)
+        with mock.patch.object(alpaca, "get_positions", lambda: [] if sold() else pos), \
+                mock.patch.object(alpaca, "get_account", lambda: {"equity": "1000", "cash": "1000" if sold() else "970"}), \
+                mock.patch.object(alpaca, "get_fills", lambda: []), mock.patch.object(cli.time, "sleep", lambda s: None), \
+                mock.patch.object(telegram, "send", return_value=True) as send:
+            self.run_cli("prepare")
+            snap = json.loads((self.tmp / "work" / "snapshot.json").read_text())
+            self.assertEqual(snap["compte"]["cash"], 1000)                           # l'argent de la vente est compté
+            self.assertIn("0.3 vendus à 100.05 $", (self.tmp / "work" / "contexte.md").read_text())
+            self.run_cli("finish")
+        self.assertIn("Stop franchi : MSFT", " ".join(c.args[0] for c in send.call_args_list))
+
     def test_official_filings_of_held_positions_in_context(self):
         """8-K des positions depuis le dernier réveil complet ; ETF larges et monétaires exclus ; pas de copie dans snapshot.json."""
         held = [{"symbol": s, "qty": "0.5", "avg_entry_price": "99", "current_price": "100", "market_value": "50",
@@ -598,7 +617,7 @@ class TestFlow(unittest.TestCase):
         self.assertEqual(len(self.broker.orders), 2)
         statuses = dict(conn.execute("SELECT symbol, status FROM orders").fetchall())
         self.assertEqual(statuses["MSFT"], "filled")
-        self.assertEqual(statuses["AAPL"], "submitted")
+        self.assertEqual(statuses["AAPL"], "filled")   # envoyé puis relu dans le même réveil
 
     def test_position_cap_counts_orders_of_the_same_wake(self):
         self.run_cli("prepare")
@@ -822,6 +841,37 @@ class TestFlow(unittest.TestCase):
         self.assertEqual(conn.execute("SELECT status FROM orders").fetchone()[0], "submitted")
         self.assertEqual(len(self.broker.orders), 1)
 
+    def test_evening_approval_places_the_stop_the_same_evening(self):
+        """Action entière achetée après un accord : son stop part chez Alpaca le soir même, pas au réveil suivant."""
+        conn, code = self._pending_aapl()
+        (self.tmp / "data" / "approbations_manuelles.txt").write_text(f"OUI {code}\n")
+        conn.execute("INSERT INTO protections(symbol, stop_loss) VALUES ('AAPL', '85.00')")
+        conn.commit()
+        bought = lambda: [{"symbol": "AAPL", "qty": "110", "qty_available": "110", "avg_entry_price": "100", "current_price": "100",
+                           "market_value": "11000"}] if self.broker.orders else []
+        placed = mock.Mock(return_value={"id": "prot-1"})
+        with contextlib.ExitStack() as st:
+            for p in [*self._evening(), mock.patch.object(alpaca, "get_positions", bought), mock.patch.object(alpaca, "submit_protection", placed)]:
+                st.enter_context(p)
+            out = self.run_cli("accords")
+        self.assertIn("Protection AAPL : protection posée sur 110 titres, stop 85.00 (IA)", out)
+        self.assertEqual(placed.call_count, 1)
+
+    def test_malformed_symbol_does_not_lose_the_other_orders(self):
+        """Alpaca refuse toute la demande de cours si un symbole est mal formé : seul cet ordre doit être perdu."""
+        self.run_cli("prepare")
+        asked = []
+        def snaps(symbols):
+            asked.append(symbols)
+            return self.broker.snapshots(symbols)
+        order = {"side": "buy", "quantity": 10, "limit_price": 100.2, "intended_amount": 1002, "thesis": "a"}
+        (self.tmp / "work" / "intents.json").write_text(json.dumps({"orders": [{**order, "symbol": "BRK/B"}, {**order, "symbol": " msft "}]}))
+        with mock.patch.object(alpaca, "get_snapshots", snaps):
+            out = self.run_cli("execute")
+        self.assertEqual(asked, [["MSFT"]])
+        self.assertIn("BRK/B → rejected", out)
+        self.assertIn("MSFT → submitted", out)
+
     def test_evening_wait_stops_before_close(self):
         conn, code = self._pending_aapl()
         with contextlib.ExitStack() as st:
@@ -855,7 +905,7 @@ class TestFlow(unittest.TestCase):
         self.assertEqual(conn.execute("SELECT status FROM orders").fetchone()[0], "pending_approval")
         self.assertEqual(len(self.broker.orders), 0)
         self.run_cli("prepare", wake="2026-12-08T20:15Z")                # empreinte recollée : l'ordre part
-        self.assertEqual(conn.execute("SELECT status FROM orders").fetchone()[0], "submitted")
+        self.assertEqual(conn.execute("SELECT status FROM orders").fetchone()[0], "filled")
         self.assertEqual(len(self.broker.orders), 1)
 
     def test_prepare_fails_cleanly_without_keys(self):
@@ -913,7 +963,7 @@ class TestFlow(unittest.TestCase):
             self.run_cli("fiche", "$(rm)")
         ctx = (self.tmp / "work" / "contexte.md").read_text()
         self.assertIn("## 8. Annexe : courbes des positions détenues", ctx)
-        self.assertIn("## 6. Outils et budget de ce réveil", ctx)
+        self.assertIn("## 6. Outils et quotas de ce réveil", ctx)
         self.assertIn("**24 pour Bull, 20 pour Bear, 10 pour l'Arbitre**", ctx)
         self.assertIn("`haut52` écart au plus haut 52 semaines", ctx)           # mode d'emploi tiré du code du screener
         self.assertIn("`categorie=indices,facteurs,secteurs", ctx)
@@ -947,10 +997,10 @@ class TestMemory(unittest.TestCase):
              "reserve_reveil": 0, "credits": {"bull-analyst": 4, "bear-analyst": 4, "arbitre": 4}}
         txt = memory.budget_text(b)
         self.assertIn("**4 pour Bull, 4 pour Bear, 4 pour l'Arbitre**", txt)
-        self.assertIn("Le mois chauffe", txt)
+        self.assertNotRegex(txt, "€|économie|budget|coûte (?!1 crédit)|tokens")                 # quotas seulement, aucun coût
         self.assertIn("sans pipe", txt)
         self.assertNotIn("cli ambiance", txt)                                     # pas de clé Adanos : masquée
-        self.assertIn("coupé à ce réveil, mode économie",
+        self.assertIn("(coupé à ce réveil)",
                       memory.budget_text({**b, "ambiance_disponible": True, "ambiance_autorise": False}))
         self.assertIn("2 fois chacun au plus", memory.budget_text({**b, "ambiance_disponible": True, "ambiance_autorise": True}))
 
@@ -1107,7 +1157,7 @@ class TestHook(unittest.TestCase):
         self.assertIn("pas de clé", self.reason(bash("python -m trading.cli ambiance NVDA", "bull-analyst"), d))
         (d / "work" / "budget.json").write_text(json.dumps(
             {"credits": {"bull-analyst": 9, "arbitre": 2}, "ambiance_disponible": True, "ambiance_autorise": False}))
-        self.assertIn("mode économie", self.reason(bash("python -m trading.cli ambiance NVDA", "bull-analyst"), d))
+        self.assertIn("coupée à ce réveil", self.reason(bash("python -m trading.cli ambiance NVDA", "bull-analyst"), d))
         (d / "work" / "budget.json").write_text(json.dumps(
             {"credits": {"bull-analyst": 9, "arbitre": 2}, "ambiance_disponible": True, "ambiance_autorise": True}))
         self.assertEqual(cmd("ambiance NVDA TSLA AMD", "bull-analyst"), "allow")

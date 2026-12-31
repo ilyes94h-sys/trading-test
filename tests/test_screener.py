@@ -138,7 +138,7 @@ class TestMetricsAndQuery(unittest.TestCase):
         stocks = {"AAA": {"nom": "Alpha", "secteur": "sante", "indice": "sp500"}}
         def snaps(syms):
             if "BADX" in syms:  # symbole disparu : Alpaca refuse tout le lot
-                raise alpaca.AlpacaError("invalid symbol")
+                raise alpaca.AlpacaError("GET … -> HTTP 400: invalid symbol")
             return {s: {"latestTrade": {"p": 120.0}} for s in syms if s != "ETHA"}
         stocks["BADX"] = {"nom": "Disparu", "secteur": "tech", "indice": "sp600"}
         bar = lambda syms, days=30, calendar_days=None: {s: bars(100, 0.1, 260) for s in syms if s != "ETHA"}
@@ -153,6 +153,14 @@ class TestMetricsAndQuery(unittest.TestCase):
         self.assertNotIn("BADX", cache["titres"])                # seul le fautif est perdu, pas son lot
         self.assertEqual(cache["titres"]["ASML"]["pays"], "pays_bas")
         self.assertEqual(cache["titres"]["AAA"]["pays"], "etats_unis")
+
+    def test_outage_does_not_split_the_batch(self):
+        """Alpaca en panne ou saturé : un seul essai par lot, pas des centaines d'appels titre par titre."""
+        for err in (OSError("délai dépassé"), alpaca.AlpacaError("GET … -> HTTP 429: too many requests"), alpaca.AlpacaError("GET … -> HTTP 503: x")):
+            snaps = mock.Mock(side_effect=err)
+            with mock.patch.object(alpaca, "get_snapshots", snaps):
+                self.assertEqual(screener._fetch_prices(["A", "B", "C"]), ({}, {}, ["A", "B", "C"]))
+            self.assertEqual(snaps.call_count, 1)
 
 
 if __name__ == "__main__":

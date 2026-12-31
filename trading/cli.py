@@ -25,7 +25,7 @@ import time
 from datetime import date, datetime, timedelta, timezone
 from decimal import ROUND_HALF_UP, Decimal
 
-from . import (alpaca, config, costs, data_sources, db, fiche, integrity, journal, lag, memory, protections, schedule, screener,
+from . import (alpaca, config, costs, data_sources, db, fiche, integrity, journal, lag, memory, protections, schedule, screener, splits,
                telegram, terminal_log)
 from .verify import NEEDS_APPROVAL, OK, SYMBOL_RE, MarketContext, verify_order
 
@@ -96,6 +96,11 @@ def market_info(symbols: list[str], long: bool = False) -> dict:
         price = alpaca.last_price(snap)
         closes = [D(x["c"]) for x in b]
         prev = D((snap.get("prevDailyBar") or {}).get("c")) or (closes[-2] if len(closes) >= 2 else None)
+
+        same_day = next((D(x["c"]) for x in reversed(b) if prev and x.get("t") and str(x["t"])[:10] ==
+                         str((snap.get("prevDailyBar") or {}).get("t"))[:10]), None)
+        if same_day and abs(same_day / prev - 1) > Decimal("0.15"):  # division d'action ce jour : clôture de la veille ajustée
+            prev = same_day
 
         def chg(n):
             return round(float((price - closes[-n - 1]) / closes[-n - 1] * 100), 2) \
@@ -447,11 +452,15 @@ def cmd_prepare(_args):
     _sync_orders(conn)
     state = _account_state()
     clock = alpaca.get_clock()
-    acc = state["account"]
     conn.execute("INSERT OR IGNORE INTO wakes(id, started_at) VALUES (?, ?)", (wake_id, db.now_iso()))
     approvals_log = _process_approvals(conn, wake_id, state)
     protections_log = protections.sync(conn, wake_id)
+    if any("→ submitted" in x or "mis en vente" in x for x in approvals_log + protections_log):
+        time.sleep(config.SELL_FILL_POLL_S)  # exécutés en quelques secondes : les agents voient le résultat, pas un ordre en cours
+        _sync_orders(conn)
     state = _account_state()  # toujours relu : accords et protections ont pu ouvrir ou annuler des ordres
+    acc = state["account"]
+    state["positions"] = splits.corrected(conn, state["positions"])
 
     watch = _watchlist_symbols(config.WATCHLIST_PATH)
     if watch is None:  # fichier abîmé : le réveil continue avec les ETF de référence, et le signale
@@ -516,6 +525,7 @@ def cmd_prepare(_args):
         "mouvements_signales": memory.signalled_moves(conn, today),
         "accords_traites": approvals_log,
         "ventes_automatiques": fired,
+        "divisions": splits.notes(conn, state["positions"]),
         "protections": {"niveaux_par_titre": levels, "evenements": protections_log,
                         "stop_de_secours": f"-{config.SAFETY_STOP_PCT:.0%} sous le prix d'achat moyen (actions et ETF ; ETF larges et monétaires exemptés)"},
     }
@@ -543,7 +553,7 @@ def cmd_prepare(_args):
     except Exception:
         snapshot["courbes_positions"] = {}
     # Le tableau de bord, les courbes et la macro sont écrits dans contexte.md : pas de copie dans snapshot.json (tokens)
-    frozen = {k: v for k, v in snapshot.items() if k not in ("tableau_de_bord", "courbes_positions", "mouvements_signales", "ventes_automatiques", "rythme", "retards_durables", "annonces_sec")}
+    frozen = {k: v for k, v in snapshot.items() if k not in ("tableau_de_bord", "courbes_positions", "mouvements_signales", "ventes_automatiques", "rythme", "retards_durables", "annonces_sec", "divisions")}
     frozen["cours"] = {s: {k: v for k, v in c.items() if k not in ("var_par_seance", "mouvement_quotidien_pct", "clotures")} for s, c in info.items()}
     frozen["sources_externes"] = {k: v for k, v in snapshot["sources_externes"].items() if k != "macro"}
     _write_json(W / "snapshot.json", frozen)
@@ -704,7 +714,8 @@ def cmd_execute(_args):
     state = _account_state()
     prot_items = raw.get("protections", []) if isinstance(raw, dict) else []
     prot_items = [p for p in prot_items if isinstance(p, dict) and p.get("symbol")] if isinstance(prot_items, list) else []
-    symbols = [str(i.get("symbol", "")).upper() for i in intents + prot_items if isinstance(i, dict) and i.get("symbol")]
+    # un symbole mal formé ferait refuser toute la demande de cours, donc tous les ordres : il sera rejeté seul, plus bas
+    symbols = [s for i in intents + prot_items if isinstance(i, dict) and SYMBOL_RE.match(s := str(i.get("symbol", "")).upper().strip())]
     info = market_info(symbols) if symbols else {}
     results, n, wake_buys = [], 0, Decimal(0)
     # Les ventes d'abord : leur argent peut financer les achats du même réveil une fois exécutées.
@@ -754,7 +765,7 @@ def cmd_execute(_args):
                 f"à {telegram.esc(intent.get('limit_price'))} $, soit {telegram.money(v.order_value)} $\n\n"
                 f"<b>Thèse</b>\n{telegram.esc(str(intent.get('thesis'))[:1500])}\n\n"
                 f"Réponds vite et l'ordre part ce soir (jusqu'à {config.EVENING_APPROVAL_STOP_BEFORE_CLOSE_MIN} min avant "
-                f"la clôture de New York, vers 21h50). Plus tard, il part au prochain réveil. Sans réponse d'ici là, il expire.",
+                f"la clôture de New York, vers {_approval_deadline_paris()}). Plus tard, il part au prochain réveil. Sans réponse d'ici là, il expire.",
                 approval_code=code, html=True)
             status = "pending_approval" + ("" if sent else " (Telegram non configuré)")
             n += 1
@@ -836,11 +847,25 @@ def cmd_accords(_args):
         for line in log:
             print(line)
             telegram.send(("✅ " if "→ submitted" in line else "❌ ") + line + " (ce soir)")
+        if any("→ submitted" in line for line in log):  # le stop de l'Arbitre est posé ce soir, pas au réveil suivant
+            time.sleep(config.SELL_FILL_POLL_S)         # l'achat s'exécute en quelques secondes
+            try:
+                for line in protections.sync(conn, wake_id):
+                    print("Protection", line)
+            except Exception as e:
+                print(f"Protections non posées ce soir ({type(e).__name__}) : elles le seront au prochain réveil.")
         if time.monotonic() >= end_pass:
             left = conn.execute("SELECT COUNT(*) FROM orders WHERE status='pending_approval'").fetchone()[0]
             print(f"{left} accord(s) encore sans réponse. ENCORE" if left else "Plus aucun accord en attente. FIN")
             return
         time.sleep(config.EVENING_APPROVAL_POLL_S)
+
+
+def _approval_deadline_paris() -> str:
+    """Heure limite d'un accord le soir même, à Paris : 21h50 la plupart de l'année, 20h50 quand les heures d'été sont décalées."""
+    from zoneinfo import ZoneInfo
+    close = datetime.now(ZoneInfo("America/New_York")).replace(hour=16, minute=0)
+    return f"{(close - timedelta(minutes=config.EVENING_APPROVAL_STOP_BEFORE_CLOSE_MIN)).astimezone(memory.PARIS):%Hh%M}"
 
 
 def _parse_time(iso):
@@ -957,7 +982,10 @@ def cmd_finish(_args):
         tg_cost += " (coût non mesuré)"
     if gem_line:
         tg_cost += f"\n🔷 Gemini (hors budget) : {costs.eur(gem_usd)} € ce réveil · {proj['gemini_mois']} € ce mois"
-    for message in telegram.wake_summary(snap, wake_id, _read_json(W / "execution.json", []), prot_log, decision, tg_cost, usage):
+    # ce qui s'est passé pendant prepare (stop vendu, accord traité) : sinon Ilyes ne le verrait que dans le carnet
+    events = (snap.get("protections") or {}).get("evenements") or []
+    for message in telegram.wake_summary(snap, wake_id, _read_json(W / "execution.json", []), list(dict.fromkeys(events + prot_log)),
+                                         decision, tg_cost, usage, snap.get("accords_traites") or []):
         telegram.send(message, html=True)
     print(cost_line)
     print(usage_line)

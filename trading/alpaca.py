@@ -6,8 +6,10 @@ lui-même (les clés n'apparaissent alors jamais dans la session).
 """
 from __future__ import annotations
 
+import http.client
 import json
 import os
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -19,6 +21,10 @@ from . import config, integrity
 
 class AlpacaError(RuntimeError):
     pass
+
+
+READ_RETRY_WAITS_S = (2, 5)  # lecture seulement : un incident d'une seconde ne doit pas coûter le réveil de la semaine
+RETRY_HTTP = (429, 500, 502, 503, 504)
 
 
 def _headers() -> dict:
@@ -38,17 +44,28 @@ def _request(method: str, url: str, params: dict | None = None, body: dict | Non
         url += "?" + urllib.parse.urlencode({k: v for k, v in params.items() if v is not None})
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(url, data=data, method=method, headers=_headers())
-    try:
-        with urllib.request.urlopen(req, timeout=30) as resp:
-            raw = resp.read()
-    except urllib.error.HTTPError as e:
-        hint = ""
-        if e.code in (401, 403) and "paper-api" in url:
-            hint = (" | Clés refusées : vérifie APCA_API_KEY_ID et APCA_API_SECRET_KEY dans l'environnement cloud. "
-                    "Elles doivent venir du compte Paper (pas du compte réel), sans espace ni guillemet."
-                    + ("" if os.environ.get("APCA_API_KEY_ID") else " La variable APCA_API_KEY_ID est absente de cette session."))
-        raise AlpacaError(f"{method} {url} -> HTTP {e.code}: {e.read()[:300]!r}{hint}") from e
-    return json.loads(raw) if raw else None
+    waits = list(READ_RETRY_WAITS_S) if method == "GET" else []  # un ordre n'est jamais renvoyé : il pourrait partir deux fois
+    while True:
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                raw = resp.read()
+            return json.loads(raw) if raw else None
+        except urllib.error.HTTPError as e:
+            if not waits or e.code not in RETRY_HTTP:
+                raise _http_error(method, url, e) from e
+        except (OSError, http.client.HTTPException):  # coupure réseau, délai dépassé, réponse tronquée
+            if not waits:
+                raise
+        time.sleep(waits.pop(0))
+
+
+def _http_error(method: str, url: str, e: urllib.error.HTTPError) -> AlpacaError:
+    hint = ""
+    if e.code in (401, 403) and "paper-api" in url:
+        hint = (" | Clés refusées : vérifie APCA_API_KEY_ID et APCA_API_SECRET_KEY dans l'environnement cloud. "
+                "Elles doivent venir du compte Paper (pas du compte réel), sans espace ni guillemet."
+                + ("" if os.environ.get("APCA_API_KEY_ID") else " La variable APCA_API_KEY_ID est absente de cette session."))
+    return AlpacaError(f"{method} {url} -> HTTP {e.code}: {e.read()[:300]!r}{hint}")
 
 
 def trading(method, path, **kw):
@@ -175,6 +192,21 @@ def get_daily_bars(symbols: list[str], days: int = 30, calendar_days: int | None
         token = res.get("next_page_token")
         if not token:
             return {s: b[-days:] for s, b in out.items()}
+
+
+def get_splits(symbols: list[str], start, end) -> list[dict]:
+    """Divisions et regroupements annoncés pour ces titres : symbol, old_rate, new_rate, ex_date."""
+    out, token = [], None
+    while symbols:
+        res = data("/v1/corporate-actions", params={
+            "symbols": ",".join(symbols), "types": "forward_split,reverse_split", "start": start.isoformat(),
+            "end": end.isoformat(), "limit": 1000, "page_token": token}) or {}
+        found = res.get("corporate_actions") or {}
+        out += (found.get("forward_splits") or []) + (found.get("reverse_splits") or [])
+        token = res.get("next_page_token")
+        if not token:
+            break
+    return out
 
 
 def get_movers(top: int = 50) -> dict:

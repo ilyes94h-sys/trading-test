@@ -19,7 +19,7 @@ import re
 import time
 from decimal import ROUND_DOWN, ROUND_UP, Decimal
 
-from . import alpaca, config, db, integrity
+from . import alpaca, config, db, integrity, splits
 
 CENT = Decimal("0.01")
 
@@ -249,10 +249,20 @@ def sync(conn, wake_id: str) -> list[str]:
             conn.execute("DELETE FROM protections WHERE symbol=?", (r["symbol"],))
 
     # 2. Chaque position : la bonne protection, pour la bonne quantité
+    try:  # une division d'action n'est pas une chute du cours
+        split = splits.refresh(conn, list(positions.values()), wake_id)
+        positions = {p["symbol"]: p for p in splits.corrected(conn, list(positions.values()))}
+    except Exception as e:  # réponse inattendue : les stops ordinaires restent vérifiés
+        split = {"a_venir": set(), "verifie": False, "journal": [f"Divisions d'actions non vérifiées ({type(e).__name__})"]}
+    log += split["journal"]
     for sym, pos in positions.items():
         t = target(conn, pos)
         frac = D(pos.get("qty")) - D(pos.get("qty")).to_integral_value(ROUND_DOWN)
         prot = current.get(sym)
+        if not split["verifie"] and D(pos.get("current_price")) <= D(pos.get("lastday_price")) * splits.UNCHECKED_FALL:
+            log.append(f"{sym} : chute de plus de 30 % aujourd'hui et calendrier des divisions d'actions injoignable ; "
+                       "stop revu au prochain réveil, pour ne pas vendre à tort")
+            continue
         if t["stop_level"] and D(pos.get("current_price")) <= t["stop_level"]:
             # Cours sous le stop alors qu'aucun ordre chez Alpaca ne le couvre (fraction, ou stop non posable) :
             # le script vend lui-même, comme l'aurait fait le stop (décision d'Ilyes du 06/12/2026)
@@ -271,6 +281,13 @@ def sync(conn, wake_id: str) -> list[str]:
         elif frac > 0 and t["stop"] and D(pos.get("current_price")) <= t["stop"] * Decimal("1.02"):
             log.append(f"{sym} : cours proche du stop {t['stop']} ; la fraction de {frac} action n'est pas couverte "
                        f"la nuit, le script la vendra au prochain réveil si le cours est passé dessous")
+        if sym in split["a_venir"]:  # un ancien stop partirait à l'ouverture : reposé, corrigé, au prochain réveil
+            if prot:
+                _cancel(prot["alpaca_order_id"])
+                conn.execute("DELETE FROM protection_orders WHERE symbol=?", (sym,))
+                log.append(f"{sym} : division ou regroupement d'actions à la prochaine séance, ordre de protection retiré "
+                           "jusqu'au prochain réveil")
+            continue
         free = D(pos.get("qty_available", pos.get("qty"))) + (D(prot["qty"]) if prot else 0)
         qty = free.to_integral_value(ROUND_DOWN)
         want = (str(qty), str(t["stop"]) if t["stop"] else None, str(t["take_profit"]) if t["take_profit"] else None)
@@ -311,11 +328,12 @@ _SALE_STATE = {
 def entry_price(conn, symbol: str, before_id: int) -> Decimal | None:
     """Prix d'achat moyen du titre juste avant l'ordre `before_id`, d'après les exécutions en base."""
     qty = cost = Decimal(0)
-    for r in conn.execute("SELECT side, filled_qty, filled_avg_price FROM orders WHERE symbol=? AND id < ? ORDER BY id",
+    for r in conn.execute("SELECT wake_id, side, filled_qty, filled_avg_price FROM orders WHERE symbol=? AND id < ? ORDER BY id",
                           (symbol, before_id)):
         q, px = D(r["filled_qty"]), D(r["filled_avg_price"])
         if q <= 0 or px <= 0:
             continue
+        q, px = splits.convert(conn, symbol, r["wake_id"][:10], q, px)
         if r["side"] == "buy":
             qty, cost = qty + q, cost + q * px
         elif q >= qty:
@@ -377,5 +395,6 @@ def summary(conn) -> dict:
     for sym, r in ai_levels.items():
         if sym in out or (r["stop_loss"] is None and r["take_profit"] is None):
             continue
-        out[sym] = {**ai(sym), "suivi": "par le script chaque jour ouvré (fraction : pas d'ordre chez Alpaca)"}
+        out[sym] = {**ai(sym), "suivi": "stop vérifié par le script chaque jour ouvré (fraction : pas d'ordre chez Alpaca)"
+                    + (" ; take profit pour information, jamais vendu automatiquement" if r["take_profit"] else "")}
     return out

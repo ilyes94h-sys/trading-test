@@ -69,7 +69,7 @@ def money(x) -> str:
 
 
 def wake_summary(snap: dict, wake_id: str, executions: list, prot_log: list, decision: str,
-                 cost_line: str, usage: dict, limit: int = 3900) -> list[str]:
+                 cost_line: str, usage: dict, approvals: list = (), limit: int = 3900) -> list[str]:
     """Message de fin de réveil, aéré : une section par bloc, une ligne vide entre chaque paragraphe.
     Deux messages si la décision est trop longue pour un seul ; au-delà, la fin est dans le carnet de bord."""
     compte = snap.get("compte", {})
@@ -82,6 +82,8 @@ def wake_summary(snap: dict, wake_id: str, executions: list, prot_log: list, dec
     order_lines = [f"• {'Achat' if r.get('side') == 'buy' else 'Vente'} {esc(r.get('quantity'))} {esc(r.get('symbol'))} "
                    f"→ {esc(STATUTS.get(str(r.get('statut')), r.get('statut')))}" for r in orders] or ["Aucun ordre."]
     sections = ["\n".join(head), "<b>Ordres</b>\n" + "\n".join(order_lines)]
+    if approvals:
+        sections.append("<b>Accords</b>\n" + "\n".join(f"• {esc(x)}" for x in approvals))
     if prot_log:
         sections.append("<b>Protections</b>\n" + "\n".join(f"🛡️ {esc(x)}" for x in prot_log))
     names = {"bull-analyst": "Bull", "bear-analyst": "Bear", "arbitre": "Arbitre"}

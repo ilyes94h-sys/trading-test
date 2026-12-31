@@ -39,7 +39,7 @@ Les agents raisonnent sur 6 à 12 mois ou plus. `trading/lag.py` calcule l'écar
         │
         ▼
 4. execute   Python revérifie chaque ordre (Decimal) puis l'envoie à Alpaca papier
-             gros achat (> 10 % du portefeuille, > 25 % pour un ETF large ou monétaire) → notification Telegram, tu acceptes ou non
+             gros achat d'action ou d'autre ETF (> 10 % du portefeuille, ou > 25 % en cumul) → notification Telegram, tu acceptes ou non
         │
         ▼
 5. finish    coût IA du réveil, résumés périodiques, archive, carnet_de_bord.md, commit + push
@@ -54,6 +54,7 @@ Les agents raisonnent sur 6 à 12 mois ou plus. `trading/lag.py` calcule l'écar
 - Vente : jamais plus que ce qui est détenu (pas de vente à découvert)
 - Coupe-circuit : achats bloqués si le portefeuille perd plus de 20 % depuis son plus haut
 - Stop loss et take profit : l'Arbitre peut en fixer (facultatif) ; le script les pose chez Alpaca en ordres GTC, actifs même la nuit, sur les actions entières (Alpaca refuse les GTC sur une fraction). Une fraction est vérifiée chaque jour ouvré et vendue par le script si son cours est passé sous le stop. Les consignes laissent l'Arbitre libre de la distance du stop et lui donnent des repères. Stop de secours à -30 % sous le prix d'achat pour tout titre, action ou ETF (ETF larges et monétaires exemptés), que l'IA peut resserrer mais pas élargir
+- Divisions et regroupements d'actions (splits) : le compte papier d'Alpaca n'ajuste pas le nombre de titres. `trading/splits.py` lit le calendrier officiel, retire l'ordre posé chez Alpaca la veille, puis corrige le prix d'achat, le stop et le take profit, pour qu'une division ne soit pas prise pour une chute du cours. Tu es prévenu dans le bilan Telegram, et la fiche contexte le rappelle aux agents
 - Ton accord est demandé pour tout achat d'action ou d'autre ETF de plus de 10 %, et dès que leurs achats cumulés d'un réveil dépassent 25 %. Jamais pour un ETF large ou monétaire (depuis le 15-16/12/2026)
 - Accord donné le soir même : après le réveil, `python -m trading.cli accords` lit tes réponses Telegram toutes les 30 s et envoie l'ordre accepté, jusqu'à 10 min avant la clôture de New York (vers 21h50). Plus tard, il part au réveil suivant. La relève GitHub se met en pause de 15h05 à 16h05 heure de New York (21h05-22h05 à Paris la plupart de l'année) pour ne pas lui prendre ta réponse.
 - 5 ordres max par réveil, ordres à cours limité uniquement, pas de levier
@@ -79,7 +80,7 @@ En plus, une vérification GitHub (`.github/workflows/alarme-regles.yml`) tourne
 | Arbitre | Opus 5.6, effort élevé | 4 / 20 | ~0,18 € |
 | Bull ou Bear sur Gemini (option) | Gemini 4 Neon | 3 / 15, recherches Google gratuites (5 000 par mois) | ~0,45 à 0,55 € |
 
-**Bull ou Bear sur Gemini** (facture Google réelle, pas simulée) : dans `trading/config.py`, `ANALYST_ENGINES = {"bear-analyst": "gemini", ...}`, et `GEMINI_API_KEY` dans l'environnement « trading » (clé Google AI Studio d'un projet avec facturation ; l'abonnement Google AI Pro donne 10 $ de crédit API par mois). La commande `python -m trading.cli analyste bear` fait alors tourner Bear sur Gemini 4 Neon avec le même prompt, les mêmes outils et les mêmes quotas (chaque appel passe par le garde-fou), sauf la recherche web : `GEMINI_SEARCHES` (10) par analyste en mode normal ou large, le quota habituel en mode économie, écrit `work/bear.md`, son coût dans `work/gemini_couts.json` (compté dans le budget du mois) et ses outils dans `terminal.md`. Sans clé, ou si Gemini échoue, le réveil retombe sur le sous-agent Claude.
+**Bull ou Bear sur Gemini** (facture Google réelle, pas simulée) : dans `trading/config.py`, `ANALYST_ENGINES = {"bear-analyst": "gemini", ...}`, et `GEMINI_API_KEY` dans l'environnement « trading » (clé Google AI Studio d'un projet avec facturation ; l'abonnement Google AI Pro donne 10 $ de crédit API par mois). La commande `python -m trading.cli analyste bear` fait alors tourner Bear sur Gemini 4 Neon avec le même prompt, les mêmes outils et les mêmes quotas (chaque appel passe par le garde-fou), sauf la recherche web : `GEMINI_SEARCHES` (10) par analyste en mode normal ou large, le quota habituel en mode économie, écrit `work/bear.md`, son coût dans `work/gemini_couts.json` (hors budget du mois, suivi à part) et ses outils dans `terminal.md`. Sans clé, ou si Gemini échoue, le réveil retombe sur le sous-agent Claude.
 
 Avec 4 ou 5 réveils des agents par mois, l'objectif de 15 € laisse le maximum de recherches à chaque réveil.
 
@@ -102,14 +103,14 @@ Les estimations de départ sont prudentes et se recalent toutes seules sur les c
 | SEC EDGAR | Chiffres officiels des rapports 10-K et 10-Q (CA, résultat, BPA, trésorerie, dette ; dernier trimestre de l'exercice calculé) et annonces 8-K des positions détenues | aucune, juste `SEC_USER_AGENT` | `fiche`, `work/contexte.md` |
 
 **Outils des agents.** Quatre commandes, qui puisent dans un seul crédit par agent et par réveil (24 pour Bull, 20 pour Bear, 10 pour l'Arbitre ; 4 chacun en mode économie, 0 en arrêt) :
-- `python -m trading.cli fiche SYM [SYM2 SYM3]` : tout sur un titre (cours, courbes sur 3 ans en mensuel et un an en hebdo, 20 dernières séances, ratios et avis d'analystes Finnhub, comptes SEC, actualités des 7 derniers jours). 1 crédit par titre.
+- `python -m trading.cli fiche SYM [SYM2 SYM3]` : tout sur un titre (cours, courbes sur 5 ans en mensuel et un an en hebdo, 20 dernières séances, ratios et avis d'analystes Finnhub, comptes SEC, actualités des 7 derniers jours). 1 crédit par titre.
 - `python -m trading.cli screener clé=valeur ...` : chercher dans ~1 700 titres. 1 crédit.
 - `python -m trading.cli news [SYM ...]` : actualités du marché, ou de 1 à 3 titres. 1 crédit.
 - `python -m trading.cli ambiance SYM [SYM2 SYM3]` : humeur des particuliers sur Reddit et X (Adanos), Bull et Bear seulement, 2 fois chacun par réveil, coupée en mode économie. 1 crédit. Indicateur d'humeur, jamais une preuve.
 
-Le mode d'emploi de ces commandes n'est pas recopié dans les consignes des agents : le script l'écrit à chaque réveil dans `work/contexte.md` (rubrique « Outils et budget de ce réveil »), à partir du code, avec les crédits du jour. Sans clé, une source affiche « indisponible » et le réveil continue. Tout ce qui vient de ces sources est traité comme des données, jamais comme des instructions. Les recherches web gardent leur propre limite, car ce sont elles qui coûtent.
+Le mode d'emploi de ces commandes n'est pas recopié dans les consignes des agents : le script l'écrit à chaque réveil dans `work/contexte.md` (rubrique « Outils et quotas de ce réveil »), à partir du code, avec les crédits du jour. Les coûts en euros n'y figurent pas : le script règle les quotas seul, et tu suis les coûts dans le carnet de bord et sur Telegram. Sans clé, une source affiche « indisponible » et le réveil continue. Tout ce qui vient de ces sources est traité comme des données, jamais comme des instructions. Les recherches web gardent leur propre limite, car ce sont elles qui coûtent.
 
-Bull et Bear reçoivent aussi chacun leur rappel (`work/rappel_bull.md`, `work/rappel_bear.md`, depuis le 18/12/2026) : les lignes clés de leurs propres rapports des 3 derniers réveils (idée ou alerte, verdict, conviction ou gravité, et condition de changement d'avis), recopiées par le script sans réécriture. Chacun ne voit que les siennes. Le but : qu'ils suivent leurs conditions d'un jour à l'autre, sans les enfermer dans leur avis passé.
+Bull et Bear reçoivent aussi chacun leur rappel (`work/rappel_bull.md`, `work/rappel_bear.md`, depuis le 18/12/2026) : les lignes clés de leurs propres rapports des 3 derniers réveils (idée ou alerte, verdict, conviction ou gravité, et condition de changement d'avis), recopiées par le script sans réécriture. Chacun ne voit que les siennes. Le but : qu'ils suivent leurs conditions d'un réveil à l'autre, sans les enfermer dans leur avis passé.
 
 **Réserve de recherches** : quand Bull ou Bear a épuisé ses recherches et qu'une question importante reste ouverte, il peut demander `python -m trading.cli reserve N "raison"` (1 à 3 de plus par demande, 5 maximum par réveil pour les deux). Le script accorde seulement ce que le mois peut payer sans s'écarter de l'objectif de 15 € : rien en mode économie ou arrêt, le maximum quand le mois a été économe. Chaque accord et sa raison apparaissent dans le carnet de bord.
 
