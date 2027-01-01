@@ -1,0 +1,10 @@
+{
+  "orchestrateur": {
+    "model": "claude-haiku-5-5",
+    "input": 6,
+    "cache_write": 23676,
+    "cache_read": 118866,
+    "output": 573,
+    "cost_usd": "0.00621096"
+  }
+}

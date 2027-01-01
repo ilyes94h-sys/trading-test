@@ -1,31 +1,32 @@
 # Carnet de bord
 
-_Mis à jour le 2026-12-31 21:13 (heure de Paris). Argent fictif : compte Alpaca papier._
+_Mis à jour le 2027-01-01 21:13 (heure de Paris). Argent fictif : compte Alpaca papier._
 
 ## Performance depuis le début
 
-Période 2026-12-31 → 2026-12-31 · 1 réveil · rendement +0.00 % vs SPY n/d (écart n/d) · baisse max 0.0 % · ordres exécutés 0, bloqués 0, proposés 5 · glissement moyen n/d pb · coût IA simulé 1.65 $ (rendement net de l'IA -0.06 %)
+Période 2026-12-31 → 2027-01-01 · 1 réveil · rendement +0.06 % vs SPY -0.03 % (écart +0.09 pts) · baisse max 0.0 % · ordres exécutés 5, bloqués 0, proposés 5 · glissement moyen -35.2 pb · coût IA simulé 1.66 $ (rendement net de l'IA -0.00 %)
 
 ## 💶 Coût IA simulé (comme si les tokens étaient payés)
 
-Ce mois-ci : **0.54 €** dépensés · objectif 15 €, plafond 20 € · moyenne 0.51 € par réveil · projection fin de mois **0.54 €**
-
-Bull et Bear sur Gemini (facture Google réelle, **hors budget** ci-dessus, plafonnée par le solde prépayé) : **0.92 €** ce mois-ci.
+Ce mois-ci : **0.01 €** dépensés · objectif 15 €, plafond 20 € · moyenne 0.19 € par réveil · projection fin de mois **0.76 €**
 
 | Agent | Modèle | Coût du mois | Tokens lus | Tokens écrits | Recherches |
 |---|---|---:|---:|---:|---:|
-| arbitre | claude-opus-5-6 | 0.50 € | 266 584 | 11 437 | 0 |
-| bull-analyst (Gemini hors budget) | gemini-4-neon | 0.48 € | 281 490 | 20 730 | 4 |
-| bear-analyst (Gemini hors budget) | gemini-4-neon | 0.44 € | 169 639 | 19 633 | 5 |
-| orchestrateur | claude-haiku-5-5 | 0.04 € | 1 140 204 | 4 469 | 0 |
+| orchestrateur | claude-haiku-5-5 | 0.01 € | 142 548 | 573 | 0 |
 
 Budget appliqué au dernier réveil : mode large, 10 recherches et 5 lectures par analyste, réserve 5.
 
 ## Positions
 
-Aucune position (100 % cash).
+| Titre | Quantité | Prix moyen | Cours | Poids | +/- latente |
+|---|---:|---:|---:|---:|---:|
+| CBOE | 0.388 | 384.67 | 384.87 | 4.97 % | +0.05 % |
+| REGN | 0.1455 | 1026.90 | 1026.73 | 4.98 % | -0.02 % |
+| SPY | 1.03 | 723.37 | 723.41 | 24.82 % | +0.01 % |
+| VT | 5 | 147.97 | 148.18 | 24.68 % | +0.14 % |
+| XOM | 0.73 | 163.03 | 163.73 | 3.98 % | +0.43 % |
 
-Valeur totale : **3000.0 $** · cash : 3000.0 $
+Valeur totale : **3001.65 $** · cash : 1097.4 $
 
 ## Stratégie active
 
@@ -114,11 +115,11 @@ J'investis un peu plus que Bear ne le conseille : personne ne sait si janvier se
 
 | Réveil | Sens | Qté | Titre | Prix limite | Montant | Statut | Motif |
 |---|---|---:|---|---:|---:|---|---|
-| 2026-12-31T20:13Z | buy | 0.73 | XOM | 163.70 | 119.50 | envoyé | OK |
-| 2026-12-31T20:13Z | buy | 0.388 | CBOE | 386.00 | 149.77 | envoyé | OK |
-| 2026-12-31T20:13Z | buy | 0.1455 | REGN | 1030.50 | 149.94 | envoyé | OK |
-| 2026-12-31T20:13Z | buy | 5 | VT | 148.40 | 742.00 | envoyé | OK |
-| 2026-12-31T20:13Z | buy | 1.03 | SPY | 726.00 | 747.78 | envoyé | OK |
+| 2026-12-31T20:13Z | buy | 0.73 | XOM | 163.70 | 119.50 | exécuté | OK |
+| 2026-12-31T20:13Z | buy | 0.388 | CBOE | 386.00 | 149.77 | exécuté | OK |
+| 2026-12-31T20:13Z | buy | 0.1455 | REGN | 1030.50 | 149.94 | exécuté | OK |
+| 2026-12-31T20:13Z | buy | 5 | VT | 148.40 | 742.00 | exécuté | OK |
+| 2026-12-31T20:13Z | buy | 1.03 | SPY | 726.00 | 747.78 | exécuté | OK |
 
 ## Mémoire périodique
 

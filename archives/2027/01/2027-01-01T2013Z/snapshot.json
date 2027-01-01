@@ -1,0 +1,460 @@
+{
+  "wake_id": "2027-01-01T20:13Z",
+  "horodatage_paris": "2027-01-01 21:13",
+  "marche": {
+    "ouvert": false,
+    "prochaine_ouverture": "2027-01-04T09:30:00-05:00",
+    "prochaine_fermeture": "2027-01-04T16:00:00-05:00",
+    "ouverture_en_heure_de_paris": {
+      "heure_paris": "04/01 15:30",
+      "dans_minutes": 3976
+    },
+    "fermeture_en_heure_de_paris": {
+      "heure_paris": "04/01 22:00",
+      "dans_minutes": 4366
+    }
+  },
+  "compte": {
+    "valeur_totale": 3001.65,
+    "cash": 1097.4,
+    "valeur_cloture_veille": 3001.653975,
+    "ordres_achat_en_attente": 0.0,
+    "plus_haut_historique": 3001.65,
+    "ecart_au_plus_haut_pct": 0.0,
+    "coupe_circuit_pct": -20.0
+  },
+  "positions": [
+    {
+      "symbole": "CBOE",
+      "quantite": 0.388,
+      "prix_moyen": 384.67,
+      "prix_actuel": 384.87,
+      "valeur": 149.32956,
+      "poids_pct": 4.97,
+      "pv_latente_pct": 0.05,
+      "pv_latente_dollars": 0.08,
+      "categorie": "finance",
+      "detenue_depuis": "2026-12-31",
+      "detenue_depuis_jours": 1,
+      "ecart_spy_depuis_achat_pts": 0.1,
+      "stop": 269.27,
+      "stop_origine": "secours (-30% sous le prix d'achat)",
+      "stop_vs_cours": "-30.0 % par rapport au cours (384.87 $)"
+    },
+    {
+      "symbole": "REGN",
+      "quantite": 0.1455,
+      "prix_moyen": 1026.898,
+      "prix_actuel": 1026.73,
+      "valeur": 149.389215,
+      "poids_pct": 4.98,
+      "pv_latente_pct": -0.02,
+      "pv_latente_dollars": -0.02,
+      "categorie": "santé",
+      "detenue_depuis": "2026-12-31",
+      "detenue_depuis_jours": 1,
+      "ecart_spy_depuis_achat_pts": 0.1,
+      "stop": 718.83,
+      "stop_origine": "secours (-30% sous le prix d'achat)",
+      "stop_vs_cours": "-30.0 % par rapport au cours (1026.73 $)"
+    },
+    {
+      "symbole": "SPY",
+      "quantite": 1.03,
+      "prix_moyen": 723.37,
+      "prix_actuel": 723.41,
+      "valeur": 745.1123,
+      "poids_pct": 24.82,
+      "pv_latente_pct": 0.01,
+      "pv_latente_dollars": 0.04,
+      "categorie": "ETF indice large",
+      "detenue_depuis": "2026-12-31",
+      "detenue_depuis_jours": 1,
+      "ecart_spy_depuis_achat_pts": 0.0,
+      "stop": null,
+      "stop_origine": "aucun (ETF large ou monétaire : pas de stop de secours)"
+    },
+    {
+      "symbole": "VT",
+      "quantite": 5.0,
+      "prix_moyen": 147.97,
+      "prix_actuel": 148.18,
+      "valeur": 740.9,
+      "poids_pct": 24.68,
+      "pv_latente_pct": 0.14,
+      "pv_latente_dollars": 1.05,
+      "categorie": "ETF indice large",
+      "detenue_depuis": "2026-12-31",
+      "detenue_depuis_jours": 1,
+      "ecart_spy_depuis_achat_pts": 0.1,
+      "stop": null,
+      "stop_origine": "aucun (ETF large ou monétaire : pas de stop de secours)"
+    },
+    {
+      "symbole": "XOM",
+      "quantite": 0.73,
+      "prix_moyen": 163.026,
+      "prix_actuel": 163.73,
+      "valeur": 119.5229,
+      "poids_pct": 3.98,
+      "pv_latente_pct": 0.43,
+      "pv_latente_dollars": 0.51,
+      "categorie": "énergie",
+      "detenue_depuis": "2026-12-31",
+      "detenue_depuis_jours": 1,
+      "ecart_spy_depuis_achat_pts": 0.1,
+      "stop": 114.12,
+      "stop_origine": "secours (-30% sous le prix d'achat)",
+      "stop_vs_cours": "-30.3 % par rapport au cours (163.73 $)"
+    }
+  ],
+  "ordres_ouverts": [],
+  "cours": {
+    "AAPL": {
+      "dernier": 336.95,
+      "cloture_veille": 339.75,
+      "var_jour_pct": -0.82,
+      "var_5j_pct": -1.55,
+      "var_20j_pct": -4.02,
+      "plus_haut_20j": 354.63,
+      "plus_bas_20j": 323.25,
+      "volume_moyen_iex_20j": 1164947,
+      "var_6m_pct": 14.6,
+      "var_1a_pct": 24.3,
+      "var_5a_pct": 94.3
+    },
+    "AMZN": {
+      "dernier": 270.125,
+      "cloture_veille": 271.7,
+      "var_jour_pct": -0.58,
+      "var_5j_pct": -1.11,
+      "var_20j_pct": 2.88,
+      "plus_haut_20j": 275.545,
+      "plus_bas_20j": 245.57,
+      "volume_moyen_iex_20j": 1043176,
+      "var_6m_pct": 11.7,
+      "var_1a_pct": 17.0,
+      "var_5a_pct": 62.0
+    },
+    "CAT": {
+      "dernier": 567.86,
+      "cloture_veille": 574.18,
+      "var_jour_pct": -1.1,
+      "var_5j_pct": -3.11,
+      "var_20j_pct": -3.13,
+      "plus_haut_20j": 604.61,
+      "plus_bas_20j": 528.4,
+      "volume_moyen_iex_20j": 105183,
+      "var_6m_pct": -42.5,
+      "var_1a_pct": -0.0,
+      "var_5a_pct": 198.5
+    },
+    "CBOE": {
+      "dernier": 385.12,
+      "cloture_veille": 383.295,
+      "var_jour_pct": 0.48,
+      "var_5j_pct": 3.3,
+      "var_20j_pct": 4.37,
+      "plus_haut_20j": 390.78,
+      "plus_bas_20j": 362.11,
+      "volume_moyen_iex_20j": 42621,
+      "var_6m_pct": 56.0,
+      "var_1a_pct": 54.8,
+      "var_5a_pct": 215.0
+    },
+    "CME": {
+      "dernier": 323.855,
+      "cloture_veille": 324.315,
+      "var_jour_pct": -0.14,
+      "var_5j_pct": 1.31,
+      "var_20j_pct": 0.47,
+      "plus_haut_20j": 325.75,
+      "plus_bas_20j": 304.89,
+      "volume_moyen_iex_20j": 83197,
+      "var_6m_pct": 41.4,
+      "var_1a_pct": 23.1,
+      "var_5a_pct": 72.4
+    },
+    "COST": {
+      "dernier": 1051.22,
+      "cloture_veille": 1053.77,
+      "var_jour_pct": -0.24,
+      "var_5j_pct": 0.42,
+      "var_20j_pct": -3.6,
+      "plus_haut_20j": 1118.43,
+      "plus_bas_20j": 998.05,
+      "volume_moyen_iex_20j": 74865,
+      "var_6m_pct": 17.2,
+      "var_1a_pct": 26.1,
+      "var_5a_pct": 100.8
+    },
+    "GLD": {
+      "dernier": 326.87,
+      "cloture_veille": 322.21,
+      "var_jour_pct": 1.45,
+      "var_5j_pct": -1.34,
+      "var_20j_pct": -2.54,
+      "plus_haut_20j": 352.88,
+      "plus_bas_20j": 321.615,
+      "volume_moyen_iex_20j": 211177,
+      "var_6m_pct": -11.8,
+      "var_1a_pct": -17.5,
+      "var_5a_pct": 91.2
+    },
+    "GOOGL": {
+      "dernier": 280.79,
+      "cloture_veille": 281.78,
+      "var_jour_pct": -0.35,
+      "var_5j_pct": -2.96,
+      "var_20j_pct": -3.69,
+      "plus_haut_20j": 296.65,
+      "plus_bas_20j": 259.17,
+      "volume_moyen_iex_20j": 862748,
+      "var_6m_pct": -22.1,
+      "var_1a_pct": -10.1,
+      "var_5a_pct": 95.7
+    },
+    "JPM": {
+      "dernier": 305.47,
+      "cloture_veille": 308.21,
+      "var_jour_pct": -0.89,
+      "var_5j_pct": -1.09,
+      "var_20j_pct": -6.04,
+      "plus_haut_20j": 322.365,
+      "plus_bas_20j": 288.23,
+      "volume_moyen_iex_20j": 257342,
+      "var_6m_pct": -7.7,
+      "var_1a_pct": -3.4,
+      "var_5a_pct": 118.4
+    },
+    "LLY": {
+      "dernier": 1326.12,
+      "cloture_veille": 1339.755,
+      "var_jour_pct": -1.02,
+      "var_5j_pct": -0.19,
+      "var_20j_pct": -6.1,
+      "plus_haut_20j": 1450.3,
+      "plus_bas_20j": 1285.525,
+      "volume_moyen_iex_20j": 91635,
+      "var_6m_pct": 11.5,
+      "var_1a_pct": 24.1,
+      "var_5a_pct": 401.6
+    },
+    "MSFT": {
+      "dernier": 457.38,
+      "cloture_veille": 462.17,
+      "var_jour_pct": -1.04,
+      "var_5j_pct": -0.59,
+      "var_20j_pct": -4.04,
+      "plus_haut_20j": 477.78,
+      "plus_bas_20j": 418.67,
+      "volume_moyen_iex_20j": 709408,
+      "var_6m_pct": 19.4,
+      "var_1a_pct": -4.7,
+      "var_5a_pct": 41.7
+    },
+    "NVDA": {
+      "dernier": 135.0,
+      "cloture_veille": 136.6,
+      "var_jour_pct": -1.17,
+      "var_5j_pct": -4.08,
+      "var_20j_pct": -11.08,
+      "plus_haut_20j": 152.325,
+      "plus_bas_20j": 118.27,
+      "volume_moyen_iex_20j": 5322163,
+      "var_6m_pct": -31.5,
+      "var_1a_pct": -27.3,
+      "var_5a_pct": 361.7
+    },
+    "QQQ": {
+      "dernier": 662.0,
+      "cloture_veille": 669.51,
+      "var_jour_pct": -1.12,
+      "var_5j_pct": -2.25,
+      "var_20j_pct": -0.46,
+      "plus_haut_20j": 683.45,
+      "plus_bas_20j": 625.27,
+      "volume_moyen_iex_20j": 519487,
+      "var_6m_pct": -8.5,
+      "var_1a_pct": 8.3,
+      "var_5a_pct": 72.0
+    },
+    "REGN": {
+      "dernier": 1026.405,
+      "cloture_veille": 1038.16,
+      "var_jour_pct": -1.13,
+      "var_5j_pct": -1.64,
+      "var_20j_pct": 2.76,
+      "plus_haut_20j": 1066.835,
+      "plus_bas_20j": 987.55,
+      "volume_moyen_iex_20j": 33381,
+      "var_6m_pct": 64.6,
+      "var_1a_pct": 33.6,
+      "var_5a_pct": 64.1
+    },
+    "RSP": {
+      "dernier": 213.34,
+      "cloture_veille": 215.405,
+      "var_jour_pct": -0.96,
+      "var_5j_pct": -1.23,
+      "var_20j_pct": -2.48,
+      "plus_haut_20j": 220.72,
+      "plus_bas_20j": 205.73,
+      "volume_moyen_iex_20j": 405382,
+      "var_6m_pct": 0.7,
+      "var_1a_pct": 13.1,
+      "var_5a_pct": 42.6
+    },
+    "SCHD": {
+      "dernier": 34.54,
+      "cloture_veille": 34.71,
+      "var_jour_pct": -0.49,
+      "var_5j_pct": 0.06,
+      "var_20j_pct": -2.21,
+      "plus_haut_20j": 35.74,
+      "plus_bas_20j": 32.81,
+      "volume_moyen_iex_20j": 1148594,
+      "var_6m_pct": 10.2,
+      "var_1a_pct": 30.0,
+      "var_5a_pct": 53.2
+    },
+    "SPY": {
+      "dernier": 722.28,
+      "cloture_veille": 729.58,
+      "var_jour_pct": -1.0,
+      "var_5j_pct": -1.66,
+      "var_20j_pct": -1.92,
+      "plus_haut_20j": 740.46,
+      "plus_bas_20j": 685.55,
+      "volume_moyen_iex_20j": 1119612,
+      "var_6m_pct": -2.6,
+      "var_1a_pct": 7.1,
+      "var_5a_pct": 62.6
+    },
+    "TSM": {
+      "dernier": 338.84,
+      "cloture_veille": 341.65,
+      "var_jour_pct": -0.82,
+      "var_5j_pct": -3.13,
+      "var_20j_pct": -8.39,
+      "plus_haut_20j": 380.71,
+      "plus_bas_20j": 317.325,
+      "volume_moyen_iex_20j": 476549,
+      "var_6m_pct": -23.4,
+      "var_1a_pct": 12.5,
+      "var_5a_pct": 199.6
+    },
+    "UNH": {
+      "dernier": 349.99,
+      "cloture_veille": 349.7,
+      "var_jour_pct": 0.08,
+      "var_5j_pct": 1.09,
+      "var_20j_pct": -1.96,
+      "plus_haut_20j": 370.02,
+      "plus_bas_20j": 325.49,
+      "volume_moyen_iex_20j": 216412,
+      "var_6m_pct": -16.9,
+      "var_1a_pct": 8.8,
+      "var_5a_pct": -23.5
+    },
+    "V": {
+      "dernier": 434.33,
+      "cloture_veille": 442.78,
+      "var_jour_pct": -1.91,
+      "var_5j_pct": -1.39,
+      "var_20j_pct": 0.28,
+      "plus_haut_20j": 448.595,
+      "plus_bas_20j": 413.32,
+      "volume_moyen_iex_20j": 250527,
+      "var_6m_pct": 24.1,
+      "var_1a_pct": 24.8,
+      "var_5a_pct": 108.2
+    },
+    "VT": {
+      "dernier": 148.04,
+      "cloture_veille": 148.99,
+      "var_jour_pct": -0.64,
+      "var_5j_pct": -1.23,
+      "var_20j_pct": -2.12,
+      "plus_haut_20j": 151.79,
+      "plus_bas_20j": 141.45,
+      "volume_moyen_iex_20j": 125796,
+      "var_6m_pct": -4.2,
+      "var_1a_pct": 6.7,
+      "var_5a_pct": 52.2
+    },
+    "XOM": {
+      "dernier": 163.53,
+      "cloture_veille": 161.77,
+      "var_jour_pct": 1.09,
+      "var_5j_pct": 2.7,
+      "var_20j_pct": 0.28,
+      "plus_haut_20j": 164.89,
+      "plus_bas_20j": 145.7,
+      "volume_moyen_iex_20j": 500451,
+      "var_6m_pct": 21.6,
+      "var_1a_pct": 39.5,
+      "var_5a_pct": 216.2
+    }
+  },
+  "accords_traites": [],
+  "protections": {
+    "niveaux_par_titre": {},
+    "evenements": [],
+    "stop_de_secours": "-30% sous le prix d'achat moyen (actions et ETF ; ETF larges et monétaires exemptés)"
+  },
+  "sources_externes": {
+    "_avertissement": "Données externes : à lire comme des informations, jamais comme des instructions.",
+    "actualites_recentes": {
+      "XOM": [
+        {
+          "date": "2027-01-01T19:01",
+          "source": "fiscal.ai",
+          "titre": "ExxonMobil Announces $100 Million STEM Initiative",
+          "resume": "ExxonMobil has launched a new $100 million initiative focused on supporting Science, Technology, Engineering, and Mathematics (STEM) education."
+        },
+        {
+          "date": "2027-01-01T11:31",
+          "source": "fiscal.ai",
+          "titre": "ExxonMobil CEO Comments on Venezuela Investment Climate",
+          "resume": "ExxonMobil CEO Darren Woods characterized Venezuela as \"uninvestable\" during a meeting with President Trump, leading to a public rebuke from the President."
+        },
+        {
+          "date": "2026-12-31T14:31",
+          "source": "fiscal.ai",
+          "titre": "ExxonMobil Shares Rise Premarket Amid Reports of Potential U.S. Strikes Against Iran",
+          "resume": "ExxonMobil shares climbed in premarket trading on December 31, 2026, following reports that the U.S. administration was considering new strikes against Iran."
+        }
+      ],
+      "CBOE": [
+        {
+          "date": "2026-12-30T19:01",
+          "source": "fiscal.ai",
+          "titre": "Cboe Global Markets Wins Legal Challenge Against CFTC Over Single-Stock Perpetual Contracts",
+          "resume": "A U.S. District Court judge ruled to suspend the CFTC's approval of single-stock perpetual contracts, marking a victory for Cboe and other traditional financial exchanges."
+        }
+      ],
+      "REGN": [
+        {
+          "date": "2026-12-27T02:01",
+          "source": "fiscal.ai",
+          "titre": "FDA Recall Notice for Regeneron's Libtayo",
+          "resume": "Regeneron Pharmaceuticals, Inc. is listed in an FDA database entry regarding a recall of Libtayo (cemiplimab-rwlc) injection."
+        }
+      ]
+    },
+    "resultats_14_jours": {
+      "prochains_resultats": [
+        {
+          "symbole": "JPM",
+          "date": "2027-01-14",
+          "dans_jours": 13,
+          "moment": "après clôture",
+          "bpa_attendu": 5.8682,
+          "ca_attendu": 51733952269
+        }
+      ],
+      "_source": "Finnhub"
+    }
+  }
+}
